@@ -5,9 +5,7 @@ import { ActionButton } from "../../../../shared/components/ActionButton/ActionB
 import { AuthSwitch } from "../../../../shared/components/AuthSwitch/AuthSwitch";
 import { useRegisterForm } from "../../hooks/useRegisterForm";
 import { useNavigate } from "react-router-dom";
-import userIcon from "../../../../shared/assets/icons/user1.svg";
-import emailIcon from "../../../../shared/assets/icons/envelope.svg";
-import passwordIcon from "../../../../shared/assets/icons/lock.svg";
+import { Logo } from "../../../../shared/components/Logo/Logo";
 import eyeIcon from "../../../../shared/assets/icons/eye.svg";
 import eyeSlashIcon from "../../../../shared/assets/icons/eyeOff.svg";
 
@@ -16,6 +14,7 @@ export function RegisterForm() {
     formData,
     errors,
     formError,
+    isFormValid,
     handleRegister,
     handleNameChange,
     handleNameBlur,
@@ -30,7 +29,7 @@ export function RegisterForm() {
   
   return (
     <div className="registerForm">
-      <div className="projectLogo"></div>
+      <Logo />
       <h2 className="registerTitle">Регистрация</h2>
       <p className="registerDescription">Создание нового аккаунта</p>
 
@@ -40,7 +39,6 @@ export function RegisterForm() {
           type="name"
           value={formData.name}
           placeholder="Иван"
-          leftIcon={userIcon}
           onChange={handleNameChange}
           error={errors.name}
           onBlur={handleNameBlur}
@@ -50,7 +48,6 @@ export function RegisterForm() {
           type="email"
           value={formData.email}
           placeholder="name@example.com"
-          leftIcon={emailIcon}
           onChange={handleEmailChange}
           error={errors.email}
           onBlur={handleEmailBlur}
@@ -59,8 +56,7 @@ export function RegisterForm() {
           title="Пароль"
           type="password"
           value={formData.password}
-          placeholder="• • • • • • • •"
-          leftIcon={passwordIcon}
+          placeholder="Введите пароль"
           rightIcon={eyeIcon}
           rightIconActive={eyeSlashIcon}
           onChange={handlePasswordChange}
@@ -72,8 +68,7 @@ export function RegisterForm() {
             title="Повторите пароль"
             type="password"
             value={formData.confirmPassword}
-            placeholder="• • • • • • • •"
-            leftIcon={passwordIcon}
+            placeholder="Повторите пароль"
             rightIcon={eyeIcon}
             rightIconActive={eyeSlashIcon}
             onChange={handleConfirmPasswordChange}
@@ -86,6 +81,7 @@ export function RegisterForm() {
         <ActionButton
           type="submit"
           text="Зарегистрироваться"
+          disabled={!isFormValid}
         />
       </FormContainer>
       <div className="registerFooter">

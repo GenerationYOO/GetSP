@@ -5,11 +5,13 @@
   width: 100%;
 }
 .registerTitle{
-  padding-bottom: 13px;
+  font-size: 32px;
+  font-weight: bold;
+  padding-bottom: 8px;
 }
 .registerDescription{
-  color: var(--color-text-secondary);
-  font-size: 18px;
+  color: var(--color-text-muted);
+  font-size: 16px;
 }
 .registerFormError {
   margin: 0;
@@ -19,14 +21,13 @@
 }
 .registerFooter{
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 16px;
+  gap: 4px;
 }
 .registerFooterDescription{
   color: var(--color-text-primary);
-  font-size: 18px;
+  font-size: 16px;
 }
 .lastInput {
   margin-bottom: 19px;

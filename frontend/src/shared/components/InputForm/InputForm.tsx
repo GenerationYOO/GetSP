@@ -22,7 +22,7 @@ type Props = {
   onBlur?: () => void;
 };
 
-function getInputClassName(type: string, error?: string): string {
+function getInputClassName(type: string, error?: string, leftIcon?: string): string {
   const classes = ['inputField'];
 
   if (type === 'password') {
@@ -31,6 +31,10 @@ function getInputClassName(type: string, error?: string): string {
 
   if (error) {
     classes.push('hasError');
+  }
+
+  if (leftIcon) {
+    classes.push("hasLeftIcon");
   }
 
   return classes.join(' ');
@@ -64,13 +68,19 @@ function getInputMessage(
 
 export function InputForm(props: Props) {
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
-  const inputClassName = getInputClassName(props.type, props.error);
+  const inputClassName = getInputClassName(props.type, props.error, props.leftIcon);
   const inputType = getInputType(props.type, isPasswordVisible);
   return (
     <div className={`inputRegisterForm ${props.className ?? ""}`}>
-      <h3 className='inputTitle'>{props.title.toUpperCase()}</h3>
+      <h3 className='inputTitle'>{props.title}</h3>
       <div className='inputWrapper'>
-        <img className='inputLeftIcon' src={props.leftIcon} alt="left icon" />
+        {props.leftIcon && (
+          <img
+            className="inputLeftIcon"
+            src={props.leftIcon}
+            alt=""
+          />
+        )}
 
         <input
           className={inputClassName}

@@ -1,6 +1,6 @@
 .inputTitle{
-  padding-bottom: 12px;
-  color: var(--color-text-label);
+  padding-bottom: 8px;
+  color: var(--color-text-primary);
   font-weight: 400;
   font-size: 18px;
   cursor: default;
@@ -28,10 +28,13 @@
 .inputField{
   width: 100%;
   height: 48px;
-  border: 2px solid var(--color-input-border);
-  border-radius: 7px;
-  padding: 0 calc(16px + 24px);
+  border: 1px solid var(--color-input-border);
+  border-radius: 12px;
+  padding: 0 16px;
   padding-top: 2px;
+}
+.inputField.hasLeftIcon {
+  padding-left: 40px;
 }
 .inputField:hover{
   border-color: var(--color-input-border-hover);
@@ -94,8 +97,10 @@
   color: var(--color-text-description);
   line-height: 15px;
 }
-.inputField.passwordInput::placeholder {
-  font-size: 10px;
+.inputField::placeholder {
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--color-text-placeholder);
 }
 .inputField:-webkit-autofill {
   -webkit-box-shadow: 0 0 0 1000px var(--color-surface) inset;
