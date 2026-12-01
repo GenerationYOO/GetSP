@@ -10,11 +10,11 @@ type GuestProfileModalProps = {
 };
 
 const avatarColors = [
-  "#17877A",
-  "#2563EB",
-  "#7C3AED",
-  "#DB2777",
-  "#B45309",
+  "#1E7656",
+  "#315EA8",
+  "#6941A5",
+  "#A34C73",
+  "#8B5D24",
   "#475569",
 ];
 
