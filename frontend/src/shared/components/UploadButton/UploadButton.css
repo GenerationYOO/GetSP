@@ -1,10 +1,14 @@
 .uploadButton{
-  font-size: 12px;
-  color: var(--color-action-text);
-  background-color: var(--color-action);
-
-  border: none;
-  border-radius: 5px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 130px;
+  height: 40px;
+  font-size: 14px;
+  font-weight: 500;
+  background-color: transparent;
+  border: 1px solid var(--color-input-border);
+  border-radius: 8px;
 }
 .uploadButtonInput {
   display: none;

@@ -57,7 +57,7 @@ export function SpreadsheetUploader(props: SpreadsheetUploaderProps) {
   return (
     <div className="spreadsheetUploader">
       <h3 className="spreadsheetUploaderTitle">
-        {props.title.toUpperCase()}
+        {props.title}
       </h3>
       <section
         className={sectionClassName()}
@@ -78,14 +78,14 @@ export function SpreadsheetUploader(props: SpreadsheetUploaderProps) {
           <p className="spreadsheetUploaderError">{props.error}</p>
         ) : (
           <p className="spreadsheetUploaderDescription">
-            Переместите сюда файл
+            Перетащите файл сюда
           </p>
         )}
         <span className="spreadsheetUploaderFileTypes">
-          excel / csv
+          Excel или CSV
         </span>
         <UploadButton className="spreadsheetUploaderButton"
-          title="Выберите файл"
+          title="Выбрать файл"
           disabled={props.disabled}
           onFileSelect={handleFileSelect}
         />

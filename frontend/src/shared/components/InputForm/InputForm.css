@@ -1,8 +1,8 @@
 .inputTitle{
   padding-bottom: 8px;
   color: var(--color-text-primary);
-  font-weight: 400;
-  font-size: 18px;
+  font-weight: 500;
+  font-size: 14px;
   cursor: default;
 }
 .inputWrapper{
