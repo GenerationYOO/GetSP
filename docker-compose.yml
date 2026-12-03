@@ -35,7 +35,8 @@ services:
     image: caddy:2-alpine
     restart: always
     ports:
-      - "8081:80"
+      - "80:80"
+      - "443:443"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile
       - caddy_data:/data
@@ -43,6 +44,7 @@ services:
     depends_on:
       - frontend
       - backend
+
 
 volumes:
   pgdata:
