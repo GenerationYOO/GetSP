@@ -39,7 +39,7 @@ public class SessionsController : ControllerBase
     }
 
     [HttpPost("join/{code}")]
-    [AllowAnonymous] 
+    [AllowAnonymous]
     public async Task<IActionResult> JoinAsGuest(string code, [FromBody] JoinSessionRequest request)
     {
         var result = await sessionService.JoinAsGuestAsync(code, request);
