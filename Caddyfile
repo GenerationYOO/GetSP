@@ -1,4 +1,4 @@
-:80 {
+getsp.ru, www.getsp.ru {
     handle /api/* {
         reverse_proxy backend:8080
     }
