@@ -4,17 +4,23 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using PlanningPoker.Data;
 using PlanningPoker.Middleware;
+using PlanningPoker.Services;
 using PlanningPoker.Services.Auth;
+using PlanningPoker.Services.Generate;
+using PlanningPoker.Services.Session;
 using System.Text;
-using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
 
+builder.Services.AddMemoryCache();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddSingleton<IJwtTokenGenerator, JwtTokenGenerator>();
+builder.Services.AddScoped<ImportService>();
+builder.Services.AddSingleton<CodeGeneratorService>();
+builder.Services.AddScoped<ISessionService, SessionService>();
 
 var jwtKey = builder.Configuration["Jwt:Key"];
 var keyBytes = Encoding.UTF8.GetBytes(jwtKey!);
@@ -64,11 +70,11 @@ using (var scope = app.Services.CreateScope())
 
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
+//if (app.Environment.IsDevelopment())
+//{
+app.UseSwagger();
+app.UseSwaggerUI();
+//}
 
 app.UseHttpsRedirection();
 app.UseAuthentication();
