@@ -7,79 +7,75 @@
 }
 .taskPreviewHeader{
   display: flex;
-  flex-direction: row;
+  flex-direction: column;
   justify-content: space-between;
-  align-items: end;
+  align-items: start;
   width: 100%;
-  padding: 0 60px 40px 0;
+  padding: 0 0 16px;
 }
-.taskPreviewSwitcherTitle{
-  color: var(--color-text-label);
+.taskPreviewHeaderTop{
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  width: 100%;
+}
+.taskPreviewHeaderLeft{
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 4px;
+}
+.taskPreviewHeaderSubtitle{
+  color: var(--color-text-muted);
+  font-weight: 400;
+  font-size: 12px;
+}
+.taskPreviewHeaderTitleMain{
+  color: var(--color-text-main);
+  font-weight: 700;
+  font-size: 32px;
+}
+.taskPreviewHeaderTitleSub{
+  color: var(--color-text-muted);
   font-weight: 400;
   font-size: 16px;
 }
-.taskPreviewSwitcher{
+.taskPreviewHeaderSource{
+  color: var(--color-text-primary);
+  font-weight: 400;
+  font-size: 14px;
+}
+.taskPreviewHeaderBottom{
   display: flex;
-  flex-direction: column;
-  gap: 20px;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 16px 0 0;
 }
 .taskPreviewSwitcherButtons{
   display: flex;
   flex-direction: row;
-  gap: 10px;
+  gap: 4px;
+  padding: 4px;
+  background-color: var(--color-page-background);
+  border-radius: 12px;
 }
 .taskPreviewSwitcherButton {
   display: flex;
   justify-content: center;
   align-items: center;
-  width: 120px;
-  height: 40px;
-  border-radius: 15px;
-  font-size: 18px;
+  width: 100%;
+  height: 32px;
+  border-radius: 8px;
+  font-size: 14px;
 }
 .taskPreviewSwitcherButton.isInactive {
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
   background-color: var(--color-control-disabled);
 }
 .taskPreviewSwitcherButton.isActive {
   color: var(--color-action-text);
   background-color: var(--color-action);
-}
-.taskPreviewSwitcherButton.isActive:hover {
-  background-color: var(--color-action-hover);
-}
-
-.taskPreviewSwitcherButton.isActive:active {
-  background-color: var(--color-action-active);
-}
-
-.taskPreviewSwitcherButton.isInactive:hover {
-  background-color: var(--color-action-secondary-hover);
-}
-
-.taskPreviewSwitcherButton.isInactive:active {
-  background-color: var(--color-action-secondary-active);
-}
-.taskPreviewHeaderTitle{
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  max-width: 400px;
-  text-align: center;
-}
-.taskPreviewHeaderTitleMain,
-.taskPreviewHeaderTitleSub{
-  font-size: 28px;
-}
-.taskPreviewHeaderTitleMain{
-  color: var(--color-text-main);
-  font-weight: 700;
-}
-.taskPreviewHeaderTitleSub{
-  color: var(--color-text-label);
-  font-weight: 400;
 }
 .taskPreviewHeaderTaskCountText{
   color: var(--color-text-label);
@@ -95,6 +91,21 @@
   overflow-x: hidden;
   overflow-y: auto;
   scrollbar-width: none;  
+}
+.taskPreviewContent {
+  flex: 1 1 0;
+}
+.taskPreviewContent,
+.taskPreviewContentCards,
+.taskTableWrapper {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.taskPreviewContent::-webkit-scrollbar,
+.taskPreviewContentCards::-webkit-scrollbar,
+.taskTableWrapper::-webkit-scrollbar {
+  display: none;
 }
 .cards {
   display: grid;
@@ -151,20 +162,9 @@
     padding: 0 0 20px;
     text-align: center;
   }
-  .taskPreviewSwitcher {
-    align-items: center;
-    gap: 10px;
-  }
   .taskPreviewHeaderTitle {
     order: -1;
     gap: 4px;
-  }
-  .taskPreviewHeaderTitleMain
-  {
-    font-size: 20px;
-  }
-  .taskPreviewHeaderTitleSub{
-    display: none;
   }
   .taskPreviewHeaderTaskCountText {
     font-size: 12px;

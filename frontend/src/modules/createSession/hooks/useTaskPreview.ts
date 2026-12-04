@@ -63,6 +63,13 @@ export function useTaskPreview() {
     setViewMode(mode);
   }
 
+  function removeTask(externalId: string) {
+    setData((current) => ({
+      ...current,
+      tasks: current.tasks.filter((task) => task.externalId !== externalId),
+    }));
+  }
+
   function openTask(task: ImportedTask) {
     setSelectedTask(task);
   }
@@ -99,7 +106,7 @@ export function useTaskPreview() {
 
     const form = {
       name,
-      importId: data.importId,  
+      importId: data.importId,
       tasks: data.tasks,
     };
 
@@ -135,6 +142,7 @@ export function useTaskPreview() {
     selectedTask,
     data,
     formError,
+    removeTask,
     switchViewMode,
     openTask,
     closeTask,

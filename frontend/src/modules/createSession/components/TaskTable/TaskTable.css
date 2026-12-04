@@ -19,13 +19,13 @@
   width: 24%;
 }
 .taskTableDescriptionColumn {
-  width: 40%;
+  width: 44%;
 }
 .taskTablePriorityColumn {
   width: 12%;
 }
 .taskTableActionsColumn {
-  width: 16%;
+  width: 13%;
 }
 .taskTableHeader {
   position: sticky;
