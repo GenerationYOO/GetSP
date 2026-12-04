@@ -21,7 +21,6 @@
   background-color: var(--color-control-hover);
 }
 .spreadsheetUploaderDropzone.hasError {
-  min-height: 286px;
   height: auto;
   padding: 24px;
   border: 1px solid var(--color-error);
@@ -32,12 +31,10 @@
 }
 .spreadsheetUploaderErrorIcon {
   display: flex;
-  width: 60px;
-  height: 60px;
   align-items: center;
   justify-content: center;
-  margin-bottom: 16px;
-  border-radius: 16px;
+  margin-bottom: 13px;
+  border-radius: 12px;
   background-color: var(--color-error-background);
 }
 .spreadsheetUploaderErrorIcon img {
@@ -57,15 +54,15 @@
   max-width: 100%;
   margin: 0 0 7px;
   color: var(--color-error);
-  font-size: 20px;
+  font-size: 14px;
   font-weight: 500;
   line-height: 24px;
   text-align: center;
 }
 .spreadsheetUploaderDescription{
   color: var(--color-text-primary);
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 12px;
+  font-weight: 400;
 }
 .spreadsheetUploaderFileTypes{
   color: var(--color-text-description);
@@ -76,13 +73,6 @@
   height: 30px;
   width: 100%;
   padding: 8px 13px;
-}
-.spreadsheetUploaderDropzone.hasError .spreadsheetUploaderButton {
-  width: 250px;
-  height: 56px;
-  border-radius: 12px;
-  font-size: 18px;
-  font-weight: 600;
 }
 .divider{
   display: flex;

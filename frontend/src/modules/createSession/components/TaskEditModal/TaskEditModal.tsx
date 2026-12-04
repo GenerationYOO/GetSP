@@ -36,11 +36,13 @@ export function TaskEditModal({ task, onClose, onSave }: TaskEditModalProps) {
       onClick={(event) => handleOverlayClick(event)}>
       <SurfaceCard className="taskEditModalContent">
         <header className="taskEditModalHeader">
+          <div className="taskEditModalHeaderContent">
+            <h2 className="taskEditModalTitle">Редактирование задачи</h2>
+            <button onClick={onClose} className="taskEditModalCloseButton" aria-label="Close modal">
+              ×
+            </button>
+          </div>
           <span className="taskEditModalTaskId">{task.externalId}</span>
-          <h2 className="taskEditModalTitle">Редактирование задачи</h2>
-          <button onClick={onClose} className="taskEditModalCloseButton" aria-label="Close modal">
-            ×
-          </button>
         </header>
         <div className="taskEditModalBody">
           <TaskEditInputForm
@@ -73,6 +75,7 @@ export function TaskEditModal({ task, onClose, onSave }: TaskEditModalProps) {
               handleRemoveTag(index)
             }
           />
+          <p className="taskEditModalInfoText">Изменения применяются только к задаче в GetSP. </p>
         </div>
         <footer className="taskEditModalFooter">
           <ActionButton

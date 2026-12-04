@@ -6,6 +6,7 @@ export type AuthUser = {
   username: string;
   email: string;
   role: string;
+  avatarColor: string;
 };
 
 export type AuthResponse = {
@@ -41,6 +42,11 @@ export async function register(
   });
 
   return data;
+}
+
+export async function updateProfile(updatedProfile:
+   { name: string; avatarColor: string }): Promise<void> {
+  await api.put("/Auth/updateProfile", updatedProfile);
 }
 
 export async function refresh(): Promise<void> {

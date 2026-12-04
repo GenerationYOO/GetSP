@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { isAxiosError } from "axios";
 import type { ImportPreviewResponse, ImportedTask } from "../models/createSessionForm";
 import type { TaskPreviewLocationState } from "../models/taskPreview";
+import { MOCK_SESSION_NAME, MOCK_TASK_PREVIEW } from "../models/mockTaskPreview";
 import { createSession } from "../api/createSession";
 
 
@@ -38,12 +39,9 @@ export function useTaskPreview() {
   const [selectedTask, setSelectedTask] = useState<ImportedTask | null>(null);
   const [formError, setFormError] = useState<string>();
   const [data, setData] = useState<ImportPreviewResponse>(
-    state?.data ?? {
-      importId: "",
-      warnings: [],
-      tasks: [],
-    }
+    state?.data ?? MOCK_TASK_PREVIEW
   );
+  const [taskToDelete, setTaskToDelete] = useState<ImportedTask | null>(null);
 
   useEffect(() => {
     if (!state)
@@ -61,6 +59,28 @@ export function useTaskPreview() {
 
   function switchViewMode(mode: "cards" | "table") {
     setViewMode(mode);
+  }
+
+  function removeTask(externalId: string) {
+    setData((current) => ({
+      ...current,
+      tasks: current.tasks.filter((task) => task.externalId !== externalId),
+    }));
+  }
+
+  function requestDelete(task: ImportedTask) {
+    setTaskToDelete(task);
+  }
+
+  function cancelDelete() {
+    setTaskToDelete(null);
+  }
+
+  function confirmDelete() {
+    if (!taskToDelete) return;
+
+    removeTask(taskToDelete.externalId);
+    setTaskToDelete(null);
   }
 
   function openTask(task: ImportedTask) {
@@ -99,7 +119,7 @@ export function useTaskPreview() {
 
     const form = {
       name,
-      importId: data.importId,  
+      importId: data.importId,
       tasks: data.tasks,
     };
 
@@ -131,10 +151,14 @@ export function useTaskPreview() {
   return {
     viewMode,
     state,
-    sessionName: state?.sessionName ?? "",
+    sessionName: state?.sessionName ?? MOCK_SESSION_NAME,
     selectedTask,
     data,
     formError,
+    taskToDelete,
+    requestDelete,
+    cancelDelete,
+    confirmDelete,
     switchViewMode,
     openTask,
     closeTask,

@@ -1,10 +1,11 @@
 import "./TaskPreviewWorkspace.css";
-import { TaskPreviewBlock } from "../../../../shared/components/TaskPreviewBlock/TaskPreviewBlock";
-import { TaskTable } from "../../../../shared/components/TaskTable/TaskTable";
+import { TaskPreviewBlock } from "../TaskPreviewBlock/TaskPreviewBlock";
+import { TaskTable } from "../TaskTable/TaskTable";
 import { ActionButton } from "../../../../shared/components/ActionButton/ActionButton";
 import { getPriorityLabel } from "../../../../shared/utils/taskPriority";
 import { TaskEditModal } from "../TaskEditModal/TaskEditModal";
 import { useTaskPreview } from "../../hooks/useTaskPreview";
+import { TaskDeleteModal } from "../TaskDeleteModal/TaskDeleteModal";
 
 export function TaskPreviewWorkspace() {
   const {
@@ -14,6 +15,10 @@ export function TaskPreviewWorkspace() {
     formError,
     sessionName,
     selectedTask,
+    taskToDelete,
+    cancelDelete,
+    requestDelete,
+    confirmDelete,
     switchViewMode,
     openTask,
     closeTask,
@@ -22,18 +27,23 @@ export function TaskPreviewWorkspace() {
     handleCreateSession
   } = useTaskPreview();
 
-  if (!state) {
-    return (
-      <p>Ошибка: Нет данных для предпросмотра задач.</p>
-    );
-  }
-
   return (
     <div className="taskPreviewWorkspace">
       <header className="taskPreviewHeader">
-        <div className="taskPreviewSwitcher">
-          <h3 className="taskPreviewSwitcherTitle">
-            РЕЖИМ ОТОБРАЖЕНИЯ ЗАДАЧ
+        <div className="taskPreviewHeaderTop">
+          <div className="taskPreviewHeaderLeft">
+            <p className="taskPreviewHeaderSubtitle">Создание сессии / Шаг 2</p>
+            <h3 className="taskPreviewHeaderTitleMain">Предпросмотр задач</h3>
+            <p className="taskPreviewHeaderTitleSub">{state?.sessionName}</p>
+          </div>
+          <div className="taskPreviewHeaderRight">
+            <p className="taskPreviewHeaderSubtitle">Источник задач</p>
+            <p className="taskPreviewHeaderSource">Источник</p>
+          </div>
+        </div>
+        <div className="taskPreviewHeaderBottom">
+          <h3 className="taskPreviewHeaderTaskCountText">
+            Загружено задач: {data.tasks.length}
           </h3>
           <div className="taskPreviewSwitcherButtons">
             <ActionButton
@@ -52,21 +62,6 @@ export function TaskPreviewWorkspace() {
             />
           </div>
         </div>
-        <div className="taskPreviewHeaderTitle">
-          <h2 className="taskPreviewHeaderTitleMain">
-            {sessionName.length > 20
-              ? sessionName.slice(0, 20) + "..."
-              : sessionName}
-          </h2>
-          <h3 className="taskPreviewHeaderTitleSub">
-            Предпросмотр задач
-          </h3>
-        </div>
-        <div className="taskPreviewHeaderTaskCount">
-          <h3 className="taskPreviewHeaderTaskCountText">
-            Загружено задач: {data.tasks.length}
-          </h3>
-        </div>
       </header>
       <div className=
         {`taskPreviewContent ${viewMode === "cards"
@@ -83,6 +78,7 @@ export function TaskPreviewWorkspace() {
                   + (task.title.length > 40 ? "..." : "")}
                 description={task.description}
                 tags={task.tags}
+                onDelete={() => requestDelete(task)}
               />
             ))}
           </div>
@@ -104,6 +100,10 @@ export function TaskPreviewWorkspace() {
               if (originalTask) {
                 openTask(originalTask);
               }
+            }}
+            onTaskDelete={(row) => {
+              const task = data.tasks.find((item) => item.externalId === row.id);
+              if (task) requestDelete(task);
             }}
           />
         )}
@@ -133,6 +133,14 @@ export function TaskPreviewWorkspace() {
           task={selectedTask}
           onClose={() => closeTask()}
           onSave={(updatedTask) => saveTask(updatedTask)}
+        />
+      )}
+
+      {taskToDelete && (
+        <TaskDeleteModal
+          task={taskToDelete}
+          onCancel={cancelDelete}
+          onConfirm={confirmDelete}
         />
       )}
     </div>

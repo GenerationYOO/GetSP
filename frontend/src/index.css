@@ -48,7 +48,7 @@
 
   /* Текст */
   --color-text-primary: #000000;
-  --color-text-secondary: #5E5E5E;
+  --color-text-secondary: #424242;
   --color-text-label: #424242;
   --color-text-muted: #666666;
   --color-text-disabled: #646464;
@@ -87,15 +87,20 @@
   /* Цвета для отображения задач */
   --color-tag-text-white: #FFFFFF;
   --color-tag-text-black: #000000;
-  --color-tag-background-normal: #B8E7BC;
-  --color-tag-background-urgent: #DB5C5C;
-  --color-tag-background-critical: #EE4BA7;
-  --color-tag-background-major: #F5D273;
-  --color-tag-background-minor: #5A5D63;
-  --color-background-tableHeader: #FCFCFC;
-  --color-text-tableHeader: #888888;
+  --color-tag-background-normal: #E8F3EF;
+  --color-tag-text-normal: #1E7656;
+  --color-tag-background-urgent: #FDECEC;
+  --color-tag-text-urgent: #B42318;
+  --color-tag-background-critical: #FCE7F3;
+  --color-tag-text-critical: #9D174D;
+  --color-tag-background-major: #FFF5DD;
+  --color-tag-text-major: #855900;
+  --color-tag-background-minor: #F0F0F0;
+  --color-tag-text-minor: #424242;
+  --color-background-tableHeader: #F5F5F5;
+  --color-text-tableHeader: #666666;
   --color-text-tableId: #777777;
-  --color-text-tableDescription: #555555;
+  --color-text-tableDescription: #424242;
 }
 * {
   box-sizing: border-box;
