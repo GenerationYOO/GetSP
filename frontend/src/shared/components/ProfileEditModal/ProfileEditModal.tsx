@@ -7,15 +7,15 @@ import { ActionButton } from "../ActionButton/ActionButton";
 
 type ProfileEditModalProps = {
   onClose: () => void;
-  onSave: (updatedProfile: { name: string; avatarColor: string }) => void;
-  initialProfile: { name: string; avatarColor: string; email: string };
+  onSave: (updatedProfile: { username: string; avatarColor: string }) => void;
+  initialProfile: { username: string; avatarColor: string; email: string };
 };
 
 export function ProfileEditModal({
   onClose,
   onSave,
   initialProfile }: ProfileEditModalProps) {
-  const [name, setName] = useState(initialProfile.name);
+  const [name, setName] = useState(initialProfile.username);
   const [avatarColor, setAvatarColor] = useState(initialProfile.avatarColor);
 
 
@@ -89,7 +89,7 @@ export function ProfileEditModal({
             onClick={() =>
               onSave({
                 avatarColor,
-                name: name.trim(),
+                username: name.trim(),
               })
             }
           />

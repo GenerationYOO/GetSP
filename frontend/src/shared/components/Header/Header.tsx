@@ -55,7 +55,7 @@ export function Header({ variant = "default" }: HeaderProps) {
               style={{ backgroundColor: user?.avatarColor ?? "var(--color-surface)" }}
               onClick={() => setIsProfileModalOpen(true)}
             >
-              {user?.username.charAt(0).toUpperCase()} A
+              {user?.username.charAt(0).toUpperCase()}
             </button>
           ) : (
             <>
@@ -85,7 +85,7 @@ export function Header({ variant = "default" }: HeaderProps) {
             setIsProfileModalOpen(false);
           }}
           initialProfile={{
-            name: user?.username || "",
+            username: user?.username || "",
             email: user?.email || "",
             avatarColor: user?.avatarColor || ""
           }}

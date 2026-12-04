@@ -45,8 +45,8 @@ export async function register(
 }
 
 export async function updateProfile(updatedProfile:
-   { name: string; avatarColor: string }): Promise<void> {
-  await api.put("/Auth/updateProfile", updatedProfile);
+  { username: string; avatarColor: string }): Promise<void> {
+  await api.put("/Auth/me/profile", updatedProfile);
 }
 
 export async function refresh(): Promise<void> {
