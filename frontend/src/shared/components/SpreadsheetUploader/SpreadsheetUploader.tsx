@@ -19,9 +19,10 @@ function isValidFileType(file: File): boolean {
 
 export function SpreadsheetUploader(props: SpreadsheetUploaderProps) {
   const [isDragging, setIsDragging] = useState(false);
+  const hasError = Boolean(props.error);
 
   function sectionClassName() {
-    return `spreadsheetUploaderDropzone ${isDragging ? "isDragging" : ""}`;
+    return `spreadsheetUploaderDropzone ${isDragging && !hasError ? "isDragging" : ""} ${hasError ? "hasError" : ""}`;
   }
 
   function handleDrop(event: DragEvent<HTMLDivElement>) {
@@ -65,27 +66,40 @@ export function SpreadsheetUploader(props: SpreadsheetUploaderProps) {
         onDragOver={handleDragOver}
         onDragLeave={() => setIsDragging(false)}
       >
-        <img
-          className="spreadsheetUploaderIcon"
-          src={UploadSpreadsheetIcon}
-          alt="upload spreadsheet icon"
-        />
-        {props.selectedFile ? (
+        {hasError ? (
+          <div className="spreadsheetUploaderErrorIcon">
+            <img src={UploadSpreadsheetIcon} alt="" />
+          </div>
+        ) : (
+          <img
+            className="spreadsheetUploaderIcon"
+            src={UploadSpreadsheetIcon}
+            alt="upload spreadsheet icon"
+          />
+        )}
+        {hasError ? (
+          <>
+            <p className="spreadsheetUploaderErrorTitle">
+              Не удалось загрузить файл
+            </p>
+            <p className="spreadsheetUploaderError">{props.error}</p>
+          </>
+        ) : props.selectedFile ? (
           <p className="spreadsheetUploaderDescription">
             Выбран файл: {getSelectedFileName()}
           </p>
-        ) : props.error ? (
-          <p className="spreadsheetUploaderError">{props.error}</p>
         ) : (
           <p className="spreadsheetUploaderDescription">
             Перетащите файл сюда
           </p>
         )}
-        <span className="spreadsheetUploaderFileTypes">
-          Excel или CSV
-        </span>
+        {!hasError && (
+          <span className="spreadsheetUploaderFileTypes">
+            Excel или CSV
+          </span>
+        )}
         <UploadButton className="spreadsheetUploaderButton"
-          title="Выбрать файл"
+          title={hasError ? "Выбрать другой файл" : "Выбрать файл"}
           disabled={props.disabled}
           onFileSelect={handleFileSelect}
         />

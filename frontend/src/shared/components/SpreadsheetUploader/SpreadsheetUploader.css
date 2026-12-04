@@ -20,12 +20,47 @@
   border-color: var(--color-action);
   background-color: var(--color-control-hover);
 }
+.spreadsheetUploaderDropzone.hasError {
+  min-height: 286px;
+  height: auto;
+  padding: 24px;
+  border: 1px solid var(--color-error);
+  cursor: default;
+}
 .spreadsheetUploaderIcon{
   padding: 13px 0 11px 0;
 }
+.spreadsheetUploaderErrorIcon {
+  display: flex;
+  width: 60px;
+  height: 60px;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+  border-radius: 16px;
+  background-color: var(--color-error-background);
+}
+.spreadsheetUploaderErrorIcon img {
+  width: 34px;
+  height: 34px;
+  filter: brightness(0) saturate(100%) invert(17%) sepia(90%) saturate(5100%) hue-rotate(355deg) brightness(91%) contrast(96%);
+}
 .spreadsheetUploaderError{
+  max-width: 100%;
+  margin: 0 0 16px;
   color: var(--color-error);
-  font-size: 14px;
+  font-size: 16px;
+  line-height: 20px;
+  text-align: center;
+}
+.spreadsheetUploaderErrorTitle {
+  max-width: 100%;
+  margin: 0 0 7px;
+  color: var(--color-error);
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 24px;
+  text-align: center;
 }
 .spreadsheetUploaderDescription{
   color: var(--color-text-primary);
@@ -39,8 +74,15 @@
 }
 .spreadsheetUploaderButton{
   height: 30px;
-  width: 120px;
+  width: 100%;
   padding: 8px 13px;
+}
+.spreadsheetUploaderDropzone.hasError .spreadsheetUploaderButton {
+  width: 250px;
+  height: 56px;
+  border-radius: 12px;
+  font-size: 18px;
+  font-weight: 600;
 }
 .divider{
   display: flex;
@@ -56,4 +98,42 @@
   content: '';
   flex: 1;
   border-bottom: 1px solid var(--color-divider-line);
+}
+
+.importProgress{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  width: 100%;
+}
+.progressInfo{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.progressInfoTitle{
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+}
+.progressInfoDescription{
+  font-size: 14px;
+  color: var(--color-text-description);
+  text-align: center;
+}
+.importProgressSpinner {
+  width: 32px;
+  height: 32px;
+  border: 4px solid transparent;
+  border-top-color: var(--color-text-secondary);
+  border-radius: 50%;
+  animation: importProgressSpin 0.8s linear infinite;
+}
+
+@keyframes importProgressSpin {
+  to {
+    transform: rotate(360deg);
+  }
 }

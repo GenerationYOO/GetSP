@@ -77,7 +77,8 @@
   --color-task-preview-border: #D1D5DB;
 
   /* Ошибки */
-  --color-error: #FF0000;
+  --color-error: #B42318;
+  --color-error-background: #FDECEC;
 
   /* Интерактивные элементы */
   --color-checkbox-mark: #FFFFFF;
