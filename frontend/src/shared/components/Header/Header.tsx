@@ -52,6 +52,7 @@ export function Header({ variant = "default" }: HeaderProps) {
           status === "authenticated" ? (
             <button
               className="headerRegisterLoginTheme__buttonUser"
+              style={{ backgroundColor: user?.avatarColor ?? "var(--color-surface)" }}
               onClick={() => setIsProfileModalOpen(true)}
             >
               {user?.username.charAt(0).toUpperCase()} A
@@ -75,11 +76,6 @@ export function Header({ variant = "default" }: HeaderProps) {
           )
         )}
         <ThemeToggle />
-        {import.meta.env.DEV && !isAuthVariant && (
-          <button onClick={() => setIsProfileModalOpen(true)}>
-            Открыть профиль (dev)
-          </button>
-        )}
       </div>
       {isProfileModalOpen && (
         <ProfileEditModal
@@ -88,9 +84,11 @@ export function Header({ variant = "default" }: HeaderProps) {
             await updateProfile(updatedProfile);
             setIsProfileModalOpen(false);
           }}
-          initialProfile={{ name: user?.username || "", 
+          initialProfile={{
+            name: user?.username || "",
             email: user?.email || "",
-            avatarColor: user?.avatarColor || "" }}
+            avatarColor: user?.avatarColor || ""
+          }}
         />
       )}
     </header>
