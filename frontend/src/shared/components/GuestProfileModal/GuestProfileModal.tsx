@@ -3,7 +3,8 @@ import { SurfaceCard } from "../SurfaceCard/SurfaceCard";
 import { InputForm } from "../InputForm/InputForm";
 import { ActionButton } from "../ActionButton/ActionButton";
 import { useState } from "react";
-
+import { AVATAR_COLORS } from "../../constants/avatarColors";
+type AvatarColor = (typeof AVATAR_COLORS)[number];
 
 type GuestProfileModalProps = {
   onCancel: () => void;
@@ -12,18 +13,9 @@ type GuestProfileModalProps = {
   onNameChange?: (name: string) => void;
 };
 
-const avatarColors = [
-  "#1E7656",
-  "#315EA8",
-  "#6941A5",
-  "#A34C73",
-  "#8B5D24",
-  "#475569",
-];
-
 export function GuestProfileModal({ onCancel, onContinue, error }: GuestProfileModalProps) {
   const [name, setName] = useState("");
-  const [avatarColor, setAvatarColor] = useState(avatarColors[0]);
+  const [avatarColor, setAvatarColor] = useState<AvatarColor>(AVATAR_COLORS[0]);
 
   return (
     <div className="guestModalOverlay"
@@ -56,7 +48,7 @@ export function GuestProfileModal({ onCancel, onContinue, error }: GuestProfileM
             </div>
 
             <div className="guestModalAvatarColors">
-              {avatarColors.map((color) => (
+              {AVATAR_COLORS.map((color) => (
                 <button
                   key={color}
                   type="button"

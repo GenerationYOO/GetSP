@@ -4,6 +4,9 @@ import { ThemeToggle } from "../ThemeToggle/ThemeToggle"
 import { useAuth } from "../../auth/useAuth"
 import { AuthSwitch } from "../AuthSwitch/AuthSwitch"
 import { Logo } from "../Logo/Logo"
+import { ProfileEditModal } from "../ProfileEditModal/ProfileEditModal"
+import { useState } from "react"
+import { updateProfile } from "../../api/authService"
 
 type HeaderProps = {
   variant?: "home" | "default" | "auth";
@@ -14,6 +17,7 @@ export function Header({ variant = "default" }: HeaderProps) {
   const { status, user } = useAuth()
   const isAuthVariant = variant === "auth";
   const isHomeVariant = variant === "home";
+  const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
 
   return (
     <header className={`header ${isAuthVariant ? "header--auth" : ""}`}>
@@ -48,8 +52,9 @@ export function Header({ variant = "default" }: HeaderProps) {
           status === "authenticated" ? (
             <button
               className="headerRegisterLoginTheme__buttonUser"
+              onClick={() => setIsProfileModalOpen(true)}
             >
-              {user?.username.charAt(0).toUpperCase()}
+              {user?.username.charAt(0).toUpperCase()} A
             </button>
           ) : (
             <>
@@ -70,7 +75,24 @@ export function Header({ variant = "default" }: HeaderProps) {
           )
         )}
         <ThemeToggle />
+        {import.meta.env.DEV && !isAuthVariant && (
+          <button onClick={() => setIsProfileModalOpen(true)}>
+            Открыть профиль (dev)
+          </button>
+        )}
       </div>
+      {isProfileModalOpen && (
+        <ProfileEditModal
+          onClose={() => setIsProfileModalOpen(false)}
+          onSave={async (updatedProfile) => {
+            await updateProfile(updatedProfile);
+            setIsProfileModalOpen(false);
+          }}
+          initialProfile={{ name: user?.username || "", 
+            email: user?.email || "",
+            avatarColor: user?.avatarColor || "" }}
+        />
+      )}
     </header>
   )
 }

@@ -1,0 +1,121 @@
+.profileEditModal{
+  gap: 24px;
+  width: 100%;
+  max-width: 560px;
+  padding: 32px;
+}
+.profileEditModalOverlay{
+  position: fixed;
+  inset: 0;
+  z-index: 1001;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: rgb(0 0 0 / 50%);
+}
+.profileEditModalHeader{
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: start;
+  gap: 4px;
+  width: 100%;
+}
+.profileEditModalHeaderTop{
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+.profileEditModalHeaderTitle{
+  color: var(--color-text-main);
+  font-weight: 600;
+  font-size: 24px;
+}
+.profileEditModalCloseButton{
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--color-input-border);
+  border-radius: 10px;
+  color: var(--color-text-primary);
+  font-size: 32px;
+  background-color: transparent;
+  cursor: pointer;
+}
+.profileEditModalDescription{
+  color: var(--color-text-muted);
+  font-weight: 400;
+  font-size: 14px;
+}
+.profileEditModalBody{
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+}
+.profileEditAvatarSection{
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+.profileEditModalAvatar{
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  border-radius: 50%;
+  color: white;
+  font-weight: 600;
+  font-size: 24px;
+}
+.profileEditModalTitle{
+  color: var(--color-text-main);
+  font-weight: 500;
+  font-size: 14px;
+}
+.avatarColor{
+  display: flex;
+  flex-direction: row;
+  gap: 16px;
+  width: 32px;
+  height: 32px;
+  border:none;
+  border-radius: 50%;
+}
+.avatarColor.isSelected{
+  box-shadow: 0 0 0 3px var(--color-action);
+  outline: 2px solid white;
+}
+.profileEditModalEmailSection{
+  margin-top: -19px;
+}
+.profileEditModalEmail{
+  color: var(--color-text-primary);
+  font-weight: 400;
+  font-size: 16px;
+}
+.profileEditModalDescription{
+  color: var(--color-text-muted);
+  font-weight: 400;
+  font-size: 12px;
+}
+.profileEditModalFooter{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  width: 100%;
+}
+.actionButton.profileEditModalCancelButton {
+  border: 1px solid var(--color-input-border);
+  color: var(--color-text-primary);
+  background-color: transparent;
+}
+.actionButton.profileEditModalCancelButton:hover {
+  background-color: transparent;
+}
+.actionButton.profileEditModalCancelButton:active {
+  background-color: transparent;
+}
