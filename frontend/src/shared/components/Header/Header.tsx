@@ -1,10 +1,9 @@
 import "./Header.css"
-import { useNavigate } from "react-router-dom"
+import { NavLink, useNavigate } from "react-router-dom"
 import { ThemeToggle } from "../ThemeToggle/ThemeToggle"
 import { useAuth } from "../../auth/useAuth"
 import { AuthSwitch } from "../AuthSwitch/AuthSwitch"
 import { Logo } from "../Logo/Logo"
-import userIcon from "../../assets/icons/user1.svg"
 
 type HeaderProps = {
   variant?: "home" | "default" | "auth";
@@ -30,9 +29,11 @@ export function Header({ variant = "default" }: HeaderProps) {
       </div>
       {!isAuthVariant && (
         <nav className="header__nav">
-          <button className="header__nav__button" onClick={() => navigate("/")}>
+          <NavLink to="/" end className={({ isActive }) =>
+            `header__nav__button ${isActive ? "header__nav__button--active" : ""}`
+          }>
             Сессии
-          </button>
+          </NavLink>
           <button className="header__nav__button" onClick={() => navigate("/")}>
             История
           </button>
@@ -63,11 +64,6 @@ export function Header({ variant = "default" }: HeaderProps) {
                 className="headerRegisterLoginTheme__buttonLogin"
                 onClick={() => navigate("/login")}
               >
-                <img
-                  src={userIcon}
-                  alt="User"
-                  className="headerRegisterLoginTheme__buttonLogin__icon"
-                />
                 Войти
               </button>
             </>

@@ -4,9 +4,12 @@ import { InputForm } from "../InputForm/InputForm";
 import { ActionButton } from "../ActionButton/ActionButton";
 import { useState } from "react";
 
+
 type GuestProfileModalProps = {
   onCancel: () => void;
   onContinue: (guestProfile: { guestName: string; avatarColor: string }) => void;
+  error?: string;
+  onNameChange?: (name: string) => void;
 };
 
 const avatarColors = [
@@ -18,7 +21,7 @@ const avatarColors = [
   "#475569",
 ];
 
-export function GuestProfileModal({ onCancel, onContinue }: GuestProfileModalProps) {
+export function GuestProfileModal({ onCancel, onContinue, error }: GuestProfileModalProps) {
   const [name, setName] = useState("");
   const [avatarColor, setAvatarColor] = useState(avatarColors[0]);
 
@@ -40,6 +43,7 @@ export function GuestProfileModal({ onCancel, onContinue }: GuestProfileModalPro
             placeholder="Как к вам обращаться?"
             value={name}
             onChange={setName}
+            error={error}
           />
           <div className="guestModalAvatarSection">
             <h3 className="guestModalAvatarTitle">Цвет аватара</h3>

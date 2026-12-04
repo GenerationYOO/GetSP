@@ -55,6 +55,7 @@ export function CreateSessionForm() {
           disabled={Boolean(file)}
           onChange={handleYouTrackLinkChange}
           error={errors.youTrackLink}
+          description="Импорт из YouTrack пока не поддерживается. Загрузите файл Excel или CSV."
         />
         <ActionButton
           text="Импорт"
