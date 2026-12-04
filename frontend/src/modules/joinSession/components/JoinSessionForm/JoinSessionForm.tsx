@@ -9,7 +9,6 @@ export function JoinSessionForm() {
   const {
     formError,
     isSubmitting,
-    formMessage,
     setFormError,
     handleGetSessionId,
     isGuestModalOpen,
@@ -44,7 +43,6 @@ export function JoinSessionForm() {
           onClick={handleJoinClick}
         />
       </div>
-      {formMessage && <p role="status">{formMessage}</p>}
 
       <span className="joinSessionForm__devider"></span>
 

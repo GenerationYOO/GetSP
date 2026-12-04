@@ -3,7 +3,6 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { isAxiosError } from "axios";
 import type { ImportPreviewResponse, ImportedTask } from "../models/createSessionForm";
 import type { TaskPreviewLocationState } from "../models/taskPreview";
-import { MOCK_SESSION_NAME, MOCK_TASK_PREVIEW } from "../models/mockTaskPreview";
 import { createSession } from "../api/createSession";
 
 
@@ -39,7 +38,11 @@ export function useTaskPreview() {
   const [selectedTask, setSelectedTask] = useState<ImportedTask | null>(null);
   const [formError, setFormError] = useState<string>();
   const [data, setData] = useState<ImportPreviewResponse>(
-    state?.data ?? MOCK_TASK_PREVIEW
+    state?.data ?? {
+      importId: "",
+      tasks: [],
+      warnings: [],
+    }
   );
   const [taskToDelete, setTaskToDelete] = useState<ImportedTask | null>(null);
 
@@ -151,7 +154,7 @@ export function useTaskPreview() {
   return {
     viewMode,
     state,
-    sessionName: state?.sessionName ?? MOCK_SESSION_NAME,
+    sessionName: state?.sessionName ?? [],
     selectedTask,
     data,
     formError,

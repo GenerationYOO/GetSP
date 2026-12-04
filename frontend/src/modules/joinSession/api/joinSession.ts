@@ -21,3 +21,6 @@ export async function getSessionByCode(
   return data;
 }
 
+export async function joinSessionAsUser(code: string): Promise<void> {
+  await api.post(`/Sessions/join/${encodeURIComponent(code)}/user`);
+}

@@ -3,6 +3,7 @@ import { SurfaceCard } from '../../shared/components/SurfaceCard/SurfaceCard'
 import type { CreateSessionResponse } from '../../modules/createSession';
 import { useLocation } from 'react-router-dom';
 import type { SessionDTO } from '../../modules/joinSession/models/joinSessionForm';
+import { Header } from '../../shared/components/Header/Header';
 
 type GuestSessionState = {
   session: SessionDTO;
@@ -21,6 +22,7 @@ export function SessionDetails() {
 
   return (
     <PageLayout>
+      <Header />
       <SurfaceCard>
         {"session" in navigationState ? (
           <>
