@@ -146,11 +146,13 @@ namespace PlanningPoker.Services.Auth
             if (!AvatarPalette.IsValid(request.AvatarColor))
                 throw new ValidationException("Недопустимый цвет аватарки.");
 
+            var trimmedName = request.Username.Trim();
+            if (string.IsNullOrWhiteSpace(trimmedName))
+                throw new ValidationException("Имя не может быть пустым");
             var user = await db.Users.FindAsync(userId);
             if (user == null)
                 throw new NotFoundException("Пользователь не найден");
-
-            user.Username = request.Username.Trim();
+            user.Username = trimmedName;
             user.AvatarColor = request.AvatarColor.ToUpperInvariant();
 
             await db.SaveChangesAsync();

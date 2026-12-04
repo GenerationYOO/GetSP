@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
+using PlanningPoker.Contracts.Auth;
 using PlanningPoker.Contracts.Sessions;
 using PlanningPoker.Data;
 using PlanningPoker.Exceptions;
@@ -104,6 +105,8 @@ public class SessionService : ISessionService
 
     public async Task<JoinSessionResponse> JoinAsGuestAsync(string inviteCode, JoinSessionRequest request)
     {
+        if (!AvatarPalette.IsValid(request.AvatarColor))
+            throw new ValidationException("Недопустимый цвет аватарки.");
         var session = await db.Sessions
             .FirstOrDefaultAsync(s => s.InviteCode == inviteCode);
 
@@ -136,6 +139,9 @@ public class SessionService : ISessionService
 
     public async Task<CreateGuestSessionResponse> CreateGuestSessionAsync(CreateGuestSessionRequest request)
     {
+        if (!AvatarPalette.IsValid(request.AvatarColor))
+            throw new ValidationException("Недопустимый цвет аватарки.");
+
         var tasks = await GetTasksFromRequestAsync(request.Tasks, request.ImportId);
         var inviteCode = await GenerateUniqueInviteCodeAsync();
 
