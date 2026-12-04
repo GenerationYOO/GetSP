@@ -1,11 +1,10 @@
-import { joinGuestSession, getSessionByCode } from "../api/joinSession";
+import { joinGuestSession, getSessionByCode, joinSessionAsUser } from "../api/joinSession";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getApiErrorMessage } from "../../../shared/api/apiError";
 import { setAccessToken } from "../../../shared/api/authToken";
 import type { SessionDTO, JoinSessionFormError } from "../models/joinSessionForm";
 import { useAuth } from "../../../shared/auth/useAuth";
-
 
 const INVITE_CODE_REGEX = /^[A-HJ-NP-Z2-9]{8}$/;
 
@@ -15,7 +14,6 @@ export function useJoinSessionByGuest() {
     sessionId: "",
     guestName: ""
   });
-  const [formMessage, setFormMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [isGuestModalOpen, setIsGuestModalOpen] = useState<boolean>(false);
   const { status } = useAuth();
@@ -40,7 +38,7 @@ export function useJoinSessionByGuest() {
     setInviteInput(extractInviteCode(input) ?? input.trim());
   }
 
-  function handleJoinClick() {
+  async function handleJoinClick() {
     if (status === "loading" || isSubmitting) return;
 
     if (status === "unauthenticated") {
@@ -48,7 +46,16 @@ export function useJoinSessionByGuest() {
       return;
     }
 
-    setFormMessage("Подключение для зарегистрированных пользователей пока не поддерживается");
+    const code = extractInviteCode(inviteInput);
+    if (!code) {
+      setFormError((prev) => ({
+        ...prev,
+        sessionId: "Введите корректный 8-символьный код или ссылку",
+      }));
+      return;
+    }
+
+    await joinSessionAsUser(code);
   }
 
   async function handleJoinAsGuest(profile: { guestName: string, avatarColor: string }) {
@@ -143,7 +150,6 @@ export function useJoinSessionByGuest() {
     formError,
     isSubmitting,
     isGuestModalOpen,
-    formMessage,
     handleJoinClick,
     setIsGuestModalOpen,
     setFormError,
