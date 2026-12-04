@@ -27,6 +27,12 @@ export function TaskPreviewWorkspace() {
     handleCreateSession
   } = useTaskPreview();
 
+  if (!state) {
+    return (
+      <p>Данные предпросмотра задач недоступны</p>
+    )
+  }
+
   return (
     <div className="taskPreviewWorkspace">
       <header className="taskPreviewHeader">
