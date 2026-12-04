@@ -20,6 +20,10 @@ export type AuthContextValue = {
     email: string,
     password: string
   ) => Promise<AuthResponse>;
+  saveProfile: (profile: {
+    username: string;
+    avatarColor: string;
+  }) => Promise<void>;
 };
 
 export const AuthContext = createContext<AuthContextValue | null>(null);

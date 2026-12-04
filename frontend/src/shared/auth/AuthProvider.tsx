@@ -75,6 +75,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     []
   );
 
+  const saveProfile = useCallback(
+    async (profile: { username: string; avatarColor: string }) => {
+      await authService.updateProfile(profile);
+      const updatedUser = await authService.me();
+      setUser(updatedUser);
+    },
+    []
+  );
+
   const register = useCallback(
     (username: string, email: string, password: string) =>
       authService.register(username, email, password),
@@ -82,8 +91,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo(
-    () => ({ status, user, error, login, register }),
-    [status, user, error, login, register]
+    () => ({ status, user, error, login, register, saveProfile }),
+    [status, user, error, login, register, saveProfile]
   );
 
   return (

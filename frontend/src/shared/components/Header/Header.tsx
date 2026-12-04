@@ -6,7 +6,6 @@ import { AuthSwitch } from "../AuthSwitch/AuthSwitch"
 import { Logo } from "../Logo/Logo"
 import { ProfileEditModal } from "../ProfileEditModal/ProfileEditModal"
 import { useState } from "react"
-import { updateProfile } from "../../api/authService"
 
 type HeaderProps = {
   variant?: "home" | "default" | "auth";
@@ -14,7 +13,7 @@ type HeaderProps = {
 
 export function Header({ variant = "default" }: HeaderProps) {
   const navigate = useNavigate()
-  const { status, user } = useAuth()
+  const { status, user, saveProfile } = useAuth();
   const isAuthVariant = variant === "auth";
   const isHomeVariant = variant === "home";
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
@@ -80,8 +79,8 @@ export function Header({ variant = "default" }: HeaderProps) {
       {isProfileModalOpen && (
         <ProfileEditModal
           onClose={() => setIsProfileModalOpen(false)}
-          onSave={async (updatedProfile) => {
-            await updateProfile(updatedProfile);
+          onSave={async (profile) => {
+            await saveProfile(profile);
             setIsProfileModalOpen(false);
           }}
           initialProfile={{
