@@ -4,9 +4,9 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using PlanningPoker.Data;
 using PlanningPoker.Middleware;
-using PlanningPoker.Services;
 using PlanningPoker.Services.Auth;
 using PlanningPoker.Services.Generate;
+using PlanningPoker.Services.Import;
 using PlanningPoker.Services.Session;
 using System.Text;
 
@@ -16,11 +16,16 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
 
 builder.Services.AddMemoryCache();
+
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddSingleton<IJwtTokenGenerator, JwtTokenGenerator>();
-builder.Services.AddScoped<ImportService>();
-builder.Services.AddSingleton<CodeGeneratorService>();
+
+builder.Services.AddScoped<IFileParser, CsvParser>();
+builder.Services.AddScoped<IFileParser, ExcelParser>();
+builder.Services.AddScoped<IImportService, ImportService>();
+
 builder.Services.AddScoped<ISessionService, SessionService>();
+builder.Services.AddSingleton<CodeGeneratorService>();
 
 var jwtKey = builder.Configuration["Jwt:Key"];
 var keyBytes = Encoding.UTF8.GetBytes(jwtKey!);
@@ -64,17 +69,14 @@ var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
 {
-    var dbContext = scope.ServiceProvider.GetRequiredService<PlanningPoker.Data.AppDbContext>();
+    var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     dbContext.Database.Migrate();
 }
 
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 
-//if (app.Environment.IsDevelopment())
-//{
 app.UseSwagger();
 app.UseSwaggerUI();
-//}
 
 app.UseHttpsRedirection();
 app.UseAuthentication();

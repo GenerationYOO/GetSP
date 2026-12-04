@@ -40,14 +40,15 @@ namespace PlanningPoker.Services.Auth
 
             return new AuthResponse
             {
-                AccessToken = accessToken,       
-                RefreshToken = refreshToken,     
+                AccessToken = accessToken,
+                RefreshToken = refreshToken,
                 User = new UserDto
                 {
                     Id = user.Id,
                     Email = user.Email,
                     Username = user.Username,
-                    Role = user.Role
+                    Role = user.Role,
+                    AvatarColor = user.AvatarColor
                 },
                 ExpiresIn = 900
             };
@@ -73,7 +74,8 @@ namespace PlanningPoker.Services.Auth
                     Id = user.Id,
                     Email = user.Email,
                     Username = user.Username,
-                    Role = user.Role
+                    Role = user.Role,
+                    AvatarColor = user.AvatarColor
                 },
                 ExpiresIn = 900
             };
@@ -102,7 +104,8 @@ namespace PlanningPoker.Services.Auth
                     Id = existingToken.User.Id,
                     Email = existingToken.User.Email,
                     Username = existingToken.User.Username,
-                    Role = existingToken.User.Role
+                    Role = existingToken.User.Role,
+                    AvatarColor = existingToken.User.AvatarColor
                 },
                 ExpiresIn = 900
             };
@@ -120,7 +123,8 @@ namespace PlanningPoker.Services.Auth
                 Id = user.Id,
                 Username = user.Username,
                 Email = user.Email,
-                Role = user.Role
+                Role = user.Role,
+                AvatarColor = user.AvatarColor
             };
         }
 
@@ -135,6 +139,32 @@ namespace PlanningPoker.Services.Auth
             };
             db.RefreshTokens.Add(refreshToken);
             await db.SaveChangesAsync();
+        }
+
+        public async Task<UserDto> UpdateProfileAsync(Guid userId, UpdateProfileRequest request)
+        {
+            if (!AvatarPalette.IsValid(request.AvatarColor))
+                throw new ValidationException("Недопустимый цвет аватарки.");
+
+            var trimmedName = request.Username.Trim();
+            if (string.IsNullOrWhiteSpace(trimmedName))
+                throw new ValidationException("Имя не может быть пустым");
+            var user = await db.Users.FindAsync(userId);
+            if (user == null)
+                throw new NotFoundException("Пользователь не найден");
+            user.Username = trimmedName;
+            user.AvatarColor = request.AvatarColor.ToUpperInvariant();
+
+            await db.SaveChangesAsync();
+
+            return new UserDto
+            {
+                Id = user.Id,
+                Username = user.Username,
+                Email = user.Email,
+                Role = user.Role,
+                AvatarColor = user.AvatarColor
+            };
         }
     }
 }

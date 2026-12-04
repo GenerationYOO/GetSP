@@ -39,10 +39,34 @@ public class SessionsController : ControllerBase
     }
 
     [HttpPost("join/{code}")]
-    [AllowAnonymous] 
+    [AllowAnonymous]
     public async Task<IActionResult> JoinAsGuest(string code, [FromBody] JoinSessionRequest request)
     {
         var result = await sessionService.JoinAsGuestAsync(code, request);
+        return Ok(result);
+    }
+
+    [HttpPost("guest")]
+    [AllowAnonymous] 
+    public async Task<IActionResult> CreateGuestSession([FromBody] CreateGuestSessionRequest request)
+    {
+        var result = await sessionService.CreateGuestSessionAsync(request);
+        return StatusCode(201, result);
+    }
+
+    [HttpPost("join/{code}/user")]
+    [Authorize]
+    public async Task<IActionResult> JoinAsUser(string code)
+    {
+        var role = User.FindFirstValue(ClaimTypes.Role);
+        if (role == "Guest")
+            return Forbid(); 
+
+        var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(userIdStr) || !Guid.TryParse(userIdStr, out var userId))
+            return Unauthorized();
+
+        var result = await sessionService.JoinAsUserAsync(code, userId);
         return Ok(result);
     }
 }
