@@ -7,7 +7,7 @@ export function JoinSession() {
   return (
     <PageLayout>
       <Header />
-      <SurfaceCard className="joinSessionCard">
+      <SurfaceCard>
         <JoinSessionForm />
       </SurfaceCard>
     </PageLayout>

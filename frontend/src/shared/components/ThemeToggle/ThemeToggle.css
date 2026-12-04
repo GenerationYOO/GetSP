@@ -17,12 +17,10 @@
   background-color: white;
   transition: transform 0.2s ease;
 }
-
 /* Перемещение вправо */
 .themeToggle[aria-pressed="true"] .themeToggle__thumb {
   transform: translateX(21px);
 }
-
 .themeToggle[aria-pressed="true"] {
   background-color: #bdbdbd;
 }

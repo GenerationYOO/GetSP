@@ -1,39 +1,38 @@
 @font-face {
-  font-family: 'Inter';
-  src: url('/fonts/Inter-Regular.woff2') format('woff2');
+  font-family: "Onest";
+  src: url("/fonts/Onest-Regular.ttf") format("truetype");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: 'Inter';
-  src: url('/fonts/Inter-Medium.woff2') format('woff2');
+  font-family: "Onest";
+  src: url("/fonts/Onest-Medium.ttf") format("truetype");
   font-weight: 500;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: 'Inter';
-  src: url('/fonts/Inter-SemiBold.woff2') format('woff2');
+  font-family: "Onest";
+  src: url("/fonts/Onest-SemiBold.ttf") format("truetype");
   font-weight: 600;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: 'Inter';
-  src: url('/fonts/Inter-Bold.woff2') format('woff2');
+  font-family: "Onest";
+  src: url("/fonts/Onest-Bold.ttf") format("truetype");
   font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
 
-
 :root {
   color: var(--color-text-primary);
-  font-family: 'Inter', Arial, sans-serif;
+  font-family: "Onest", Arial, sans-serif;
   text-rendering: optimizeLegibility;
   background: var(--color-page-background);
   
@@ -51,10 +50,13 @@
   --color-text-primary: #000000;
   --color-text-secondary: #5E5E5E;
   --color-text-label: #424242;
-  --color-text-muted: #646464;
+  --color-text-muted: #666666;
+  --color-text-disabled: #646464;
   --color-text-description: #585858;
   --color-text-divider: #3D3D3D;
   --color-text-tag: #374151;
+  --color-text-placeholder: #757575;
+  --color-text-link: #1E7656;
 
   /* Основное действие */
   --color-action: #3D3D3D;
@@ -68,7 +70,7 @@
   --color-action-secondary-active: #CCCCCC;
 
   /* Поля */
-  --color-input-border: #585858;
+  --color-input-border: #949494;
   --color-input-border-hover: #202020;
   --color-input-border-focus: #000000;
   --color-divider-line: #AFAFAF;

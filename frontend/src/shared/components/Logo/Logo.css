@@ -1,0 +1,15 @@
+.logo{
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  user-select: none;
+}
+.logo img {
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.logoTitle{
+  color: var(--color-text-label);
+  font-weight: 700;
+  font-size: 27px;
+}

@@ -4,17 +4,21 @@ import { useNavigate } from "react-router-dom";
 import { getApiErrorMessage } from "../../../shared/api/apiError";
 import { setAccessToken } from "../../../shared/api/authToken";
 import type { SessionDTO, JoinSessionFormError } from "../models/joinSessionForm";
+import { useAuth } from "../../../shared/auth/useAuth";
+
 
 const INVITE_CODE_REGEX = /^[A-HJ-NP-Z2-9]{8}$/;
 
 export function useJoinSessionByGuest() {
   const [inviteInput, setInviteInput] = useState<string>("");
-  const [guestName, setGuestName] = useState<string>("");
   const [formError, setFormError] = useState<JoinSessionFormError>({
     sessionId: "",
     guestName: ""
   });
+  const [formMessage, setFormMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [isGuestModalOpen, setIsGuestModalOpen] = useState<boolean>(false);
+  const { status } = useAuth();
   const navigate = useNavigate();
 
   function extractInviteCode(input: string): string | null {
@@ -36,17 +40,28 @@ export function useJoinSessionByGuest() {
     setInviteInput(extractInviteCode(input) ?? input.trim());
   }
 
-  async function handleJoinAsGuest() {
+  function handleJoinClick() {
+    if (status === "loading" || isSubmitting) return;
+
+    if (status === "unauthenticated") {
+      setIsGuestModalOpen(true);
+      return;
+    }
+
+    setFormMessage("Подключение для зарегистрированных пользователей пока не поддерживается");
+  }
+
+  async function handleJoinAsGuest(name: string) {
     setIsSubmitting(true);
 
     try {
-      const validated = await validateForm();
+      const validated = await validateForm(name);
       if (!validated)
         return;
 
       const joined = await joinGuestSession(
         validated.inviteCode,
-        guestName.trim()
+        name.trim()
       );
       setAccessToken(joined.accessToken);
 
@@ -71,11 +86,11 @@ export function useJoinSessionByGuest() {
     }
   }
 
-  async function validateForm(): Promise<{
+  async function validateForm(name: string): Promise<{
     inviteCode: string;
     sessionInfo: SessionDTO;
   } | null> {
-    if (!handleValidateFields())
+    if (!handleValidateFields(name))
       return null;
 
     const inviteCode = extractInviteCode(inviteInput);
@@ -100,21 +115,21 @@ export function useJoinSessionByGuest() {
     }
   }
 
-  function handleValidateFields(): boolean {
+  function handleValidateFields(name: string): boolean {
     if (!inviteInput.trim()) {
       setFormError((prevError) => ({
         ...prevError,
         sessionId: "ID сессии не может быть пустым",
       }));
     }
-    if (!guestName.trim()) {
+    if (!name.trim()) {
       setFormError((prevError) => ({
         ...prevError,
         guestName: "Имя гостя не может быть пустым",
       }));
     }
 
-    if (!inviteInput.trim() || !guestName.trim())
+    if (!inviteInput.trim() || !name.trim())
       return false;
     setFormError({
       guestName: "",
@@ -126,9 +141,12 @@ export function useJoinSessionByGuest() {
   return {
     formError,
     isSubmitting,
+    isGuestModalOpen,
+    formMessage,
+    handleJoinClick,
+    setIsGuestModalOpen,
     setFormError,
     handleGetSessionId,
-    setGuestName,
     handleJoinAsGuest,
   }
 }

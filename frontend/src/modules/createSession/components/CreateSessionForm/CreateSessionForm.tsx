@@ -4,8 +4,7 @@ import { InputForm } from "../../../../shared/components/InputForm/InputForm";
 import { SpreadsheetUploader } from "../../../../shared/components/SpreadsheetUploader/SpreadsheetUploader";
 import { ActionButton } from "../../../../shared/components/ActionButton/ActionButton";
 import { useCreateSessionForm } from "../../hooks/useCreateSessionForm";
-import pensilLineIcon from "../../../../shared/assets/icons/pencil-line.svg"
-import YouTrackIcon from "../../../../shared/assets/icons/youtrack1.svg"
+import { GuestProfileModal } from "../../../../shared/components/GuestProfileModal/GuestProfileModal";
 
 export function CreateSessionForm() {
   const {
@@ -17,19 +16,21 @@ export function CreateSessionForm() {
     canImport,
     handleImport,
     isImporting,
-    handlePasteYouTrackLink,
     handleSessionNameChange,
     handleFileSelect,
-    handleYouTrackLinkChange
+    handleYouTrackLinkChange,
+    continueAsGuest,
+    isGuestModalOpen,
+    setIsGuestModalOpen,
   } = useCreateSessionForm();
 
   return (
     <div className="createSessionForm">
       <h2 className="createSessionTitle">Создание сессии</h2>
+      <p className="createSessionFormDescription">Добавьте название и задачи для оценки.</p>
       <FormContainer onSubmit={handleImport}>
         <InputForm
           title="Название сессии"
-          leftIcon={pensilLineIcon}
           type="text"
           placeholder="Введите название сессии"
           value={sessionName}
@@ -37,7 +38,7 @@ export function CreateSessionForm() {
           error={errors.name}
         />
         <SpreadsheetUploader
-          title="Загрузите файл EXCEL или CSV"
+          title="Файл Excel или CSV"
           disabled={Boolean(youTrackLink.trim())}
           onFileSelect={handleFileSelect}
           error={errors.file}
@@ -48,15 +49,13 @@ export function CreateSessionForm() {
         </div>
         <InputForm
           title="Ссылка на YouTrack"
-          leftIcon={YouTrackIcon}
           type="text"
           placeholder="Добавьте ссылку на задачи"
           value={youTrackLink}
           disabled={Boolean(file)}
           onChange={handleYouTrackLinkChange}
-          rightButtonText="Вставить"
-          onRightButtonClick={handlePasteYouTrackLink}
           error={errors.youTrackLink}
+          description="Импорт из YouTrack пока не поддерживается. Загрузите файл Excel или CSV."
         />
         <ActionButton
           text="Импорт"
@@ -69,6 +68,14 @@ export function CreateSessionForm() {
           </p>
         )}
       </FormContainer>
+      {isGuestModalOpen && (
+        <GuestProfileModal
+          onCancel={() => setIsGuestModalOpen(false)}
+          onContinue={(profile) => {
+            void continueAsGuest(profile);
+          }}
+        />
+      )}
     </div>
   );
 }

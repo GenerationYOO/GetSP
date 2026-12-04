@@ -5,9 +5,9 @@
   align-items: center;
 }
 .loginFormTitle{
-  font-size: 24px;
+  font-size: 32px;
   font-weight: 700;
-  padding-bottom: 13px;
+  padding-bottom: 8px;
 }
 .loginFormDescription{
   color: var(--color-text-secondary);
@@ -28,14 +28,13 @@
 }
 .loginFooter{
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 15px;
+  gap: 4px;
 }
 .loginFooterDescription{
   color: var(--color-text-primary);
-  font-size: 18px;
+  font-size: 16px;
 }
 .loginFormError{
   color: var(--color-error);

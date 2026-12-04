@@ -4,15 +4,24 @@ import { isAxiosError } from "axios";
 import { previewImport } from "../api/importPreview";
 import { validateForm } from "../models/createSessionValidate";
 import type { ImportFormErrors } from "../models/createSessionForm";
+import { useAuth } from "../../../shared/auth/useAuth";
+
+export type GuestProfile = {
+  guestName: string;
+  avatarColor: string;
+};
 
 export function useCreateSessionForm() {
   const navigate = useNavigate();
+  const { status } = useAuth();
+
   const [sessionName, setSessionName] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [youTrackLink, setYouTrackLink] = useState("");
   const [errors, setErrors] = useState<ImportFormErrors>({});
   const [formError, setFormError] = useState<string>();
   const [isImporting, setIsImporting] = useState(false);
+  const [isGuestModalOpen, setIsGuestModalOpen] = useState(false);
 
   const canImport = Boolean(
     sessionName.trim() &&
@@ -22,7 +31,7 @@ export function useCreateSessionForm() {
   async function handleImport(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (isImporting) {
+    if (isImporting || status === "loading") {
       return;
     }
 
@@ -31,20 +40,44 @@ export function useCreateSessionForm() {
       file,
       youTrackLink,
     });
-    setErrors(result.errors);
-    const isValid = result.isValid;
 
-    if (!isValid || !file) {
+    setErrors(result.errors);
+
+    if (!result.isValid) {
+      return;
+    }
+
+    if (!file) {
+      setFormError("Импорт по ссылке YouTrack пока не поддерживается");
+      return;
+    }
+
+    if (status !== "authenticated") {
+      setIsGuestModalOpen(true);
+      return;
+    }
+
+    await importTasks();
+  }
+
+  async function importTasks(guestProfile?: GuestProfile) {
+    if (!file) {
+      setFormError("Выберите файл для импорта");
       return;
     }
 
     try {
       setIsImporting(true);
       setFormError(undefined);
+
       const data = await previewImport(file);
 
       navigate("/create-session/preview", {
-        state: { sessionName, data }
+        state: {
+          sessionName,
+          data,
+          guestProfile,
+        },
       });
     } catch (error) {
       if (isAxiosError(error)) {
@@ -57,6 +90,7 @@ export function useCreateSessionForm() {
           data?.detail ||
           data?.message ||
           data?.title;
+
         if (status === 400) {
           setFormError(
             backendMessage || "Некорректный файл для импорта"
@@ -78,45 +112,76 @@ export function useCreateSessionForm() {
     }
   }
 
+  async function continueAsGuest(profile: {
+    guestName: string;
+    avatarColor: string;
+  }) {
+    if (!profile.guestName.trim()) {
+      return;
+    }
+
+    setIsGuestModalOpen(false);
+    await importTasks({
+      guestName: profile.guestName.trim(),
+      avatarColor: profile.avatarColor,
+    });
+  }
+
   function handleSessionNameChange(value: string) {
     setSessionName(value);
     setFormError(undefined);
 
     if (errors.name) {
-      setErrors(prev => ({
+      setErrors((prev) => ({
         ...prev,
-        name: value.trim() ? undefined : prev.name
+        name: value.trim() ? undefined : prev.name,
       }));
     }
   }
 
-  function handleFileSelect(file: File | null) {
-    setFile(file);
+  function handleFileSelect(selectedFile: File | null) {
+    setFile(selectedFile);
     setFormError(undefined);
-    setErrors(prev => ({ ...prev, file: undefined }));
+    setErrors((prev) => ({
+      ...prev,
+      file: undefined,
+    }));
+
+    if (selectedFile) {
+      setYouTrackLink("");
+    }
   }
 
   function handleYouTrackLinkChange(value: string) {
     setYouTrackLink(value);
     setFormError(undefined);
-    setErrors(prev => ({
+    setErrors((prev) => ({
       ...prev,
-      youTrackLink: undefined
+      youTrackLink: undefined,
     }));
+
+    if (value.trim()) {
+      setFile(null);
+    }
   }
 
   async function handlePasteYouTrackLink() {
-    if (file) return;
+    if (file) {
+      return;
+    }
 
     try {
       const text = await navigator.clipboard.readText();
+
       if (text.trim()) {
         setYouTrackLink(text.trim());
+        setFile(null);
       }
     } catch {
       setFormError("Не удалось прочитать буфер обмена");
     }
   }
+
   return {
     sessionName,
     file,
@@ -124,11 +189,15 @@ export function useCreateSessionForm() {
     errors,
     formError,
     canImport,
+    isGuestModalOpen,
     isImporting,
+    setIsGuestModalOpen,
+    continueAsGuest,
+    importTasks,
     handleImport,
     handlePasteYouTrackLink,
     handleSessionNameChange,
     handleFileSelect,
-    handleYouTrackLinkChange
+    handleYouTrackLinkChange,
   };
 }
