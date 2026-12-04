@@ -16,7 +16,7 @@ export function useJoinSessionByGuest() {
   });
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [isGuestModalOpen, setIsGuestModalOpen] = useState<boolean>(false);
-  const { status } = useAuth();
+  const { status, user } = useAuth();
   const navigate = useNavigate();
 
   function extractInviteCode(input: string): string | null {
@@ -55,7 +55,25 @@ export function useJoinSessionByGuest() {
       return;
     }
 
-    await joinSessionAsUser(code);
+    setIsSubmitting(true);
+    try {
+      await joinSessionAsUser(code);
+
+      const session = await getSessionByCode(code);
+      navigate(`/sessions/${session.id}`, {
+        state: {
+          session,
+          guestName: user?.username ?? "",
+        },
+      });
+    } catch (error) {
+      setFormError((prev) => ({
+        ...prev,
+        sessionId: getApiErrorMessage(error) || "Не удалось подключиться",
+      }));
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   async function handleJoinAsGuest(profile: { guestName: string, avatarColor: string }) {
