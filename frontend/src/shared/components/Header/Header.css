@@ -80,7 +80,7 @@
   height: 40px;
   border: none;
   border-radius: 50%;
-  color: var(--color-text-primary);
+  color: var(--color-action-text);
   background-color: var(--color-surface);
 }
 .header__nav__button--active {
