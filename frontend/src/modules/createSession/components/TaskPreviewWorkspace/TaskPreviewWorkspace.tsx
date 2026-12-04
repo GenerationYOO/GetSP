@@ -5,6 +5,7 @@ import { ActionButton } from "../../../../shared/components/ActionButton/ActionB
 import { getPriorityLabel } from "../../../../shared/utils/taskPriority";
 import { TaskEditModal } from "../TaskEditModal/TaskEditModal";
 import { useTaskPreview } from "../../hooks/useTaskPreview";
+import { TaskDeleteModal } from "../TaskDeleteModal/TaskDeleteModal";
 
 export function TaskPreviewWorkspace() {
   const {
@@ -14,7 +15,10 @@ export function TaskPreviewWorkspace() {
     formError,
     sessionName,
     selectedTask,
-    removeTask,
+    taskToDelete,
+    cancelDelete,
+    requestDelete,
+    confirmDelete,
     switchViewMode,
     openTask,
     closeTask,
@@ -22,12 +26,6 @@ export function TaskPreviewWorkspace() {
     goBack,
     handleCreateSession
   } = useTaskPreview();
-
-  if(!state) {
-    return (
-      <p>Не удалось загрузить данные предпросмотра задач.</p>
-    )
-  }
 
   return (
     <div className="taskPreviewWorkspace">
@@ -80,7 +78,7 @@ export function TaskPreviewWorkspace() {
                   + (task.title.length > 40 ? "..." : "")}
                 description={task.description}
                 tags={task.tags}
-                onDelete={() => removeTask(task.externalId)}
+                onDelete={() => requestDelete(task)}
               />
             ))}
           </div>
@@ -102,6 +100,10 @@ export function TaskPreviewWorkspace() {
               if (originalTask) {
                 openTask(originalTask);
               }
+            }}
+            onTaskDelete={(row) => {
+              const task = data.tasks.find((item) => item.externalId === row.id);
+              if (task) requestDelete(task);
             }}
           />
         )}
@@ -131,6 +133,14 @@ export function TaskPreviewWorkspace() {
           task={selectedTask}
           onClose={() => closeTask()}
           onSave={(updatedTask) => saveTask(updatedTask)}
+        />
+      )}
+
+      {taskToDelete && (
+        <TaskDeleteModal
+          task={taskToDelete}
+          onCancel={cancelDelete}
+          onConfirm={confirmDelete}
         />
       )}
     </div>

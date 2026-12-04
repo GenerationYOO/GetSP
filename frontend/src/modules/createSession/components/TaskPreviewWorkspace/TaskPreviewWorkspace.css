@@ -119,25 +119,26 @@
 }
 .taskPreviewFooter{
   display: flex;
-  justify-content: center;
+  justify-content: end;
   align-items: center;
-  gap: 20px;
+  gap: 12px;
   padding: 30px 0 0;
 }
 .taskPreviewFooterBackButton {
-  width: 300px;
-  padding: 14px 24px;
-  color: var(--color-text-label);
-  background-color: var(--color-action-secondary);
+  width: 100px;
+  padding: 12px 24px;
+  color: var(--color-text-primary);
+  background-color: transparent;
+  border: 1px solid var(--color-input-border);
 }
 .taskPreviewFooterBackButton:hover{
-  background-color: var(--color-action-secondary-hover);
+  background-color: transparent;
 }
 .taskPreviewFooterBackButton:active{
-  background-color: var(--color-action-secondary-active);
+  background-color: transparent;
 }
 .taskPreviewFooterStartButton {
-  width: 300px;
+  width: 170px;
   padding: 14px 24px;
   background-color: var(--color-action);
 }
@@ -147,12 +148,6 @@
   color: var(--color-error);
   text-align: center;
   font-size: 16px;
-}
-.taskPreviewFooterBackButton:hover{
-  background-color: var(--color-action-secondary-hover);
-}
-.taskPreviewFooterBackButton:active{
-  background-color: var(--color-action-secondary-active);
 }
 @media(max-width: 900px){
   .taskPreviewHeader {

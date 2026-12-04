@@ -1,9 +1,3 @@
-.taskEditInputForm .inputTitle{
-  padding-bottom: 6px;
-  color: var(--color-text-secondary);
-  font-size: 11px;
-  font-weight: 600;
-}
 .taskEditInputForm .inputLeftIcon{
   position: absolute;
   left: 15px;
