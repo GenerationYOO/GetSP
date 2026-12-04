@@ -3,11 +3,12 @@ import type { JoinSessionResponse, SessionDTO } from "../models/joinSessionForm"
 
 export async function joinGuestSession(
   code: string,
-  guestName: string
+  guestName: string,
+  avatarColor: string
 ): Promise<JoinSessionResponse> {
   const { data } = await api.post<JoinSessionResponse>(
     `/Sessions/join/${encodeURIComponent(code)}`,
-    { guestName });
+    { guestName, avatarColor });
   return data;
 }
 
