@@ -58,8 +58,8 @@ export function JoinSessionForm() {
           onCancel={() => {
             setIsGuestModalOpen(false);
           }}
-          onContinue={({ guestName }) => {
-            void handleJoinAsGuest(guestName);
+          onContinue={(profile) => {
+            void handleJoinAsGuest(profile);
           }}
         />
       )}

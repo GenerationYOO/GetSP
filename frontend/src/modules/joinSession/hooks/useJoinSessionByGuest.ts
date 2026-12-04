@@ -51,17 +51,18 @@ export function useJoinSessionByGuest() {
     setFormMessage("Подключение для зарегистрированных пользователей пока не поддерживается");
   }
 
-  async function handleJoinAsGuest(name: string) {
+  async function handleJoinAsGuest(profile: { guestName: string, avatarColor: string }) {
     setIsSubmitting(true);
 
     try {
-      const validated = await validateForm(name);
+      const validated = await validateForm(profile.guestName);
       if (!validated)
         return;
 
       const joined = await joinGuestSession(
         validated.inviteCode,
-        name.trim()
+        profile.guestName.trim(),
+        profile.avatarColor
       );
       setAccessToken(joined.accessToken);
 
