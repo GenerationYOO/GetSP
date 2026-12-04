@@ -92,9 +92,10 @@ export function useCreateSessionForm() {
           data?.title;
 
         if (status === 400) {
-          setFormError(
-            backendMessage || "Некорректный файл для импорта"
-          );
+          setErrors((prev) => ({
+            ...prev,
+            file: backendMessage || "Не удалось проверить файл",
+          }));
         } else if (status === 404) {
           setFormError("Сервис импорта задач не найден");
         } else {

@@ -24,7 +24,7 @@ export function CreateSessionForm() {
     setIsGuestModalOpen,
   } = useCreateSessionForm();
 
-  return (
+  return !isImporting ? (
     <div className="createSessionForm">
       <h2 className="createSessionTitle">Создание сессии</h2>
       <p className="createSessionFormDescription">Добавьте название и задачи для оценки.</p>
@@ -77,5 +77,23 @@ export function CreateSessionForm() {
         />
       )}
     </div>
-  );
+  ) : (
+    <div className="importProgress">
+      <h2 className="createSessionTitle">Создание сессии</h2>
+      <p className="createSessionFormDescription">{sessionName}</p>
+
+      <div className="progressInfo">
+        <div className="importProgressSpinner" aria-hidden="true" />
+        <h3 className="progressInfoTitle">Импортируем задачи…</h3>
+        <p className="progressInfoDescription">Получаем и обрабатываем данные. Это может занять некоторое время.</p>
+        <p className="progressInfoDescription">Источник: {file ? file.name : 'Неизвестен'}</p>
+      </div>
+
+      <ActionButton
+          text="Импортируем"
+          disabled={!canImport || isImporting}
+          type="submit"
+        />
+    </div>
+  )
 }
