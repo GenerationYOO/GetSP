@@ -154,7 +154,7 @@ export function useTaskPreview() {
   return {
     viewMode,
     state,
-    sessionName: state?.sessionName ?? [],
+    sessionName: state?.sessionName ?? "",
     selectedTask,
     data,
     formError,
