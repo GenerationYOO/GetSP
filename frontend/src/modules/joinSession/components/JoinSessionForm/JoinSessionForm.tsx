@@ -5,7 +5,11 @@ import link from "../../../../shared/assets/icons/link.svg";
 import { useJoinSessionByGuest } from "../../hooks/useJoinSessionByGuest";
 import { GuestProfileModal } from "../../../../shared/components/GuestProfileModal/GuestProfileModal";
 
-export function JoinSessionForm() {
+type JoinSessionFormProps = {
+  inviteCode?: string;
+};
+
+export function JoinSessionForm({ inviteCode }: JoinSessionFormProps) {
   const {
     formError,
     isSubmitting,
@@ -15,7 +19,7 @@ export function JoinSessionForm() {
     setIsGuestModalOpen,
     handleJoinClick,
     handleJoinAsGuest,
-  } = useJoinSessionByGuest();
+  } = useJoinSessionByGuest(inviteCode);
 
 
   return (

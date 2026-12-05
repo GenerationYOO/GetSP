@@ -1,5 +1,5 @@
 import { joinGuestSession, getSessionByCode, joinSessionAsUser } from "../api/joinSession";
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getApiErrorMessage } from "../../../shared/api/apiError";
 import { setAccessToken } from "../../../shared/api/authToken";
@@ -8,53 +8,38 @@ import { useAuth } from "../../../shared/auth/useAuth";
 
 const INVITE_CODE_REGEX = /^[A-HJ-NP-Z2-9]{8}$/;
 
-export function useJoinSessionByGuest() {
-  const [inviteInput, setInviteInput] = useState<string>("");
+function extractInviteCode(input: string): string | null {
+  const value = input.trim();
+  let candidate: string;
+
+  try {
+    const url = new URL(value);
+    candidate = url.pathname.split("/").filter(Boolean).at(-1) ?? "";
+  } catch {
+    candidate = value.split(/[/?#]/).filter(Boolean).at(-1) ?? "";
+  }
+
+  const code = candidate.toUpperCase();
+  return INVITE_CODE_REGEX.test(code) ? code : null;
+}
+
+export function useJoinSessionByGuest(initialInviteCode?: string) {
+  const [inviteInput, setInviteInput] = useState<string>(initialInviteCode ?? "");
   const [formError, setFormError] = useState<JoinSessionFormError>({
     sessionId: "",
     guestName: ""
   });
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [isGuestModalOpen, setIsGuestModalOpen] = useState<boolean>(false);
+  const autoJoinAttempted = useRef<string | null>(null);
   const { status, user } = useAuth();
   const navigate = useNavigate();
-
-  function extractInviteCode(input: string): string | null {
-    const value = input.trim();
-    let candidate: string;
-
-    try {
-      const url = new URL(value);
-      candidate = url.pathname.split("/").filter(Boolean).at(-1) ?? "";
-    } catch {
-      candidate = value.split(/[/?#]/).filter(Boolean).at(-1) ?? "";
-    }
-
-    const code = candidate.toUpperCase();
-    return INVITE_CODE_REGEX.test(code) ? code : null;
-  }
 
   function handleGetSessionId(input: string) {
     setInviteInput(extractInviteCode(input) ?? input.trim());
   }
 
-  async function handleJoinClick() {
-    if (status === "loading" || isSubmitting) return;
-
-    if (status === "unauthenticated") {
-      setIsGuestModalOpen(true);
-      return;
-    }
-
-    const code = extractInviteCode(inviteInput);
-    if (!code) {
-      setFormError((prev) => ({
-        ...prev,
-        sessionId: "Введите корректный 8-символьный код или ссылку",
-      }));
-      return;
-    }
-
+  const joinAsUser = useCallback(async (code: string) => {
     setIsSubmitting(true);
     try {
       await joinSessionAsUser(code);
@@ -74,6 +59,51 @@ export function useJoinSessionByGuest() {
     } finally {
       setIsSubmitting(false);
     }
+  }, [navigate, user]);
+
+  useEffect(() => {
+    if (!initialInviteCode || status === "loading") return;
+
+    const attemptKey = `${status}:${initialInviteCode}`;
+    if (autoJoinAttempted.current === attemptKey) return;
+    autoJoinAttempted.current = attemptKey;
+
+    const code = extractInviteCode(initialInviteCode);
+    if (!code) {
+      setFormError((prev) => ({
+        ...prev,
+        sessionId: "Введите корректный 8-символьный код или ссылку",
+      }));
+      return;
+    }
+
+    setInviteInput(code);
+    if (status === "unauthenticated") {
+      setIsGuestModalOpen(true);
+      return;
+    }
+
+    void joinAsUser(code);
+  }, [initialInviteCode, joinAsUser, status]);
+
+  async function handleJoinClick() {
+    if (status === "loading" || isSubmitting) return;
+
+    if (status === "unauthenticated") {
+      setIsGuestModalOpen(true);
+      return;
+    }
+
+    const code = extractInviteCode(inviteInput);
+    if (!code) {
+      setFormError((prev) => ({
+        ...prev,
+        sessionId: "Введите корректный 8-символьный код или ссылку",
+      }));
+      return;
+    }
+
+    await joinAsUser(code);
   }
 
   async function handleJoinAsGuest(profile: { guestName: string, avatarColor: string }) {
