@@ -35,7 +35,7 @@ export function useLoginForm() {
           formData.password,
           formData.rememberMe
         );
-        navigate("/create-session");
+        navigate("/");
       } catch (error) {
         console.error('Ошибка при входе:', error);
 
