@@ -23,6 +23,7 @@ public class ImportController : ControllerBase
     }
 
     [HttpPost("preview")]
+    [AllowAnonymous]
     [RequestSizeLimit(MaxFileSizeBytes)]
     public IActionResult Preview(IFormFile? file)
     {
