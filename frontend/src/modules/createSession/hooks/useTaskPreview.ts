@@ -3,7 +3,9 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { isAxiosError } from "axios";
 import type { ImportPreviewResponse, ImportedTask } from "../models/createSessionForm";
 import type { TaskPreviewLocationState } from "../models/taskPreview";
-import { createSession } from "../api/createSession";
+import { createSession, createSessionGuest } from "../api/createSession";
+import { setAccessToken } from "../../../shared/api/authToken";
+import { useAuth } from "../../../shared/auth/useAuth";
 
 
 const PREVIEW_STORAGE_KEY = "getsp:task-preview";
@@ -11,6 +13,7 @@ const PREVIEW_STORAGE_KEY = "getsp:task-preview";
 export function useTaskPreview() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { status } = useAuth();
   const [state] = useState<TaskPreviewLocationState | null>(() => {
     const navigationState =
       location.state as TaskPreviewLocationState | null;
@@ -111,7 +114,7 @@ export function useTaskPreview() {
     navigate("/create-session");
   }
 
-  function handleCreateSession(name: string) {
+  async function handleCreateSession(name: string) {
     if (!state) {
       console.error("Нет данных для создания сессии.");
       setFormError("Нет данных для создания сессии.");
@@ -120,35 +123,55 @@ export function useTaskPreview() {
 
     setFormError(undefined);
 
+    if (status === "loading") {
+      setFormError("Подождите, проверяем статус авторизации.");
+      return;
+    }
+
     const form = {
       name,
       importId: data.importId,
       tasks: data.tasks,
     };
 
-    createSession(form)
-      .then((response) => {
+    try {
+      if (status === "authenticated") {
+        const response = await createSession(form);
         sessionStorage.removeItem(PREVIEW_STORAGE_KEY);
         navigate(`/sessions/${response.sessionId}`, { state: response });
-      })
-      .catch((error) => {
-        console.error("Ошибка при создании сессии:", error);
+        return;
+      }
 
-        if (isAxiosError(error)) {
-          const responseData = error.response?.data as
-            | { message?: string; detail?: string; title?: string }
-            | undefined;
+      if (!state.guestProfile) {
+        setFormError("Не найден профиль гостя. Вернитесь и заполните его.");
+        return;
+      }
 
-          setFormError(
-            responseData?.detail ||
-            responseData?.message ||
-            responseData?.title ||
-            "Не удалось создать сессию."
-          );
-        } else {
-          setFormError("Не удалось создать сессию.");
-        }
+      const response = await createSessionGuest({
+        ...form,
+        ...state.guestProfile,
       });
+      setAccessToken(response.accessToken);
+      sessionStorage.removeItem(PREVIEW_STORAGE_KEY);
+      navigate(`/sessions/${response.sessionId}`, { state: response });
+    } catch (error) {
+      console.error("Ошибка при создании сессии:", error);
+
+      if (isAxiosError(error)) {
+        const responseData = error.response?.data as
+          | { message?: string; detail?: string; title?: string }
+          | undefined;
+
+        setFormError(
+          responseData?.detail ||
+          responseData?.message ||
+          responseData?.title ||
+          "Не удалось создать сессию."
+        );
+      } else {
+        setFormError("Не удалось создать сессию.");
+      }
+    }
   }
 
   return {

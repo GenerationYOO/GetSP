@@ -1,6 +1,9 @@
 import { PageLayout } from '../../shared/components/PageLayout/PageLayout'
 import { SurfaceCard } from '../../shared/components/SurfaceCard/SurfaceCard'
-import type { CreateSessionResponse } from '../../modules/createSession';
+import type {
+  CreateGuestSessionResponse,
+  CreateSessionResponse,
+} from '../../modules/createSession';
 import { useLocation } from 'react-router-dom';
 import type { SessionDTO } from '../../modules/joinSession/models/joinSessionForm';
 import { Header } from '../../shared/components/Header/Header';
@@ -13,6 +16,7 @@ type GuestSessionState = {
 export function SessionDetails() {
   const navigationState = useLocation().state as
     | CreateSessionResponse
+    | CreateGuestSessionResponse
     | GuestSessionState
     | null;
 
@@ -34,7 +38,10 @@ export function SessionDetails() {
           </>
         ) : (
           <>
-            <h1>{navigationState.sessionName}</h1>
+            <h1>{navigationState.name}</h1>
+            {'guestName' in navigationState && (
+              <p>Привет, {navigationState.guestName}!</p>
+            )}
             <p>Код приглашения: {navigationState.inviteCode}</p>
             <img
               src={`data:image/png;base64,${navigationState.qrCodeBase64}`}
