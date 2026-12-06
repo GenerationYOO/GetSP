@@ -131,8 +131,8 @@ export function useCreateSessionForm() {
         data?.detail || data?.message || data?.title;
 
       if (responseStatus === 400) {
-        setErrors((previous) => ({
-          ...previous,
+        setErrors((prev) => ({
+          ...prev,
           file: backendMessage || "Не удалось проверить файл",
         }));
       } else if (responseStatus === 404) {
@@ -167,9 +167,9 @@ export function useCreateSessionForm() {
     setFormError(undefined);
 
     if (errors.name) {
-      setErrors((previous) => ({
-        ...previous,
-        name: value.trim() ? undefined : previous.name,
+      setErrors((prev) => ({
+        ...prev,
+        name: value.trim() ? undefined : prev.name,
       }));
     }
   }
@@ -178,8 +178,8 @@ export function useCreateSessionForm() {
     setFile(selectedFile);
     setValidatedPreview(null);
     setFormError(undefined);
-    setErrors((previous) => ({
-      ...previous,
+    setErrors((prev) => ({
+      ...prev,
       file: undefined,
     }));
 
@@ -192,8 +192,8 @@ export function useCreateSessionForm() {
     setYouTrackLink(value);
     setValidatedPreview(null);
     setFormError(undefined);
-    setErrors((previous) => ({
-      ...previous,
+    setErrors((prev) => ({
+      ...prev,
       youTrackLink: undefined,
     }));
 
