@@ -17,10 +17,17 @@ import { UploadButton } from "../../shared/components/UploadButton/UploadButton"
 import eyeIcon from "../../shared/assets/icons/eye.svg"
 import createSessionIcon from "../../shared/assets/icons/createSession.svg"
 import { useState } from "react"
+import { TaskEditModal } from "../../modules/createSession/components/TaskEditModal/TaskEditModal"
+import { MOCK_TASK_PREVIEW } from "../../modules/createSession/models/mockTaskPreview"
+import type { ImportedTask } from "../../modules/createSession/models/createSessionForm"
 
 export function DevKit() {
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [uploadedFile, setUploadedFile] = useState<File | null>(null)
+  const [demoTask, setDemoTask] = useState<ImportedTask>(
+    MOCK_TASK_PREVIEW.tasks[0]
+  )
+  const [isTaskEditModalOpen, setIsTaskEditModalOpen] = useState(false)
 
   const demoTasks = [
     {
@@ -182,6 +189,18 @@ export function DevKit() {
             <h3 className="devkitCardTitle">TaskTags</h3>
             <TaskTags tags={["Frontend", "UI", "Components"]} />
           </article>
+
+          <article className="devkitCard">
+            <h3 className="devkitCardTitle">TaskEditModal</h3>
+            <p className="devkitCaption">
+              Откройте окно редактирования на демо-задаче.
+            </p>
+            <ActionButton
+              type="button"
+              text="Открыть окно"
+              onClick={() => setIsTaskEditModalOpen(true)}
+            />
+          </article>
         </div>
 
         <article className="devkitCard devkitCardWide devkitTaskTableCard">
@@ -189,6 +208,17 @@ export function DevKit() {
           <TaskTable tasks={demoTasks} />
         </article>
       </section>
+
+      {isTaskEditModalOpen && (
+        <TaskEditModal
+          task={demoTask}
+          onClose={() => setIsTaskEditModalOpen(false)}
+          onSave={(updatedTask) => {
+            setDemoTask(updatedTask)
+            setIsTaskEditModalOpen(false)
+          }}
+        />
+      )}
     </main>
   )
 }

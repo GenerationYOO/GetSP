@@ -54,6 +54,7 @@ export function TaskEditTag({
           }}
         />
       </div>
+      <p className="taskEditTagsDescription">Нажмите Enter или запятую, чтобы добавить тег</p>
     </div>
   );
 }
