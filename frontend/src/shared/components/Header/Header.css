@@ -86,3 +86,77 @@
 .header__nav__button--active {
   font-weight: 700;
 }
+
+@media (max-width: 660px) {
+  .header {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "left controls"
+      "nav nav";
+    height: auto;
+    min-height: 68px;
+    row-gap: 12px;
+    padding: 8px 0;
+  }
+
+  .header--auth {
+    grid-template-areas: "left controls";
+  }
+
+  .header__left {
+    grid-area: left;
+    min-width: 0;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .header .logoTitle {
+    font-size: 22px;
+  }
+
+  .header .authSwitchButton {
+    font-size: 13px;
+  }
+
+  .header__nav {
+    grid-area: nav;
+    width: 100%;
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  .header__nav__button {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+    height: 36px;
+    padding: 0 4px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .headerRegisterLoginTheme {
+    grid-area: controls;
+    gap: 8px;
+  }
+
+  .headerRegisterLoginTheme__buttonRegister {
+    font-size: 12px;
+  }
+
+  .headerRegisterLoginTheme__buttonLogin {
+    width: 64px;
+    height: 36px;
+    font-size: 13px;
+  }
+
+  .headerRegisterLoginTheme__buttonUser {
+    width: 36px;
+    height: 36px;
+  }
+
+  .headerRegisterLoginTheme .themeToggle {
+    flex: 0 0 42px;
+    width: 42px;
+  }
+}
