@@ -1,14 +1,23 @@
 import { useState } from "react";
+import type { FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { isAxiosError } from "axios";
 import { previewImport } from "../api/importPreview";
 import { validateForm } from "../models/createSessionValidate";
-import type { ImportFormErrors } from "../models/createSessionForm";
+import type {
+  ImportFormErrors,
+  ImportPreviewResponse,
+} from "../models/createSessionForm";
 import { useAuth } from "../../../shared/auth/useAuth";
 
 export type GuestProfile = {
   guestName: string;
   avatarColor: string;
+};
+
+type ValidatedPreview = {
+  file: File;
+  data: ImportPreviewResponse;
 };
 
 export function useCreateSessionForm() {
@@ -22,13 +31,14 @@ export function useCreateSessionForm() {
   const [formError, setFormError] = useState<string>();
   const [isImporting, setIsImporting] = useState(false);
   const [isGuestModalOpen, setIsGuestModalOpen] = useState(false);
+  const [validatedPreview, setValidatedPreview] =
+    useState<ValidatedPreview | null>(null);
 
   const canImport = Boolean(
-    sessionName.trim() &&
-    (file || youTrackLink.trim())
+    sessionName.trim() && (file || youTrackLink.trim())
   );
 
-  async function handleImport(event: React.FormEvent<HTMLFormElement>) {
+  async function handleImport(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     if (isImporting || status === "loading") {
@@ -52,15 +62,19 @@ export function useCreateSessionForm() {
       return;
     }
 
-    if (status !== "authenticated") {
-      setIsGuestModalOpen(true);
-      return;
-    }
-
     await importTasks();
   }
 
   async function importTasks(guestProfile?: GuestProfile) {
+    if (isImporting) {
+      return;
+    }
+
+    if (status === "loading") {
+      setFormError("Подождите, проверяем статус авторизации.");
+      return;
+    }
+
     if (!file) {
       setFormError("Выберите файл для импорта");
       return;
@@ -70,7 +84,27 @@ export function useCreateSessionForm() {
       setIsImporting(true);
       setFormError(undefined);
 
-      const data = await previewImport(file);
+      const data =
+        validatedPreview?.file === file
+          ? validatedPreview.data
+          : await previewImport(file);
+
+      setValidatedPreview({ file, data });
+
+      if (status === "authenticated") {
+        navigate("/create-session/preview", {
+          state: {
+            sessionName,
+            data,
+          },
+        });
+        return;
+      }
+
+      if (!guestProfile) {
+        setIsGuestModalOpen(true);
+        return;
+      }
 
       navigate("/create-session/preview", {
         state: {
@@ -80,50 +114,50 @@ export function useCreateSessionForm() {
         },
       });
     } catch (error) {
-      if (isAxiosError(error)) {
-        const status = error.response?.status;
-        const data = error.response?.data as
-          | { message?: string; detail?: string; title?: string }
-          | undefined;
-
-        const backendMessage =
-          data?.detail ||
-          data?.message ||
-          data?.title;
-
-        if (status === 400) {
-          setErrors((prev) => ({
-            ...prev,
-            file: backendMessage || "Не удалось проверить файл",
-          }));
-        } else if (status === 404) {
-          setFormError("Сервис импорта задач не найден");
-        } else {
-          setFormError(
-            backendMessage || "Не удалось импортировать файл"
-          );
-        }
-      } else {
-        setFormError("Не удалось импортировать файл");
-      }
-
-      console.error("Ошибка импорта:", error);
+      handleImportError(error);
     } finally {
       setIsImporting(false);
     }
   }
 
-  async function continueAsGuest(profile: {
-    guestName: string;
-    avatarColor: string;
-  }) {
-    if (!profile.guestName.trim()) {
+  function handleImportError(error: unknown) {
+    if (isAxiosError(error)) {
+      const responseStatus = error.response?.status;
+      const data = error.response?.data as
+        | { message?: string; detail?: string; title?: string }
+        | undefined;
+
+      const backendMessage =
+        data?.detail || data?.message || data?.title;
+
+      if (responseStatus === 400) {
+        setErrors((previous) => ({
+          ...previous,
+          file: backendMessage || "Не удалось проверить файл",
+        }));
+      } else if (responseStatus === 404) {
+        setFormError("Сервис импорта задач не найден");
+      } else {
+        setFormError(
+          backendMessage || "Не удалось импортировать файл"
+        );
+      }
+    } else {
+      setFormError("Не удалось импортировать файл");
+    }
+
+    console.error("Ошибка импорта:", error);
+  }
+
+  async function continueAsGuest(profile: GuestProfile) {
+    const guestName = profile.guestName.trim();
+    if (!guestName) {
       return;
     }
 
     setIsGuestModalOpen(false);
     await importTasks({
-      guestName: profile.guestName.trim(),
+      guestName,
       avatarColor: profile.avatarColor,
     });
   }
@@ -133,18 +167,19 @@ export function useCreateSessionForm() {
     setFormError(undefined);
 
     if (errors.name) {
-      setErrors((prev) => ({
-        ...prev,
-        name: value.trim() ? undefined : prev.name,
+      setErrors((previous) => ({
+        ...previous,
+        name: value.trim() ? undefined : previous.name,
       }));
     }
   }
 
   function handleFileSelect(selectedFile: File | null) {
     setFile(selectedFile);
+    setValidatedPreview(null);
     setFormError(undefined);
-    setErrors((prev) => ({
-      ...prev,
+    setErrors((previous) => ({
+      ...previous,
       file: undefined,
     }));
 
@@ -155,9 +190,10 @@ export function useCreateSessionForm() {
 
   function handleYouTrackLinkChange(value: string) {
     setYouTrackLink(value);
+    setValidatedPreview(null);
     setFormError(undefined);
-    setErrors((prev) => ({
-      ...prev,
+    setErrors((previous) => ({
+      ...previous,
       youTrackLink: undefined,
     }));
 
@@ -177,6 +213,7 @@ export function useCreateSessionForm() {
       if (text.trim()) {
         setYouTrackLink(text.trim());
         setFile(null);
+        setValidatedPreview(null);
       }
     } catch {
       setFormError("Не удалось прочитать буфер обмена");
