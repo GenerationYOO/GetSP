@@ -52,7 +52,7 @@ export function CreateSessionForm() {
           type="text"
           placeholder="Добавьте ссылку на задачи"
           value={youTrackLink}
-          disabled={Boolean(file)}
+          disabled={true}
           onChange={handleYouTrackLinkChange}
           error={errors.youTrackLink}
           description="Импорт из YouTrack пока не поддерживается. Загрузите файл Excel или CSV."
