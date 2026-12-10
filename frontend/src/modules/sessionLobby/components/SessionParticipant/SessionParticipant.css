@@ -1,0 +1,56 @@
+.sessionParticipant{
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 80px;
+}
+.sessionParticipantAvatar{
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--color-surface);
+  font-weight: 600;
+  font-size: 16px;
+}
+.sessionParticipantCrownIcon{
+  position: absolute;
+  right: 23px;
+  bottom: 30px;
+}
+.sessionParticipantInfo{
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+}
+.sessionParticipantNameWrapper{
+  display: flex;
+  gap: 4px;
+}
+.sessionParticipantName,
+.sessionParticipantYou{
+  font-weight: 600;
+  font-size: 16px;
+}
+.sessionParticipantStatus{
+  color: var(--color-text-muted);
+  font-weight: 400;
+  font-size: 12px;
+}
+.sessionParticipantStatusWrapper{
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sessionParticipantCreator{
+  border-radius: 8px;
+  padding: 4px 8px;
+  color: var(--color-text-link);
+  font-weight: 400;
+  font-size: 12px;
+  background-color: var(--color-tag-background-normal);
+}

@@ -138,7 +138,9 @@ export function useTaskPreview() {
       if (status === "authenticated") {
         const response = await createSession(form);
         sessionStorage.removeItem(PREVIEW_STORAGE_KEY);
-        navigate(`/sessions/${response.sessionId}`, { state: response });
+        navigate(`/sessions/${response.sessionId}`, {
+          state: { kind: "created", session: response },
+        });
         return;
       }
 
@@ -153,7 +155,9 @@ export function useTaskPreview() {
       });
       setAccessToken(response.accessToken);
       sessionStorage.removeItem(PREVIEW_STORAGE_KEY);
-      navigate(`/sessions/${response.sessionId}`, { state: response });
+      navigate(`/sessions/${response.sessionId}`, {
+        state: { kind: "created", session: response },
+      });
     } catch (error) {
       console.error("Ошибка при создании сессии:", error);
 

@@ -1,0 +1,4 @@
+.sessionDetailsCard{
+  width: min(100% - 20px, 1440px);
+  height: calc(100vh - 40px);
+}

@@ -47,8 +47,9 @@ export function useJoinSessionByGuest(initialInviteCode?: string) {
       const session = await getSessionByCode(code);
       navigate(`/sessions/${session.id}`, {
         state: {
+          kind: "joined",
           session,
-          guestName: user?.username ?? "",
+          participantName: user?.username ?? "",
         },
       });
     } catch (error) {
@@ -123,12 +124,13 @@ export function useJoinSessionByGuest(initialInviteCode?: string) {
 
       navigate(`/sessions/${joined.sessionId}`, {
         state: {
+          kind: "joined",
           session: {
             ...validated.sessionInfo,
             id: joined.sessionId,
             participantCount: validated.sessionInfo.participantCount + 1,
           },
-          guestName: joined.guestName,
+          participantName: joined.guestName,
         },
       });
     } catch (error) {
