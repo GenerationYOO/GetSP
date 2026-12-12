@@ -67,7 +67,7 @@ public class SessionService : ISessionService
                 Name = request.Name,
                 InviteCode = inviteCode,
                 OwnerId = userId,
-                Status = Models.SessionStatus.Active,
+                Status = Models.SessionStatus.Lobby,
                 CreatedAt = DateTime.UtcNow,
                 Tasks = BuildSessionTasks(tasks),
                 Participants = new List<Models.SessionParticipant>
@@ -114,6 +114,9 @@ public class SessionService : ISessionService
         if (session == null)
             throw new NotFoundException("Сессия с таким кодом не найдена");
 
+        if (session.Participants.Count(p => p.ConnectionStatus != ConnectionStatus.Left) >= 50)
+            throw new ValidationException("Достигнут лимит участников (50)");
+
         var participant = new Models.SessionParticipant
         {
             SessionId = session.Id,
@@ -154,7 +157,7 @@ public class SessionService : ISessionService
                 Name = request.Name,
                 InviteCode = inviteCode,
                 OwnerId = null,
-                Status = Models.SessionStatus.Active,
+                Status = Models.SessionStatus.Lobby,
                 CreatedAt = DateTime.UtcNow,
                 Tasks = BuildSessionTasks(tasks),
                 Participants = new List<Models.SessionParticipant>
@@ -198,6 +201,47 @@ public class SessionService : ISessionService
             await transaction.RollbackAsync();
             throw;
         }
+    }
+
+    public async Task<LobbyDto> GetLobbyAsync(Guid sessionId, Guid userId)
+    {
+        var session = await db.Sessions
+            .Include(s => s.Participants)
+                .ThenInclude(p => p.User)
+            .FirstOrDefaultAsync(s => s.Id == sessionId);
+
+        if (session == null)
+            throw new NotFoundException("Сессия не найдена");
+
+        var isOwner = session.OwnerId == userId;
+        var isParticipant = session.Participants.Any(p => p.Id == userId || p.UserId == userId);
+
+        if (!isOwner && !isParticipant)
+            throw new ForbiddenException("Вы не являетесь участником этой сессии");
+
+        var participants = session.Participants
+            .Where(p => p.ConnectionStatus != ConnectionStatus.Left)
+            .OrderBy(p => p.Role == ParticipantRole.Creator ? 0 : 1)
+            .ThenBy(p => p.JoinedAt)
+            .Select(p => new LobbyParticipantDto
+            {
+                Id = p.Id,
+                Name = p.User != null ? p.User.Username : (p.GuestName ?? "Гость"),
+                AvatarColor = p.User != null ? p.User.AvatarColor : (p.AvatarColor ?? "#1E7656"),
+                Role = p.Role.ToString(),
+                ConnectionStatus = p.ConnectionStatus.ToString(),
+                JoinedAt = p.JoinedAt
+            }).ToList();
+
+        return new LobbyDto
+        {
+            SessionId = session.Id,
+            SessionName = session.Name,
+            JoinCode = session.InviteCode,
+            Status = session.Status.ToString(),
+            ParticipantsCount = participants.Count,
+            Participants = participants
+        };
     }
 
     private ParticipantDto MapParticipant(Models.SessionParticipant p)
@@ -295,6 +339,9 @@ public class SessionService : ISessionService
         if (session == null)
             throw new NotFoundException("Сессия с таким кодом не найдена");
 
+        if (session.Participants.Count(p => p.ConnectionStatus != ConnectionStatus.Left) >= 50)
+            throw new ValidationException("Достигнут лимит участников (50)");
+
         var user = await db.Users.FindAsync(userId);
         if (user == null)
             throw new NotFoundException("Пользователь не найден");
@@ -334,5 +381,110 @@ public class SessionService : ISessionService
             AvatarColor = user.AvatarColor,
             Role = participant.Role.ToString()
         };
+    }
+    public async Task StartSessionAsync(Guid sessionId, Guid userId)
+    {
+        var session = await db.Sessions
+            .FirstOrDefaultAsync(s => s.Id == sessionId);
+
+        if (session == null)
+            throw new NotFoundException("Сессия не найдена");
+
+        if (session.OwnerId != userId)
+            throw new ForbiddenException("Только создатель может начать оценку");
+
+        if (session.Status != SessionStatus.Lobby)
+            throw new ConflictException("Сессия уже начата или завершена");
+
+        session.Status = SessionStatus.InProgress;
+        session.StartedAt = DateTime.UtcNow;
+
+        await db.SaveChangesAsync();
+    }
+
+    public async Task<List<LobbyTaskDto>> GetSessionTasksAsync(Guid sessionId, Guid userId)
+    {
+        var session = await db.Sessions
+            .Include(s => s.Participants)
+            .FirstOrDefaultAsync(s => s.Id == sessionId);
+
+        if (session == null)
+            throw new NotFoundException("Сессия не найдена");
+
+        var isOwner = session.OwnerId == userId;
+        var isParticipant = session.Participants.Any(p => p.Id == userId || p.UserId == userId);
+
+        if (!isOwner && !isParticipant)
+            throw new ForbiddenException("Вы не являетесь участником этой сессии");
+
+        var tasks = await db.SessionTasks
+            .Where(t => t.SessionId == sessionId)
+            .OrderBy(t => t.Order)
+            .Select(t => new LobbyTaskDto
+            {
+                Id = t.Id,
+                ExternalId = t.ExternalId,
+                Title = t.Title,
+                Description = t.Description,
+                Priority = t.Priority.ToString(),
+                Tags = t.Tags,
+                Reporter = t.Reporter,
+                Assignee = t.Assignee,
+                CreatedAtSource = t.CreatedAtSource,
+                UpdatedAtSource = t.UpdatedAtSource
+            })
+            .ToListAsync();
+
+        return tasks;
+    }
+
+    public async Task RemoveParticipantAsync(Guid sessionId, Guid participantId, Guid requesterId)
+    {
+        var session = await db.Sessions
+            .Include(s => s.Participants)
+            .FirstOrDefaultAsync(s => s.Id == sessionId);
+
+        if (session == null)
+            throw new NotFoundException("Сессия не найдена");
+
+        var requester = session.Participants.FirstOrDefault(p => p.Id == requesterId || p.UserId == requesterId);
+        if (requester == null || requester.Role != ParticipantRole.Creator)
+            throw new ForbiddenException("Только создатель может удалять участников");
+
+        var participantToRemove = session.Participants.FirstOrDefault(p => p.Id == participantId);
+        if (participantToRemove == null)
+            throw new NotFoundException("Участник не найден");
+
+        if (participantToRemove.Id == requester.Id)
+            throw new ForbiddenException("Создатель не может удалить самого себя");
+
+        participantToRemove.ConnectionStatus = ConnectionStatus.Left;
+        participantToRemove.LeftAt = DateTime.UtcNow;
+        participantToRemove.RemovalReason = RemovalReason.RemovedByCreator;
+
+        await db.SaveChangesAsync();
+    }
+
+    public async Task LeaveSessionAsync(Guid sessionId, Guid participantId)
+    {
+        var session = await db.Sessions
+            .Include(s => s.Participants)
+            .FirstOrDefaultAsync(s => s.Id == sessionId);
+
+        if (session == null)
+            throw new NotFoundException("Сессия не найдена");
+
+        var participant = session.Participants.FirstOrDefault(p => p.Id == participantId || p.UserId == participantId);
+        if (participant == null)
+            throw new NotFoundException("Вы не являетесь участником этой сессии");
+
+        if (participant.Role == ParticipantRole.Creator)
+            throw new ForbiddenException("Создатель не может покинуть лобби");
+
+        participant.ConnectionStatus = ConnectionStatus.Left;
+        participant.LeftAt = DateTime.UtcNow;
+        participant.RemovalReason = RemovalReason.Voluntary;
+
+        await db.SaveChangesAsync();
     }
 }

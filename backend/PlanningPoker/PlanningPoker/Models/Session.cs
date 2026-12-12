@@ -6,8 +6,9 @@ public class Session
     public Guid? OwnerId { get; set; }
     public User? Owner { get; set; } = null!;
     public string InviteCode { get; set; } = string.Empty;
-    public SessionStatus Status { get; set; } = SessionStatus.Draft;
+    public SessionStatus Status { get; set; } = SessionStatus.Lobby;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime? StartedAt { get; set; }
     public ICollection<SessionTask> Tasks { get; set; } = new List<SessionTask>();
     public ICollection<SessionParticipant> Participants { get; set; } = new List<SessionParticipant>();
 }
