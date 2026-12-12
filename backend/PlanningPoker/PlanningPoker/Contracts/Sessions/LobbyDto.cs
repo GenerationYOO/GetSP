@@ -8,4 +8,6 @@ public class LobbyDto
     public string Status { get; set; } = string.Empty;
     public int ParticipantsCount { get; set; }
     public List<LobbyParticipantDto> Participants { get; set; } = new();
+    public string InviteLink { get; set; } = string.Empty;
+    public string QrCodeBase64 { get; set; } = string.Empty;
 }
