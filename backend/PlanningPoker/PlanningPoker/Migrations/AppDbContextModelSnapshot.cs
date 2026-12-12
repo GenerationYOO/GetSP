@@ -90,11 +90,20 @@ namespace PlanningPoker.Migrations
                     b.Property<string>("AvatarColor")
                         .HasColumnType("text");
 
+                    b.Property<int>("ConnectionStatus")
+                        .HasColumnType("integer");
+
                     b.Property<string>("GuestName")
                         .HasColumnType("text");
 
                     b.Property<DateTime>("JoinedAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("LeftAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("RemovalReason")
+                        .HasColumnType("integer");
 
                     b.Property<int>("Role")
                         .HasColumnType("integer");
