@@ -2,11 +2,12 @@
 {
     public enum ErrorCode
     {
-        ValidationError,
-        EmailAlreadyExists,
-        InvalidCredentials,
-        UserNotFound,
-        TokenExpired,
-        TokenInvalid
+        ValidationError = 0,
+        EmailAlreadyExists = 1,
+        InvalidCredentials = 2,
+        UserNotFound = 3,
+        TokenExpired = 4,
+        TokenInvalid = 5,
+        Forbidden = 6
     }
 }
