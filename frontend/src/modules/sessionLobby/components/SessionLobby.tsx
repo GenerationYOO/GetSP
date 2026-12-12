@@ -20,7 +20,7 @@ export function SessionLobby({ navigationState }: SessionLobbyProps) {
       </header>
 
       <div className="sessionLobbyInfo">
-        <div className="sessionLobbyInfoItem">
+        <div className="sessionLobbyInfoItem participants">
           <header className="sessionLobbyInfoItemHeader">
             <h2 className="sessionLobbyInfoItemTitle">Участники</h2>
             <p className="sessionLobbyInfoItemDescription">
@@ -28,9 +28,11 @@ export function SessionLobby({ navigationState }: SessionLobbyProps) {
             </p>
           </header>
           <span className="sessionLobbyInfoItemDevider" />
-          {MOCK_SESSION_PARTICIPANTS.map((participant) => (
-            <SessionParticipant key={participant.name} {...participant} />
-          ))}
+          <div className="sessionLobbyInfoItemParticipants">
+            {MOCK_SESSION_PARTICIPANTS.map((participant) => (
+              <SessionParticipant key={participant.name} {...participant} />
+            ))}
+          </div>
         </div>
         {navigationState.kind === "created" && (
           <div className="sessionLobbyInfoItem join">
