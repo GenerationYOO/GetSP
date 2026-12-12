@@ -2,8 +2,8 @@
 {
     public enum SessionStatus
     {
-        Draft,
-        Active,
-        Completed
+        Lobby = 0,
+        InProgress = 1,
+        Finished = 2
     }
 }

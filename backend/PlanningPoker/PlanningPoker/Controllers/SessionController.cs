@@ -69,4 +69,65 @@ public class SessionsController : ControllerBase
         var result = await sessionService.JoinAsUserAsync(code, userId);
         return Ok(result);
     }
+
+    [HttpGet("{id}/lobby")]
+    [Authorize]
+    public async Task<IActionResult> GetLobby(Guid id)
+    {
+        var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(userIdStr) || !Guid.TryParse(userIdStr, out var userId))
+            return Unauthorized();
+
+        var result = await sessionService.GetLobbyAsync(id, userId);
+        return Ok(result);
+    }
+
+    [HttpPost("{id}/start")]
+    [Authorize]
+    public async Task<IActionResult> StartSession(Guid id)
+    {
+        var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(userIdStr) || !Guid.TryParse(userIdStr, out var userId))
+            return Unauthorized();
+
+        await sessionService.StartSessionAsync(id, userId);
+
+        return Ok(new { message = "Оценка началась", sessionId = id });
+    }
+
+    [HttpGet("{id}/tasks")]
+    [Authorize]
+    public async Task<IActionResult> GetTasks(Guid id)
+    {
+        var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(userIdStr) || !Guid.TryParse(userIdStr, out var userId))
+            return Unauthorized();
+
+        var result = await sessionService.GetSessionTasksAsync(id, userId);
+        return Ok(result);
+    }
+
+    [HttpDelete("{sessionId}/participants/{participantId}")]
+    [Authorize]
+    public async Task<IActionResult> RemoveParticipant(Guid sessionId, Guid participantId)
+    {
+        var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(userIdStr) || !Guid.TryParse(userIdStr, out var userId))
+            return Unauthorized();
+
+        await sessionService.RemoveParticipantAsync(sessionId, participantId, userId);
+        return NoContent();
+    }
+
+    [HttpPost("{sessionId}/leave")]
+    [Authorize]
+    public async Task<IActionResult> LeaveSession(Guid sessionId)
+    {
+        var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(userIdStr) || !Guid.TryParse(userIdStr, out var userId))
+            return Unauthorized();
+
+        await sessionService.LeaveSessionAsync(sessionId, userId);
+        return NoContent();
+    }
 }
