@@ -249,6 +249,8 @@ public class SessionService : ISessionService
                 JoinedAt = p.JoinedAt
             }).ToList();
 
+        var (inviteLink, base64) = GenerateInviteLinkAndQr(session.InviteCode);
+
         return new LobbyDto
         {
             SessionId = session.Id,
@@ -256,6 +258,8 @@ public class SessionService : ISessionService
             JoinCode = session.InviteCode,
             Status = session.Status.ToString(),
             ParticipantsCount = participants.Count,
+            InviteLink = inviteLink,
+            QrCodeBase64 = base64,
             Participants = participants
         };
     }
