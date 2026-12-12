@@ -40,7 +40,7 @@ public class SessionService : ISessionService
             throw new NotFoundException("Сессия с таким кодом не найдена");
 
         var ownerName = session.Owner?.Username
-            ?? session.Participants.FirstOrDefault(p => p.Role == ParticipantRole.Owner)?.GuestName
+            ?? session.Participants.FirstOrDefault(p => p.Role == ParticipantRole.Creator)?.GuestName
             ?? "Гость";
 
         return new SessionDto
@@ -75,7 +75,8 @@ public class SessionService : ISessionService
                     new Models.SessionParticipant
                     {
                         UserId = userId,
-                        Role = ParticipantRole.Owner,
+                        Role = ParticipantRole.Creator,
+                        ConnectionStatus = ConnectionStatus.Connected,
                         JoinedAt = DateTime.UtcNow
                     }
                 }
@@ -118,7 +119,7 @@ public class SessionService : ISessionService
             SessionId = session.Id,
             GuestName = request.GuestName,
             AvatarColor = request.AvatarColor.ToUpperInvariant(),
-            Role = ParticipantRole.Guest,
+            Role = ParticipantRole.Participant,
             JoinedAt = DateTime.UtcNow
         };
 
@@ -163,7 +164,8 @@ public class SessionService : ISessionService
                         UserId = null,
                         GuestName = request.GuestName,
                         AvatarColor = request.AvatarColor.ToUpperInvariant(),
-                        Role = ParticipantRole.Owner,
+                        Role = ParticipantRole.Creator,
+                        ConnectionStatus = ConnectionStatus.Connected,
                         JoinedAt = DateTime.UtcNow
                     }
                 }

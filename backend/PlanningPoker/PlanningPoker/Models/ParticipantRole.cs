@@ -2,7 +2,6 @@
 
 public enum ParticipantRole
 {
-    Owner,
-    Participant,
-    Guest
+    Creator = 0,
+    Participant = 1
 }
