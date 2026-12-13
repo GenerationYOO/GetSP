@@ -54,3 +54,14 @@
   font-size: 12px;
   background-color: var(--color-tag-background-normal);
 }
+.sessionParticipantRemove{
+  border: 0;
+  padding: 6px 8px;
+  color: var(--color-text-muted);
+  background: transparent;
+  cursor: pointer;
+}
+.sessionParticipantRemove:disabled{
+  cursor: wait;
+  opacity: 0.6;
+}

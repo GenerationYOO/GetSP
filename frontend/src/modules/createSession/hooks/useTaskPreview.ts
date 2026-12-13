@@ -156,7 +156,11 @@ export function useTaskPreview() {
       setAccessToken(response.accessToken);
       sessionStorage.removeItem(PREVIEW_STORAGE_KEY);
       navigate(`/sessions/${response.sessionId}`, {
-        state: { kind: "created", session: response },
+        state: {
+          kind: "created",
+          session: response,
+          participantId: response.participantId,
+        },
       });
     } catch (error) {
       console.error("Ошибка при создании сессии:", error);

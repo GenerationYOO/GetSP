@@ -7,9 +7,18 @@ type SessionParticipantProps = {
   color: string;
   isCreator: boolean;
   isYou: boolean;
+  onRemove?: () => void;
+  removeDisabled?: boolean;
 }
 
-export function SessionParticipant({ name, color, isCreator, isYou }: SessionParticipantProps) {
+export function SessionParticipant({
+  name,
+  color,
+  isCreator,
+  isYou,
+  onRemove,
+  removeDisabled = false,
+}: SessionParticipantProps) {
   return (
     <div className="sessionParticipant">
       <span className="sessionParticipantAvatar"
@@ -27,7 +36,17 @@ export function SessionParticipant({ name, color, isCreator, isYou }: SessionPar
           {isCreator && <p className="sessionParticipantCreator">Создатель</p>}
         </div>
       </div>
-
+      {onRemove && (
+        <button
+          type="button"
+          className="sessionParticipantRemove"
+          disabled={removeDisabled}
+          onClick={onRemove}
+          aria-label={`Удалить участника ${name}`}
+        >
+          Удалить
+        </button>
+      )}
     </div>
   )
 }

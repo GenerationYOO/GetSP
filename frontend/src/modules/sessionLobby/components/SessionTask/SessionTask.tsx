@@ -3,12 +3,27 @@ import "./SessionTask.css"
 import "../../../../shared/styles/taskPriority.css";
 import { getPriorityClassName, getPriorityLabel }
   from "../../../../shared/utils/taskPriority";
+import type { SessionTaskDto } from "../../models/sessionTask";
 
-export function SessionTask() {
+type SessionTaskProps = {
+  task: SessionTaskDto;
+};
+
+function formatSourceDate(value?: string | null): string {
+  if (!value) return "—";
+
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString("ru-RU");
+}
+
+export function SessionTask({ task }: SessionTaskProps) {
   const [isDescriptionOpen, setIsDescriptionOpen] = useState(false);
   const descriptionId = useId();
-  const priority = getPriorityLabel(0);
+  const priority = getPriorityLabel(task.priority ?? 0);
   const priorityClass = getPriorityClassName(priority);
+  const tags = Array.isArray(task.tags)
+    ? task.tags
+    : task.tags?.split(",").map((tag) => tag.trim()).filter(Boolean) ?? [];
 
   function toggleDescription() {
     setIsDescriptionOpen((isOpen) => !isOpen);
@@ -17,10 +32,10 @@ export function SessionTask() {
   return (
     <div className="sessionTask">
       <header className="sessionTaskHeader">
-        <p className="sessionTaskId">PP-101</p>
+        <p className="sessionTaskId">{task.externalId || task.id}</p>
         <p className={`taskTablePriority ${priorityClass}`}>{priority}</p>
       </header>
-      <h3 className="sessionTaskTitle">Задача 1</h3>
+      <h3 className="sessionTaskTitle">{task.title || "Без названия"}</h3>
       <footer>
         <button
           type="button"
@@ -45,34 +60,37 @@ export function SessionTask() {
         <div className="sessionTaskDetailsSection">
           <h4 className="sessionTaskDetailsTitle">Описание</h4>
           <p className="sessionTaskDescriptionText">
-            Реализовать регистрацию и вход пользователей в систему.
-            Предусмотреть валидацию полей, обработку ошибок и сохранение
-            авторизации.
+            {task.description || "Описание не указано."}
           </p>
         </div>
-        <div className="sessionTaskDetailsSection">
-          <p className="sessionTaskDetailsLabel">Теги</p>
-          <div className="sessionTaskTags">
-            <span className="sessionTaskTag">Backend</span>
-            <span className="sessionTaskTag">Auth</span>
+        {tags.length > 0 && (
+          <div className="sessionTaskDetailsSection">
+            <p className="sessionTaskDetailsLabel">Теги</p>
+            <div className="sessionTaskTags">
+              {tags.map((tag) => <span className="sessionTaskTag" key={tag}>{tag}</span>)}
+            </div>
           </div>
-        </div>
+        )}
         <dl className="sessionTaskMetadata">
-          <div className="sessionTaskMetadataItem">
-            <dt>Заявитель</dt>
-            <dd>Алексей Смирнов</dd>
-          </div>
-          <div className="sessionTaskMetadataItem">
-            <dt>Исполнитель</dt>
-            <dd>Дмитрий Орлов</dd>
-          </div>
+          {task.reporter && (
+            <div className="sessionTaskMetadataItem">
+              <dt>Заявитель</dt>
+              <dd>{task.reporter}</dd>
+            </div>
+          )}
+          {task.assignee && (
+            <div className="sessionTaskMetadataItem">
+              <dt>Исполнитель</dt>
+              <dd>{task.assignee}</dd>
+            </div>
+          )}
           <div className="sessionTaskMetadataItem">
             <dt>Дата создания</dt>
-            <dd>04.12.2026</dd>
+            <dd>{formatSourceDate(task.createdAtSource)}</dd>
           </div>
           <div className="sessionTaskMetadataItem">
             <dt>Дата обновления</dt>
-            <dd>07.12.2026</dd>
+            <dd>{formatSourceDate(task.updatedAtSource)}</dd>
           </div>
         </dl>
       </section>

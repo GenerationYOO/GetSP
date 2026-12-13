@@ -1,5 +1,9 @@
 import { api } from "../../../shared/api/api";
-import type { JoinSessionResponse, SessionDTO } from "../models/joinSessionForm";
+import type {
+  JoinSessionResponse,
+  JoinSessionUserResponse,
+  SessionDTO,
+} from "../models/joinSessionForm";
 
 export async function joinGuestSession(
   code: string,
@@ -21,6 +25,11 @@ export async function getSessionByCode(
   return data;
 }
 
-export async function joinSessionAsUser(code: string): Promise<void> {
-  await api.post(`/Sessions/join/${encodeURIComponent(code)}/user`);
+export async function joinSessionAsUser(
+  code: string
+): Promise<JoinSessionUserResponse> {
+  const { data } = await api.post<JoinSessionUserResponse>(
+    `/Sessions/join/${encodeURIComponent(code)}/user`
+  );
+  return data;
 }

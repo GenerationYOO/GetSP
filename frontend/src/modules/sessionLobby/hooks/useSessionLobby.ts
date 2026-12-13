@@ -1,0 +1,367 @@
+import { HubConnectionBuilder } from "@microsoft/signalr";
+import type { SessionDetailsState } from "../models/sessionDetailsState";
+import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import type { SessionParticipantDTO } from "../../joinSession/models/joinSessionForm";
+import type { SessionTaskDto } from "../models/sessionTask";
+import { getAccessToken } from "../../../shared/api/authToken";
+import {
+  getSessionLobby,
+  getSessionTasks,
+  startSession,
+  leaveSession,
+  removeSessionParticipant,
+} from "../api/sessionLobby";
+import { getApiErrorMessage } from "../../../shared/api/apiError";
+
+type LobbyParticipant = Pick<
+  SessionParticipantDTO,
+  "participantId" | "name" | "avatarColor" | "role"
+>;
+
+type InviteDetails = {
+  inviteCode: string;
+  inviteLink: string;
+  qrCodeBase64: string;
+};
+
+type ParticipantJoinedEvent = {
+  id: string;
+  name: string;
+  avatarColor: string;
+  role: string;
+};
+
+type ParticipantRemovalEvent = {
+  participantId: string;
+};
+
+type LobbyEvent =
+  | { type: "joined"; participant: LobbyParticipant }
+  | { type: "removed"; participantId: string };
+
+function applyLobbyEvents(
+  participants: LobbyParticipant[],
+  events: LobbyEvent[]
+): LobbyParticipant[] {
+  return events.reduce((current, event) => {
+    if (event.type === "joined") {
+      return current.some(
+        (participant) =>
+          participant.participantId === event.participant.participantId
+      )
+        ? current
+        : [...current, event.participant];
+    }
+
+    return current.filter(
+      (participant) => participant.participantId !== event.participantId
+    );
+  }, participants);
+}
+
+export function useSessionLobby(navigationState: SessionDetailsState) {
+  const navigate = useNavigate();
+  const isCreator = navigationState.kind === "created";
+  const sessionId = isCreator
+    ? navigationState.session.sessionId
+    : navigationState.session.id;
+  const initialParticipants = isCreator
+    ? []
+    : navigationState.session.participants ?? [];
+
+  const [participants, setParticipants] =
+    useState<LobbyParticipant[]>(initialParticipants);
+  const [inviteDetails, setInviteDetails] = useState<InviteDetails>(() => {
+    if (navigationState.kind === "created") {
+      return {
+        inviteCode: navigationState.session.inviteCode,
+        inviteLink: navigationState.session.inviteLink,
+        qrCodeBase64: navigationState.session.qrCodeBase64,
+      };
+    }
+
+    return {
+      inviteCode: navigationState.inviteCode,
+      inviteLink: "",
+      qrCodeBase64: "",
+    };
+  });
+
+  const [tasks, setTasks] = useState<SessionTaskDto[]>([]);
+
+  const [tasksLoading, setTasksLoading] = useState(true);
+  const [tasksError, setTasksError] = useState<string>();
+  const [sessionError, setSessionError] = useState<string>();
+  const [actionError, setActionError] = useState<string>();
+  const [isStarting, setIsStarting] = useState(false);
+  const [isStarted, setIsStarted] = useState(false);
+  const [isLeaving, setIsLeaving] = useState(false);
+  const [removingParticipantId, setRemovingParticipantId] = useState<string>();
+
+  const sessionParticipantCount =
+    !isCreator && navigationState.session.participantCount;
+  const currentParticipantId = navigationState.participantId;
+
+  useEffect(() => {
+    let isCurrent = true;
+    let isSyncingLobby = false;
+    let queuedEvents: LobbyEvent[] = [];
+    const connection = new HubConnectionBuilder()
+      .withUrl("/hubs/lobby", {
+        accessTokenFactory: () => {
+          const accessToken = getAccessToken();
+          if (!accessToken) {
+            throw new Error("Нет токена авторизации для подключения к лобби.");
+          }
+          return accessToken;
+        },
+      })
+      .withAutomaticReconnect()
+      .build();
+
+    function handleLobbyEvent(event: LobbyEvent) {
+      if (!isCurrent) return;
+
+      if (isSyncingLobby) {
+        queuedEvents.push(event);
+        return;
+      }
+
+      setParticipants((current) => applyLobbyEvents(current, [event]));
+    }
+
+    async function syncLobby() {
+      const lobby = await getSessionLobby(sessionId);
+      if (!isCurrent) return;
+
+      setInviteDetails({
+        inviteCode: lobby.joinCode,
+        inviteLink: lobby.inviteLink,
+        qrCodeBase64: lobby.qrCodeBase64,
+      });
+      setParticipants(
+        applyLobbyEvents(
+          lobby.participants.map((participant) => ({
+            participantId: participant.id,
+            name: participant.name,
+            avatarColor: participant.avatarColor,
+            role: participant.role,
+          })),
+          queuedEvents
+        )
+      );
+      queuedEvents = [];
+      setIsStarted(lobby.status.toLowerCase() !== "lobby");
+    }
+
+    connection.on(
+      "ParticipantJoined",
+      (event: ParticipantJoinedEvent) => {
+        handleLobbyEvent({
+          type: "joined",
+          participant: {
+            participantId: event.id,
+            name: event.name,
+            avatarColor: event.avatarColor,
+            role: event.role,
+          },
+        });
+      }
+    );
+
+    const handleParticipantRemoved = (event: ParticipantRemovalEvent) => {
+      handleLobbyEvent({
+        type: "removed",
+        participantId: event.participantId,
+      });
+    };
+
+    connection.on("ParticipantLeft", handleParticipantRemoved);
+    connection.on("ParticipantRemoved", handleParticipantRemoved);
+    connection.on("SessionStarted", () => {
+      if (isCurrent) setIsStarted(true);
+    });
+
+    connection.onclose((error) => {
+      if (isCurrent && error) {
+        setSessionError(
+          "Соединение с лобби потеряно. Обновления участников временно недоступны."
+        );
+      }
+    });
+
+    connection.onreconnected(async () => {
+      if (!isCurrent) return;
+
+      isSyncingLobby = true;
+      try {
+        await connection.invoke("JoinSessionGroup", sessionId);
+        await syncLobby();
+        setSessionError(undefined);
+      } catch (error) {
+        if (isCurrent) {
+          setSessionError(
+            getApiErrorMessage(error) ??
+              "Не удалось восстановить подключение к лобби."
+          );
+        }
+      } finally {
+        isSyncingLobby = false;
+        if (isCurrent && queuedEvents.length > 0) {
+          const pendingEvents = queuedEvents;
+          queuedEvents = [];
+          setParticipants((current) =>
+            applyLobbyEvents(current, pendingEvents)
+          );
+        }
+      }
+    });
+
+    async function connectToLobby() {
+      isSyncingLobby = true;
+      let isConnected = false;
+      try {
+        await connection.start();
+        await connection.invoke("JoinSessionGroup", sessionId);
+        isConnected = true;
+      } catch (error) {
+        if (isCurrent) {
+          setSessionError(
+            getApiErrorMessage(error) ??
+              "Не удалось подключиться к обновлениям лобби."
+          );
+        }
+        await connection.stop().catch((stopError: unknown) => {
+          console.error("Не удалось закрыть соединение SignalR:", stopError);
+        });
+      }
+
+      try {
+        await syncLobby();
+        if (isCurrent && isConnected) setSessionError(undefined);
+      } catch (error) {
+        if (isCurrent) {
+          setSessionError(
+            getApiErrorMessage(error) ?? "Не удалось загрузить лобби."
+          );
+        }
+      } finally {
+        isSyncingLobby = false;
+        if (isCurrent && queuedEvents.length > 0) {
+          const pendingEvents = queuedEvents;
+          queuedEvents = [];
+          setParticipants((current) =>
+            applyLobbyEvents(current, pendingEvents)
+          );
+        }
+      }
+    }
+
+    getSessionTasks(sessionId)
+      .then((sessionTasks) => {
+        if (isCurrent) setTasks(sessionTasks);
+      })
+      .catch((error: unknown) => {
+        if (isCurrent) {
+          setTasksError(
+            getApiErrorMessage(error) ?? "Не удалось загрузить задачи."
+          )
+        }
+      })
+      .finally(() => {
+        if (isCurrent) setTasksLoading(false);
+      });
+
+    void connectToLobby();
+
+    return () => {
+      isCurrent = false;
+      void connection.stop().catch((error: unknown) => {
+        console.error("Не удалось закрыть соединение SignalR:", error);
+      });
+    };
+  }, [sessionId]);
+
+  async function handleStartSession() {
+    setIsStarting(true);
+    setActionError(undefined);
+
+    try {
+      await startSession(sessionId);
+      setIsStarted(true);
+    }
+    catch (error) {
+      setActionError(
+        getApiErrorMessage(error) ?? "Не удалось запустить сессию."
+      );
+    }
+    finally {
+      setIsStarting(false);
+    }
+  }
+
+  async function handleLeaveSession() {
+    setIsLeaving(true);
+    setActionError(undefined);
+
+    try {
+      await leaveSession(sessionId);
+      navigate("/", { replace: true });
+    }
+    catch (error) {
+      setActionError(
+        getApiErrorMessage(error) ?? "Не удалось покинуть сессию."
+      );
+      setIsLeaving(false);
+    }
+  }
+
+  async function handleRemoveParticipant(participantId: string) {
+    setRemovingParticipantId(participantId);
+    setActionError(undefined);
+
+    try {
+      await removeSessionParticipant(sessionId, participantId);
+      setParticipants((current) =>
+        current.filter((p) => p.participantId !== participantId)
+      );
+    }
+    catch (error) {
+      setActionError(
+        getApiErrorMessage(error) ?? "Не удалось удалить участника из сессии."
+      );
+    }
+    finally {
+      setRemovingParticipantId(undefined);
+    }
+  }
+
+  const ownerParticipantId = participants.find(
+    (participant) => participant.role.toLocaleLowerCase() === "creator"
+  )?.participantId;
+
+  const youParticipantId = currentParticipantId ?? ownerParticipantId;
+  const displayedParticipantCount =
+    participants.length || sessionParticipantCount || 0;
+
+  return {
+    isCreator,
+    participants,
+    inviteDetails,
+    tasks,
+    tasksLoading,
+    tasksError,
+    sessionError,
+    actionError,
+    isStarting,
+    isStarted,
+    isLeaving,
+    removingParticipantId,
+    youParticipantId,
+    displayedParticipantCount,
+    handleStartSession,
+    handleLeaveSession,
+    handleRemoveParticipant,
+  }
+}
