@@ -1,9 +1,11 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.SignalR;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using PlanningPoker.Contracts.Auth;
 using PlanningPoker.Contracts.Sessions;
 using PlanningPoker.Data;
 using PlanningPoker.Exceptions;
+using PlanningPoker.Hubs;
 using PlanningPoker.Models;
 using PlanningPoker.Services.Auth;
 using PlanningPoker.Services.Generate;
@@ -18,14 +20,18 @@ public class SessionService : ISessionService
     private readonly AppDbContext db;
     private readonly CodeGeneratorService codeGenerator;
     private readonly IJwtTokenGenerator jwtGenerator;
+    private readonly IHubContext<LobbyHub> hubContext;
 
-    public SessionService(AppDbContext db, IMemoryCache cache, CodeGeneratorService codeGenerator, IConfiguration configuration, IJwtTokenGenerator jwtGenerator)
+    public SessionService(AppDbContext db, IMemoryCache cache,
+        CodeGeneratorService codeGenerator, IConfiguration configuration,
+        IJwtTokenGenerator jwtGenerator, IHubContext<LobbyHub> hubContext)
     {
         this.db = db;
         this.cache = cache;
         this.codeGenerator = codeGenerator;
         this.configuration = configuration;
         this.jwtGenerator = jwtGenerator;
+        this.hubContext = hubContext;
     }
 
     public async Task<SessionDto> GetSessionByCodeAsync(string inviteCode)
@@ -128,6 +134,16 @@ public class SessionService : ISessionService
 
         db.SessionParticipants.Add(participant);
         await db.SaveChangesAsync();
+        await hubContext.Clients.Group(session.Id.ToString())
+            .SendAsync("ParticipantJoined", new
+            {
+                id = participant.Id,
+                name = participant.GuestName,
+                avatarColor = participant.AvatarColor,
+                role = participant.Role.ToString(),
+                connectionStatus = participant.ConnectionStatus.ToString(),
+                joinedAt = participant.JoinedAt
+            });
 
         var token = jwtGenerator.GenerateTokenForGuest(participant);
 
@@ -233,6 +249,8 @@ public class SessionService : ISessionService
                 JoinedAt = p.JoinedAt
             }).ToList();
 
+        var (inviteLink, base64) = GenerateInviteLinkAndQr(session.InviteCode);
+
         return new LobbyDto
         {
             SessionId = session.Id,
@@ -240,6 +258,8 @@ public class SessionService : ISessionService
             JoinCode = session.InviteCode,
             Status = session.Status.ToString(),
             ParticipantsCount = participants.Count,
+            InviteLink = inviteLink,
+            QrCodeBase64 = base64,
             Participants = participants
         };
     }
@@ -372,6 +392,16 @@ public class SessionService : ISessionService
 
         db.SessionParticipants.Add(participant);
         await db.SaveChangesAsync();
+        await hubContext.Clients.Group(session.Id.ToString())
+            .SendAsync("ParticipantJoined", new
+            {
+                id = participant.Id,
+                name = user.Username,
+                avatarColor = user.AvatarColor,
+                role = participant.Role.ToString(),
+                connectionStatus = participant.ConnectionStatus.ToString(),
+                joinedAt = participant.JoinedAt
+            });
 
         return new JoinSessionUserResponse
         {
@@ -400,6 +430,13 @@ public class SessionService : ISessionService
         session.StartedAt = DateTime.UtcNow;
 
         await db.SaveChangesAsync();
+        await hubContext.Clients.Group(sessionId.ToString())
+            .SendAsync("SessionStarted", new
+            {
+                sessionId = session.Id,
+                status = session.Status.ToString(),
+                startedAt = session.StartedAt
+            });
     }
 
     public async Task<List<LobbyTaskDto>> GetSessionTasksAsync(Guid sessionId, Guid userId)
@@ -463,6 +500,12 @@ public class SessionService : ISessionService
         participantToRemove.RemovalReason = RemovalReason.RemovedByCreator;
 
         await db.SaveChangesAsync();
+        await hubContext.Clients.Group(sessionId.ToString())
+            .SendAsync("ParticipantRemoved", new
+            {
+                participantId = participantToRemove.Id,
+                connectionStatus = participantToRemove.ConnectionStatus.ToString()
+            });
     }
 
     public async Task LeaveSessionAsync(Guid sessionId, Guid participantId)
@@ -486,5 +529,11 @@ public class SessionService : ISessionService
         participant.RemovalReason = RemovalReason.Voluntary;
 
         await db.SaveChangesAsync();
+        await hubContext.Clients.Group(sessionId.ToString())
+            .SendAsync("ParticipantLeft", new
+            {
+                participantId = participant.Id,
+                connectionStatus = participant.ConnectionStatus.ToString()
+            });
     }
 }
