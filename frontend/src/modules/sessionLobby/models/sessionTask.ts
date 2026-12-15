@@ -1,0 +1,22 @@
+export type SessionTaskDto = {
+  id: string;
+  externalId?: string | null;
+  title?: string | null;
+  project?: string | null;
+  tags?: string[] | string | null;
+  reporter?: string | null;
+  createdAtSource?: string | null;
+  updatedAtSource?: string | null;
+  isCompleted?: boolean;
+  priority?: number;
+  type?: string | null;
+  state?: string | null;
+  assignee?: string | null;
+  originalEstimation?: string | null;
+  storyPoints?: number | null;
+  sprints?: string | null;
+  idealDays?: string | null;
+  description?: string | null;
+  votes?: number | null;
+  order?: number;
+};

@@ -11,6 +11,23 @@ export type SessionDTO = {
   ownerName: string;
   status: string;
   participantCount: number;
+  participants: SessionParticipantDTO[];
+}
+
+export type SessionParticipantDTO = {
+  participantId: string;
+  name: string;
+  avatarColor: string;
+  role: string;
+  isGuest: boolean;
+}
+
+export type JoinSessionUserResponse = {
+  participantId: string;
+  sessionId: string;
+  username: string;
+  avatarColor: string;
+  role: string;
 }
 
 export type JoinSessionFormError = {

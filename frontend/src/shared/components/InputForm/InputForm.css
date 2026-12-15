@@ -24,6 +24,7 @@
   width: 24px;
   height: 24px;
   transform: translateY(-50%);
+  filter: var(--color-icon-filter, none);
 }
 .inputField{
   width: 100%;
@@ -32,6 +33,8 @@
   border-radius: 12px;
   padding: 0 16px;
   padding-top: 2px;
+  color: var(--color-text-primary);
+  background-color: transparent;
 }
 .inputField.hasLeftIcon {
   padding-left: 40px;
@@ -102,7 +105,8 @@
   font-weight: 400;
   color: var(--color-text-placeholder);
 }
+.inputField:autofill,
 .inputField:-webkit-autofill {
-  -webkit-box-shadow: 0 0 0 1000px var(--color-surface) inset;
+  -webkit-box-shadow: 0 0 0 1000px var(--color-background-input) inset;
   -webkit-text-fill-color: var(--color-text-primary);
 }

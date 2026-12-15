@@ -28,6 +28,7 @@
 }
 .spreadsheetUploaderIcon{
   padding: 13px 0 11px 0;
+  filter: var(--color-icon-filter, none);
 }
 .spreadsheetUploaderErrorIcon {
   display: flex;

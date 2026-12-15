@@ -7,8 +7,6 @@ import { Checkbox } from "../../../../shared/components/Checkbox/Checkbox";
 import { ActionButton } from "../../../../shared/components/ActionButton/ActionButton";
 import { AuthSwitch } from "../../../../shared/components/AuthSwitch/AuthSwitch";
 import { Logo } from "../../../../shared/components/Logo/Logo";
-import emailIcon from '../../../../shared/assets/icons/envelope.svg'
-import passwordIcon from '../../../../shared/assets/icons/lock.svg'
 import eyeIcon from '../../../../shared/assets/icons/eye.svg'
 import eyeSlashIcon from '../../../../shared/assets/icons/eyeOff.svg'
 
@@ -39,7 +37,6 @@ export function LoginForm() {
           type="email"
           value={formData.email}
           placeholder="name@example.com"
-          leftIcon={emailIcon}
           onChange={handleEmailChange}
           error={errors.email}
           onBlur={handleEmailBlur}
@@ -48,7 +45,6 @@ export function LoginForm() {
           title="Пароль"
           type="password"
           placeholder="• • • • • • • •"
-          leftIcon={passwordIcon}
           value={formData.password}
           rightIcon={eyeIcon}
           rightIconActive={eyeSlashIcon}

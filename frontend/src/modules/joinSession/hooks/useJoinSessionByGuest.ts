@@ -42,13 +42,15 @@ export function useJoinSessionByGuest(initialInviteCode?: string) {
   const joinAsUser = useCallback(async (code: string) => {
     setIsSubmitting(true);
     try {
-      await joinSessionAsUser(code);
-
+      const joined = await joinSessionAsUser(code);
       const session = await getSessionByCode(code);
       navigate(`/sessions/${session.id}`, {
         state: {
+          kind: "joined",
           session,
-          guestName: user?.username ?? "",
+          participantName: user?.username ?? "",
+          inviteCode: code,
+          participantId: joined.participantId,
         },
       });
     } catch (error) {
@@ -120,15 +122,15 @@ export function useJoinSessionByGuest(initialInviteCode?: string) {
         profile.avatarColor
       );
       setAccessToken(joined.accessToken);
+      const session = await getSessionByCode(validated.inviteCode);
 
       navigate(`/sessions/${joined.sessionId}`, {
         state: {
-          session: {
-            ...validated.sessionInfo,
-            id: joined.sessionId,
-            participantCount: validated.sessionInfo.participantCount + 1,
-          },
-          guestName: joined.guestName,
+          kind: "joined",
+          session,
+          participantName: joined.guestName,
+          inviteCode: validated.inviteCode,
+          participantId: joined.participantId,
         },
       });
     } catch (error) {
