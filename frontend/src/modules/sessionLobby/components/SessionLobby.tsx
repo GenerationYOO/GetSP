@@ -150,7 +150,7 @@ export function SessionLobby({ navigationState }: SessionLobbyProps) {
         </footer>
       ) : (
         <footer className="sessionLobbyFooter">
-          <p className="sessionLobbyFooterDescription">Покинуть лобби</p>
+          <p className="sessionLobbyFooterDescription">Ожидаем начала оценки создателем.</p>
           <ActionButton
             text={isLeaving ? "Выходим…" : "Покинуть лобби"}
             type="button"
