@@ -20,6 +20,7 @@ import { useState } from "react"
 import { TaskEditModal } from "../../modules/createSession/components/TaskEditModal/TaskEditModal"
 import { MOCK_TASK_PREVIEW } from "../../modules/createSession/models/mockTaskPreview"
 import type { ImportedTask } from "../../modules/createSession/models/createSessionForm"
+import { SessionParticipant } from "../../modules/sessionLobby/components/SessionParticipant/SessionParticipant"
 
 export function DevKit() {
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
@@ -206,6 +207,16 @@ export function DevKit() {
         <article className="devkitCard devkitCardWide devkitTaskTableCard">
           <h3 className="devkitCardTitle">TaskTable</h3>
           <TaskTable tasks={demoTasks} />
+        </article>
+
+        <article className="devkitCard devkitCardWide devkitTaskTableCard">
+          <h3 className="devkitCardTitle">SessionParticipant</h3>
+          <SessionParticipant
+            name="Иван Иванов"
+            color="#FF5733"
+            isCreator={true}
+            isYou={false}
+          />
         </article>
       </section>
 
