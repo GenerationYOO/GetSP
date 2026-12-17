@@ -37,7 +37,11 @@ export function useTaskPreview() {
 
     return navigationState;
   });
-  const [viewMode, setViewMode] = useState<"cards" | "table">("cards");
+  const VIEW_MODE_STORAGE_KEY = "getsp:task-preview-view-mode";
+  const [viewMode, setViewMode] = useState<"cards" | "table">(() => {
+    const savedMode = sessionStorage.getItem(VIEW_MODE_STORAGE_KEY);
+    return savedMode === "table" ? "table" : "cards";
+  })
   const [selectedTask, setSelectedTask] = useState<ImportedTask | null>(null);
   const [formError, setFormError] = useState<string>();
   const [data, setData] = useState<ImportPreviewResponse>(
@@ -48,6 +52,10 @@ export function useTaskPreview() {
     }
   );
   const [taskToDelete, setTaskToDelete] = useState<ImportedTask | null>(null);
+
+  useEffect(() => {
+    sessionStorage.setItem(VIEW_MODE_STORAGE_KEY, viewMode);
+  }, [viewMode]);
 
   useEffect(() => {
     if (!state)
