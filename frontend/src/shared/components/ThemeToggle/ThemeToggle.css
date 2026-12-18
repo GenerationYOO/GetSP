@@ -5,7 +5,7 @@
   padding: 3px;
   border: none;
   border-radius: 20px;
-  background-color: #333 ;
+  background-color: var(--color-input-border);
   cursor: pointer;
   transition: background-color 0.2s ease;
 }
@@ -17,12 +17,10 @@
   background-color: white;
   transition: transform 0.2s ease;
 }
-
 /* Перемещение вправо */
 .themeToggle[aria-pressed="true"] .themeToggle__thumb {
   transform: translateX(21px);
 }
-
 .themeToggle[aria-pressed="true"] {
-  background-color: #bdbdbd;
+  background-color: var(--color-text-link);
 }

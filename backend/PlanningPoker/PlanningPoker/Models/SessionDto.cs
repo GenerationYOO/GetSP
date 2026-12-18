@@ -1,4 +1,6 @@
-﻿namespace PlanningPoker.Contracts.Sessions;
+﻿using PlanningPoker.Models;
+
+namespace PlanningPoker.Contracts.Sessions;
 
 public class SessionDto
 {
@@ -7,4 +9,5 @@ public class SessionDto
     public string OwnerName { get; set; } = string.Empty;
     public string Status { get; set; } = string.Empty;
     public int ParticipantCount { get; set; }
+    public List<ParticipantDto> Participants { get; set; } = new();
 }

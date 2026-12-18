@@ -9,18 +9,26 @@ import { HomePageButton } from "../../shared/components/HomePageButton/HomePageB
 import { PageLayout } from "../../shared/components/PageLayout/PageLayout"
 import { SpreadsheetUploader } from "../../shared/components/SpreadsheetUploader/SpreadsheetUploader"
 import { SurfaceCard } from "../../shared/components/SurfaceCard/SurfaceCard"
-import { TaskPreviewBlock } from "../../shared/components/TaskPreviewBlock/TaskPreviewBlock"
-import { TaskTable } from "../../shared/components/TaskTable/TaskTable"
+import { TaskPreviewBlock } from "../../modules/createSession/components/TaskPreviewBlock/TaskPreviewBlock"
+import { TaskTable } from "../../modules/createSession/components/TaskTable/TaskTable"
 import { TaskTags } from "../../shared/components/TaskTags/TaskTags"
 import { ThemeToggle } from "../../shared/components/ThemeToggle/ThemeToggle"
 import { UploadButton } from "../../shared/components/UploadButton/UploadButton"
 import eyeIcon from "../../shared/assets/icons/eye.svg"
 import createSessionIcon from "../../shared/assets/icons/createSession.svg"
 import { useState } from "react"
+import { TaskEditModal } from "../../modules/createSession/components/TaskEditModal/TaskEditModal"
+import { MOCK_TASK_PREVIEW } from "../../modules/createSession/models/mockTaskPreview"
+import type { ImportedTask } from "../../modules/createSession/models/createSessionForm"
+import { SessionParticipant } from "../../modules/sessionLobby/components/SessionParticipant/SessionParticipant"
 
 export function DevKit() {
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [uploadedFile, setUploadedFile] = useState<File | null>(null)
+  const [demoTask, setDemoTask] = useState<ImportedTask>(
+    MOCK_TASK_PREVIEW.tasks[0]
+  )
+  const [isTaskEditModalOpen, setIsTaskEditModalOpen] = useState(false)
 
   const demoTasks = [
     {
@@ -182,13 +190,46 @@ export function DevKit() {
             <h3 className="devkitCardTitle">TaskTags</h3>
             <TaskTags tags={["Frontend", "UI", "Components"]} />
           </article>
+
+          <article className="devkitCard">
+            <h3 className="devkitCardTitle">TaskEditModal</h3>
+            <p className="devkitCaption">
+              Откройте окно редактирования на демо-задаче.
+            </p>
+            <ActionButton
+              type="button"
+              text="Открыть окно"
+              onClick={() => setIsTaskEditModalOpen(true)}
+            />
+          </article>
         </div>
 
         <article className="devkitCard devkitCardWide devkitTaskTableCard">
           <h3 className="devkitCardTitle">TaskTable</h3>
           <TaskTable tasks={demoTasks} />
         </article>
+
+        <article className="devkitCard devkitCardWide devkitTaskTableCard">
+          <h3 className="devkitCardTitle">SessionParticipant</h3>
+          <SessionParticipant
+            name="Иван Иванов"
+            color="#FF5733"
+            isCreator={true}
+            isYou={false}
+          />
+        </article>
       </section>
+
+      {isTaskEditModalOpen && (
+        <TaskEditModal
+          task={demoTask}
+          onClose={() => setIsTaskEditModalOpen(false)}
+          onSave={(updatedTask) => {
+            setDemoTask(updatedTask)
+            setIsTaskEditModalOpen(false)
+          }}
+        />
+      )}
     </main>
   )
 }

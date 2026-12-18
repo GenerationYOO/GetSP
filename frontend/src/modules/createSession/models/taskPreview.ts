@@ -11,4 +11,8 @@ export type TaskPreview = {
 export type TaskPreviewLocationState = {
   sessionName: string;
   data: ImportPreviewResponse;
+  guestProfile?: {
+    guestName: string;
+    avatarColor: string;
+  };
 };

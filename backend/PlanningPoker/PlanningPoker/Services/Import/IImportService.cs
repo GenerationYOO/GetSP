@@ -1,10 +1,6 @@
-﻿namespace PlanningPoker.Services.Import
+﻿namespace PlanningPoker.Services.Import;
+
+public interface IImportService
 {
-    public interface IImportService
-    {
-        public interface IImportService
-        {
-            Task<List<Models.SessionTask>> ParseFileAsync(Stream fileStream, string fileName);
-        }
-    }
+    ImportResult ParseFile(Stream fileStream, string fileName);
 }

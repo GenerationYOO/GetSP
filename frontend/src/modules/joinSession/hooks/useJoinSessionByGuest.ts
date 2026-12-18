@@ -1,63 +1,136 @@
-import { joinGuestSession, getSessionByCode } from "../api/joinSession";
-import { useState } from "react";
+import { joinGuestSession, getSessionByCode, joinSessionAsUser } from "../api/joinSession";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getApiErrorMessage } from "../../../shared/api/apiError";
 import { setAccessToken } from "../../../shared/api/authToken";
 import type { SessionDTO, JoinSessionFormError } from "../models/joinSessionForm";
+import { useAuth } from "../../../shared/auth/useAuth";
 
 const INVITE_CODE_REGEX = /^[A-HJ-NP-Z2-9]{8}$/;
 
-export function useJoinSessionByGuest() {
-  const [inviteInput, setInviteInput] = useState<string>("");
-  const [guestName, setGuestName] = useState<string>("");
+function extractInviteCode(input: string): string | null {
+  const value = input.trim();
+  let candidate: string;
+
+  try {
+    const url = new URL(value);
+    candidate = url.pathname.split("/").filter(Boolean).at(-1) ?? "";
+  } catch {
+    candidate = value.split(/[/?#]/).filter(Boolean).at(-1) ?? "";
+  }
+
+  const code = candidate.toUpperCase();
+  return INVITE_CODE_REGEX.test(code) ? code : null;
+}
+
+export function useJoinSessionByGuest(initialInviteCode?: string) {
+  const [inviteInput, setInviteInput] = useState<string>(initialInviteCode ?? "");
   const [formError, setFormError] = useState<JoinSessionFormError>({
     sessionId: "",
     guestName: ""
   });
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [isGuestModalOpen, setIsGuestModalOpen] = useState<boolean>(false);
+  const autoJoinAttempted = useRef<string | null>(null);
+  const { status, user } = useAuth();
   const navigate = useNavigate();
-
-  function extractInviteCode(input: string): string | null {
-    const value = input.trim();
-    let candidate: string;
-
-    try {
-      const url = new URL(value);
-      candidate = url.pathname.split("/").filter(Boolean).at(-1) ?? "";
-    } catch {
-      candidate = value.split(/[/?#]/).filter(Boolean).at(-1) ?? "";
-    }
-
-    const code = candidate.toUpperCase();
-    return INVITE_CODE_REGEX.test(code) ? code : null;
-  }
 
   function handleGetSessionId(input: string) {
     setInviteInput(extractInviteCode(input) ?? input.trim());
   }
 
-  async function handleJoinAsGuest() {
+  const joinAsUser = useCallback(async (code: string) => {
+    setIsSubmitting(true);
+    try {
+      const joined = await joinSessionAsUser(code);
+      const session = await getSessionByCode(code);
+      navigate(`/sessions/${session.id}`, {
+        state: {
+          kind: "joined",
+          session,
+          participantName: user?.username ?? "",
+          inviteCode: code,
+          participantId: joined.participantId,
+        },
+      });
+    } catch (error) {
+      setFormError((prev) => ({
+        ...prev,
+        sessionId: getApiErrorMessage(error) || "Не удалось подключиться",
+      }));
+    } finally {
+      setIsSubmitting(false);
+    }
+  }, [navigate, user]);
+
+  useEffect(() => {
+    if (!initialInviteCode || status === "loading") return;
+
+    const attemptKey = `${status}:${initialInviteCode}`;
+    if (autoJoinAttempted.current === attemptKey) return;
+    autoJoinAttempted.current = attemptKey;
+
+    const code = extractInviteCode(initialInviteCode);
+    if (!code) {
+      setFormError((prev) => ({
+        ...prev,
+        sessionId: "Введите корректный 8-символьный код или ссылку",
+      }));
+      return;
+    }
+
+    setInviteInput(code);
+    if (status === "unauthenticated") {
+      setIsGuestModalOpen(true);
+      return;
+    }
+
+    void joinAsUser(code);
+  }, [initialInviteCode, joinAsUser, status]);
+
+  async function handleJoinClick() {
+    if (status === "loading" || isSubmitting) return;
+
+    if (status === "unauthenticated") {
+      setIsGuestModalOpen(true);
+      return;
+    }
+
+    const code = extractInviteCode(inviteInput);
+    if (!code) {
+      setFormError((prev) => ({
+        ...prev,
+        sessionId: "Введите корректный 8-символьный код или ссылку",
+      }));
+      return;
+    }
+
+    await joinAsUser(code);
+  }
+
+  async function handleJoinAsGuest(profile: { guestName: string, avatarColor: string }) {
     setIsSubmitting(true);
 
     try {
-      const validated = await validateForm();
+      const validated = await validateForm(profile.guestName);
       if (!validated)
         return;
 
       const joined = await joinGuestSession(
         validated.inviteCode,
-        guestName.trim()
+        profile.guestName.trim(),
+        profile.avatarColor
       );
       setAccessToken(joined.accessToken);
+      const session = await getSessionByCode(validated.inviteCode);
 
       navigate(`/sessions/${joined.sessionId}`, {
         state: {
-          session: {
-            ...validated.sessionInfo,
-            id: joined.sessionId,
-            participantCount: validated.sessionInfo.participantCount + 1,
-          },
-          guestName: joined.guestName,
+          kind: "joined",
+          session,
+          participantName: joined.guestName,
+          inviteCode: validated.inviteCode,
+          participantId: joined.participantId,
         },
       });
     } catch (error) {
@@ -71,11 +144,11 @@ export function useJoinSessionByGuest() {
     }
   }
 
-  async function validateForm(): Promise<{
+  async function validateForm(name: string): Promise<{
     inviteCode: string;
     sessionInfo: SessionDTO;
   } | null> {
-    if (!handleValidateFields())
+    if (!handleValidateFields(name))
       return null;
 
     const inviteCode = extractInviteCode(inviteInput);
@@ -100,21 +173,21 @@ export function useJoinSessionByGuest() {
     }
   }
 
-  function handleValidateFields(): boolean {
+  function handleValidateFields(name: string): boolean {
     if (!inviteInput.trim()) {
       setFormError((prevError) => ({
         ...prevError,
         sessionId: "ID сессии не может быть пустым",
       }));
     }
-    if (!guestName.trim()) {
+    if (!name.trim()) {
       setFormError((prevError) => ({
         ...prevError,
         guestName: "Имя гостя не может быть пустым",
       }));
     }
 
-    if (!inviteInput.trim() || !guestName.trim())
+    if (!inviteInput.trim() || !name.trim())
       return false;
     setFormError({
       guestName: "",
@@ -126,9 +199,11 @@ export function useJoinSessionByGuest() {
   return {
     formError,
     isSubmitting,
+    isGuestModalOpen,
+    handleJoinClick,
+    setIsGuestModalOpen,
     setFormError,
     handleGetSessionId,
-    setGuestName,
     handleJoinAsGuest,
   }
 }

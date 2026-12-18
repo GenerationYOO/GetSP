@@ -8,35 +8,40 @@
   background: rgb(0 0 0 / 50%);
 }
 .taskEditModalContent {
-  position: relative;
-  max-width: 540px;
-  overflow-y: auto;
+  width: 100%;
+  max-width: 560px;
 }
-.taskEditModalHeader{
+.taskEditModalHeaderContent{
   display: flex;
   justify-content: space-between;
   align-items: center;
   width: 100%;
 }
+.taskEditModalHeader{
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: start;
+  gap: 4px;
+  width: 100%;
+}
 .taskEditModalTaskId{
-  border-radius: 8px;
-  padding: 5px 10px;
-  color: var(--color-text-label);
+  color: var(--color-text-muted);
   font-weight: 400;
   font-size: 12px;
-  background-color: var(--color-action-secondary);
 }
 .taskEditModalTitle{
   font-weight: 700;
   font-size: 22px;
 }
 .taskEditModalCloseButton{
-  width: 32px;
-  height: 32px;
-  border: none;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--color-input-border);
+  font-size: 32px;
   border-radius: 10px;
-  color: var(--color-text-label);
-  background-color: var(--color-action-secondary);
+  background-color: transparent;
+  color: var(--color-text-primary);
   cursor: pointer;
 }
 .taskEditModalBody{
@@ -64,12 +69,18 @@
   font-size: 14px;
 }
 .taskEditModalFooterBackButton{
-  color: var(--color-text-label);
-  background-color: var(--color-action-secondary);
+  color: var(--color-text-primary);
+  background-color: transparent;
+  border: 1px solid var(--color-input-border);
 }
 .taskEditModalFooterBackButton:hover{
-  background-color: var(--color-action-secondary-hover);
+  background-color: transparent;
 }
 .taskEditModalFooterBackButton:active{
-  background-color: var(--color-action-secondary-active);
+  background-color: transparent;
+}
+.taskEditModalInfoText{
+  color: var(--color-text-muted);
+  font-size: 12px;
+  font-weight: 400;
 }

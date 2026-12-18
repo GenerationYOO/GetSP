@@ -15,7 +15,7 @@ export function TaskEditTextArea({
 }: TaskEditTextAreaProps) {
   return (
     <div className="taskEditTextArea">
-      <h3 className="taskEditTextAreaTitle">{title.toUpperCase()}</h3>
+      <h3 className="taskEditTextAreaTitle">{title}</h3>
       <textarea
         className="taskEditTextAreaField"
         value={value}

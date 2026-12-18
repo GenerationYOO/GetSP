@@ -19,6 +19,7 @@ export function useLoginForm() {
     email: false,
     password: false
   })
+  const isFormValid = validateForm(formData).isValid;
 
   async function handleLogin(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -34,7 +35,7 @@ export function useLoginForm() {
           formData.password,
           formData.rememberMe
         );
-        navigate("/create-session");
+        navigate("/");
       } catch (error) {
         console.error('Ошибка при входе:', error);
 
@@ -129,6 +130,7 @@ export function useLoginForm() {
     formData,
     errors,
     formError,
+    isFormValid,
     handleLogin,
     handleEmailChange,
     handleEmailBlur,

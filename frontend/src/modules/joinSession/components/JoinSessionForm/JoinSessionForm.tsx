@@ -3,39 +3,32 @@ import { JoinSessionInput } from "../JoinSessionInput/JoinSessionInput";
 import { ActionButton } from "../../../../shared/components/ActionButton/ActionButton";
 import link from "../../../../shared/assets/icons/link.svg";
 import { useJoinSessionByGuest } from "../../hooks/useJoinSessionByGuest";
+import { GuestProfileModal } from "../../../../shared/components/GuestProfileModal/GuestProfileModal";
 
-export function JoinSessionForm() {
+type JoinSessionFormProps = {
+  inviteCode?: string;
+};
+
+export function JoinSessionForm({ inviteCode }: JoinSessionFormProps) {
   const {
     formError,
     isSubmitting,
     setFormError,
     handleGetSessionId,
-    setGuestName,
+    isGuestModalOpen,
+    setIsGuestModalOpen,
+    handleJoinClick,
     handleJoinAsGuest,
-  } = useJoinSessionByGuest();
+  } = useJoinSessionByGuest(inviteCode);
 
 
   return (
     <div className="joinSessionForm__container">
       <div className="joinSessionForm">
         <h2 className="joinSessionForm__title">Присоединиться к сессии</h2>
+        <p className="joinSessionForm__description">Введите ссылку или код приглашения.</p>
         <JoinSessionInput
-          placeholder="Введите имя гостя"
-          leftIcon={link}
-          title="Имя гостя"
-          type="text"
-          onChange={(value) => {
-            setGuestName(value);
-            setFormError((prevError) => ({
-              ...prevError,
-              guestName: "",
-            }));
-          }
-          }
-          error={formError.guestName}
-        />
-        <JoinSessionInput
-          placeholder="Вставьте ссылку или код"
+          placeholder="Ссылка или код"
           leftIcon={link}
           title="Ссылка или код сессии"
           type="text"
@@ -51,7 +44,7 @@ export function JoinSessionForm() {
         <ActionButton
           text="Подключиться"
           disabled={isSubmitting}
-          onClick={() => handleJoinAsGuest()}
+          onClick={handleJoinClick}
         />
       </div>
 
@@ -60,6 +53,18 @@ export function JoinSessionForm() {
       <div className="joinSessionForm__recentSessions">
         <h3 className="joinSessionForm__recentSessionsTitle">Недавние сессии</h3>
       </div>
+
+      {isGuestModalOpen && (
+        <GuestProfileModal
+          error={formError.guestName}
+          onCancel={() => {
+            setIsGuestModalOpen(false);
+          }}
+          onContinue={(profile) => {
+            void handleJoinAsGuest(profile);
+          }}
+        />
+      )}
 
     </div >
   );

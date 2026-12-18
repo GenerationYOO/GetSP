@@ -6,8 +6,7 @@ import { InputForm } from "../../../../shared/components/InputForm/InputForm";
 import { Checkbox } from "../../../../shared/components/Checkbox/Checkbox";
 import { ActionButton } from "../../../../shared/components/ActionButton/ActionButton";
 import { AuthSwitch } from "../../../../shared/components/AuthSwitch/AuthSwitch";
-import emailIcon from '../../../../shared/assets/icons/envelope.svg'
-import passwordIcon from '../../../../shared/assets/icons/lock.svg'
+import { Logo } from "../../../../shared/components/Logo/Logo";
 import eyeIcon from '../../../../shared/assets/icons/eye.svg'
 import eyeSlashIcon from '../../../../shared/assets/icons/eyeOff.svg'
 
@@ -21,12 +20,14 @@ export function LoginForm() {
     handleEmailBlur,
     handlePasswordChange,
     handlePasswordBlur,
-    handleCheckboxChange
+    handleCheckboxChange,
+    isFormValid
   } = useLoginForm();
   const navigate = useNavigate();
 
   return (
     <div className="loginForm">
+      <Logo />
       <h2 className="loginFormTitle">Добро пожаловать</h2>
       <p className="loginFormDescription">Войдите в свою учетную запись</p>
 
@@ -36,7 +37,6 @@ export function LoginForm() {
           type="email"
           value={formData.email}
           placeholder="name@example.com"
-          leftIcon={emailIcon}
           onChange={handleEmailChange}
           error={errors.email}
           onBlur={handleEmailBlur}
@@ -45,7 +45,6 @@ export function LoginForm() {
           title="Пароль"
           type="password"
           placeholder="• • • • • • • •"
-          leftIcon={passwordIcon}
           value={formData.password}
           rightIcon={eyeIcon}
           rightIconActive={eyeSlashIcon}
@@ -62,6 +61,7 @@ export function LoginForm() {
         </div>
         <ActionButton
           text="Войти"
+          disabled={!isFormValid}
         />
       </FormContainer>
       <div className="loginFooter">

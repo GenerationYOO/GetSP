@@ -28,6 +28,7 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/sessions/:sessionId" element={<SessionDetails />} />
         <Route path="/join-session" element={<JoinSession />} />
+        <Route path="/join/:code" element={<JoinSession />} />
       </Routes>
     </BrowserRouter>
   )

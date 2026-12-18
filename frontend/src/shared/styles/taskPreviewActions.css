@@ -1,18 +1,23 @@
 .taskPreviewActions{
   display: flex;
   flex-direction: row;
-  gap: 14px;
+  justify-content: flex-end;
+  gap: 8px;
 }
 .taskPreviewActionButton{
   display: flex;
+  width: 40px;
+  height: 40px;
   justify-content: center;
   align-items: center;
-  border: none;
+  border: 1px solid var(--color-input-border);
+  border-radius: 8px;
   background-color: transparent;
 }
 .taskPreviewActionButton img{
-  width: 16px;
-  height: 16px;
+  width: 20px;
+  height: 20px;
+  color: var(--color-text-primary);
 }
 @media (max-width: 700px) {
   .taskTableRow .taskPreviewActions {

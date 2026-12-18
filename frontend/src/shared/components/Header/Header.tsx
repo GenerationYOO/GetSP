@@ -1,39 +1,95 @@
 import "./Header.css"
-import { useNavigate }  from "react-router-dom"
+import { NavLink, useNavigate } from "react-router-dom"
 import { ThemeToggle } from "../ThemeToggle/ThemeToggle"
-import logo from "../../assets/icons/logo.svg"
-import userIcon from "../../assets/icons/user1.svg"
+import { useAuth } from "../../auth/useAuth"
+import { AuthSwitch } from "../AuthSwitch/AuthSwitch"
+import { Logo } from "../Logo/Logo"
+import { ProfileEditModal } from "../ProfileEditModal/ProfileEditModal"
+import { useState } from "react"
 
-export function Header() {
+type HeaderProps = {
+  variant?: "home" | "default" | "auth";
+};
+
+export function Header({ variant = "default" }: HeaderProps) {
   const navigate = useNavigate()
+  const { status, user, saveProfile } = useAuth();
+  const isAuthVariant = variant === "auth";
+  const isHomeVariant = variant === "home";
+  const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
 
   return (
-    <header className="header">
-      <div className="headerLogo">
-        <img src={logo} alt="Logo" />
-        <h1 className="headerLogoTitle">GetSP</h1>
+    <header className={`header ${isAuthVariant ? "header--auth" : ""}`}>
+      <div className="header__left">
+        <Logo />
+
+        {!isHomeVariant && (
+          <AuthSwitch
+            text="← Главная"
+            onClick={() => navigate("/")}
+          />
+        )}
       </div>
-      <nav className="header__nav">
-        <button className="header__nav__button" onClick={() => navigate("/")}>
-          Сессии
-        </button>
-        <button className="header__nav__button" onClick={() => navigate("/")}>
-          История
-        </button>
-        <button className="header__nav__button" onClick={() => navigate("/")}>
-          Команды
-        </button>
-      </nav>
+      {!isAuthVariant && (
+        <nav className="header__nav">
+          <NavLink to="/" end className={({ isActive }) =>
+            `header__nav__button ${isActive ? "header__nav__button--active" : ""}`
+          }>
+            Сессии
+          </NavLink>
+          <button className="header__nav__button" onClick={() => navigate("/")}>
+            История
+          </button>
+          <button className="header__nav__button" onClick={() => navigate("/")}>
+            Команды
+          </button>
+        </nav>
+      )}
+
       <div className="headerRegisterLoginTheme">
-        <button className="headerRegisterLoginTheme__buttonRegister" onClick={() => navigate("/register")}>
-          Регистрация
-        </button>
-        <button className="headerRegisterLoginTheme__buttonLogin" onClick={() => navigate("/login")}>
-          <img src={userIcon} alt="User" className="headerRegisterLoginTheme__buttonLogin__icon"/>
-          Войти
-        </button>
-        <ThemeToggle /> 
+        {!isAuthVariant && (
+          status === "authenticated" ? (
+            <button
+              className="headerRegisterLoginTheme__buttonUser"
+              style={{ backgroundColor: user?.avatarColor ?? "var(--color-surface)" }}
+              onClick={() => setIsProfileModalOpen(true)}
+            >
+              {user?.username.charAt(0).toUpperCase()}
+            </button>
+          ) : (
+            <>
+              <button
+                className="headerRegisterLoginTheme__buttonRegister"
+                onClick={() => navigate("/register")}
+              >
+                Регистрация
+              </button>
+
+              <button
+                className="headerRegisterLoginTheme__buttonLogin"
+                onClick={() => navigate("/login")}
+              >
+                Войти
+              </button>
+            </>
+          )
+        )}
+        <ThemeToggle />
       </div>
+      {isProfileModalOpen && (
+        <ProfileEditModal
+          onClose={() => setIsProfileModalOpen(false)}
+          onSave={async (profile) => {
+            await saveProfile(profile);
+            setIsProfileModalOpen(false);
+          }}
+          initialProfile={{
+            username: user?.username || "",
+            email: user?.email || "",
+            avatarColor: user?.avatarColor || ""
+          }}
+        />
+      )}
     </header>
   )
 }

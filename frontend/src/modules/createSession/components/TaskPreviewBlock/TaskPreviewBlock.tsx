@@ -1,10 +1,10 @@
 import "./TaskPreviewBlock.css"
-import "../../styles/taskPriority.css"
-import "../../styles/taskPreviewActions.css"
-import { TaskTags } from "../TaskTags/TaskTags"
-import pencil from "../../assets/icons/pencil.svg"
-import urn from "../../assets/icons/urn.svg"
-import { getPriorityClassName } from "../../utils/taskPriority"
+import "../../../../../src/shared/styles/taskPriority.css"
+import "../../../../../src/shared/styles/taskPreviewActions.css"
+import { TaskTags } from "../../../../shared/components/TaskTags/TaskTags"
+import pencil from "../../../../shared/assets/icons/pencil.svg"
+import urn from "../../../../shared/assets/icons/urn.svg"
+import { getPriorityClassName } from "../../../../shared/utils/taskPriority"
 
 type TaskPreviewBlockProps = {
   id: string
@@ -13,6 +13,7 @@ type TaskPreviewBlockProps = {
   description: string
   tags: string[]
   onClick?: () => void
+  onDelete?: () => void
 }
 
 
@@ -22,7 +23,8 @@ export function TaskPreviewBlock({
   title,
   description,
   tags,
-  onClick
+  onClick,
+  onDelete
 }: TaskPreviewBlockProps) {
 
   const translatedPriority = getPriorityClassName(priority)
@@ -43,12 +45,19 @@ export function TaskPreviewBlock({
         <TaskTags
           tags={tags}
         />
-        <span className="taskPreviewBlockDivider"></span>
         <div className="taskPreviewActions">
           <button className="taskPreviewActionButton">
             <img src={pencil} alt="Edit" />
           </button>
-          <button className="taskPreviewActionButton">
+          <button
+            type="button"
+            className="taskPreviewActionButton"
+            aria-label="Удалить задачу"
+            onClick={(event) => {
+              event.stopPropagation()
+              onDelete?.()
+            }}
+          >
             <img src={urn} alt="Delete" />
           </button>
         </div>

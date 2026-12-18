@@ -1,13 +1,14 @@
 import "./TaskTable.css";
 import { TaskTableRow } from "./TaskTableRow";
-import type { TaskTableRowData } from "./taskTable.types";
+import type { TaskTableRowData } from "../../models/taskTable.types";
 
 type TaskTableProps = {
   tasks: TaskTableRowData[];
   onTaskClick?: (task: TaskTableRowData) => void;
+  onTaskDelete?: (task: TaskTableRowData) => void;
 };
 
-export function TaskTable({ tasks, onTaskClick }: TaskTableProps) {
+export function TaskTable({ tasks, onTaskClick, onTaskDelete }: TaskTableProps) {
   return (
     <div className="taskTableWrapper">
       <table className="taskTable">
@@ -21,10 +22,10 @@ export function TaskTable({ tasks, onTaskClick }: TaskTableProps) {
         <thead>
           <tr className="taskTableHeader">
             <th>ID</th>
-            <th>ЗАГОЛОВОК И ТЕГИ</th>
-            <th>ОПИСАНИЕ</th>
-            <th>ПРИОРИТЕТ</th>
-            <th>ДЕЙСТВИЯ</th>
+            <th>Название и теги</th>
+            <th>Описание</th>
+            <th>Приоритет</th>
+            <th>Действия</th>
           </tr>
         </thead>
         <tbody>
@@ -33,6 +34,7 @@ export function TaskTable({ tasks, onTaskClick }: TaskTableProps) {
               key={task.id}
               task={task}
               onTaskClick={onTaskClick}
+              onTaskDelete={onTaskDelete}
             />
           ))}
         </tbody>

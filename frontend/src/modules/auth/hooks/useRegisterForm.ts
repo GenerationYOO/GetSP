@@ -32,6 +32,7 @@ export function useRegisterForm() {
     password: false,
     confirmPassword: false
   })
+  const isFormValid = validateForm(formData).isValid;
 
   async function handleRegister(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -164,6 +165,7 @@ export function useRegisterForm() {
     formData,
     errors,
     formError,
+    isFormValid,
     handleRegister,
     handleNameChange,
     handleNameBlur,

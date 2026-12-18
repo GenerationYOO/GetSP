@@ -72,5 +72,17 @@ namespace PlanningPoker.Controllers
             var userDto = await authService.GetCurrentUserAsync(userId);
             return Ok(userDto);
         }
+
+        [HttpPut("me/profile")]
+        [Authorize]
+        public async Task<IActionResult> UpdateProfile([FromBody] UpdateProfileRequest request)
+        {
+            var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userIdStr) || !Guid.TryParse(userIdStr, out var userId))
+                return Unauthorized();
+
+            var result = await authService.UpdateProfileAsync(userId, request);
+            return Ok(result);
+        }
     }
 }

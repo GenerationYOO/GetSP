@@ -21,7 +21,7 @@ export function TaskEditPriority({
 }: TaskEditPriorityProps) {
   return (
     <div className="taskEditPriority">
-      <h3 className="taskEditPriorityTitle">ПРИОРИТЕТ</h3>
+      <h3 className="taskEditPriorityTitle">Приоритет</h3>
 
       <div className="taskEditPriorityButtons">
         {priorities.map((priority) => (

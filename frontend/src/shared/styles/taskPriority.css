@@ -3,31 +3,33 @@
   display: inline-flex;
   justify-content: center;
   align-items: center;
-  height: 21px;
-  padding: 0 8px;
-  border-radius: 10px;
-  background-color: var(--color-control-disabled);
+  border-radius: 8px;
+  padding: 6px 8px;
   color: var(--color-tag-text-black);
   font-weight: 400;
-  font-size: 11px;
+  font-size: 12px;
+  background-color: var(--color-control-disabled);
 }
 .taskTablePriorityCell {
   text-align: center;
 }
 .Normal {
+  color: var(--color-tag-text-normal);
   background-color: var(--color-tag-background-normal);
 }
 .Urgent {
+  color: var(--color-tag-text-urgent);
   background-color: var(--color-tag-background-urgent);
-  color: var(--color-tag-text-white);
 }
 .Critical {
+  color: var(--color-tag-text-critical);
   background-color: var(--color-tag-background-critical);
 }
 .Major {
+  color: var(--color-tag-text-major);
   background-color: var(--color-tag-background-major);
 }
 .Minor {
+  color: var(--color-tag-text-minor);
   background-color: var(--color-tag-background-minor);
-  color: var(--color-tag-text-white);
 }

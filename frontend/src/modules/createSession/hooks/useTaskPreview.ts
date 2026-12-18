@@ -3,7 +3,9 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { isAxiosError } from "axios";
 import type { ImportPreviewResponse, ImportedTask } from "../models/createSessionForm";
 import type { TaskPreviewLocationState } from "../models/taskPreview";
-import { createSession } from "../api/createSession";
+import { createSession, createSessionGuest } from "../api/createSession";
+import { setAccessToken } from "../../../shared/api/authToken";
+import { useAuth } from "../../../shared/auth/useAuth";
 
 
 const PREVIEW_STORAGE_KEY = "getsp:task-preview";
@@ -11,6 +13,7 @@ const PREVIEW_STORAGE_KEY = "getsp:task-preview";
 export function useTaskPreview() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { status } = useAuth();
   const [state] = useState<TaskPreviewLocationState | null>(() => {
     const navigationState =
       location.state as TaskPreviewLocationState | null;
@@ -34,16 +37,25 @@ export function useTaskPreview() {
 
     return navigationState;
   });
-  const [viewMode, setViewMode] = useState<"cards" | "table">("cards");
+  const VIEW_MODE_STORAGE_KEY = "getsp:task-preview-view-mode";
+  const [viewMode, setViewMode] = useState<"cards" | "table">(() => {
+    const savedMode = sessionStorage.getItem(VIEW_MODE_STORAGE_KEY);
+    return savedMode === "table" ? "table" : "cards";
+  })
   const [selectedTask, setSelectedTask] = useState<ImportedTask | null>(null);
   const [formError, setFormError] = useState<string>();
   const [data, setData] = useState<ImportPreviewResponse>(
     state?.data ?? {
       importId: "",
-      warnings: [],
       tasks: [],
+      warnings: [],
     }
   );
+  const [taskToDelete, setTaskToDelete] = useState<ImportedTask | null>(null);
+
+  useEffect(() => {
+    sessionStorage.setItem(VIEW_MODE_STORAGE_KEY, viewMode);
+  }, [viewMode]);
 
   useEffect(() => {
     if (!state)
@@ -61,6 +73,28 @@ export function useTaskPreview() {
 
   function switchViewMode(mode: "cards" | "table") {
     setViewMode(mode);
+  }
+
+  function removeTask(externalId: string) {
+    setData((current) => ({
+      ...current,
+      tasks: current.tasks.filter((task) => task.externalId !== externalId),
+    }));
+  }
+
+  function requestDelete(task: ImportedTask) {
+    setTaskToDelete(task);
+  }
+
+  function cancelDelete() {
+    setTaskToDelete(null);
+  }
+
+  function confirmDelete() {
+    if (!taskToDelete) return;
+
+    removeTask(taskToDelete.externalId);
+    setTaskToDelete(null);
   }
 
   function openTask(task: ImportedTask) {
@@ -88,7 +122,7 @@ export function useTaskPreview() {
     navigate("/create-session");
   }
 
-  function handleCreateSession(name: string) {
+  async function handleCreateSession(name: string) {
     if (!state) {
       console.error("Нет данных для создания сессии.");
       setFormError("Нет данных для создания сессии.");
@@ -97,35 +131,63 @@ export function useTaskPreview() {
 
     setFormError(undefined);
 
+    if (status === "loading") {
+      setFormError("Подождите, проверяем статус авторизации.");
+      return;
+    }
+
     const form = {
       name,
-      importId: data.importId,  
+      importId: data.importId,
       tasks: data.tasks,
     };
 
-    createSession(form)
-      .then((response) => {
+    try {
+      if (status === "authenticated") {
+        const response = await createSession(form);
         sessionStorage.removeItem(PREVIEW_STORAGE_KEY);
-        navigate(`/sessions/${response.sessionId}`, { state: response });
-      })
-      .catch((error) => {
-        console.error("Ошибка при создании сессии:", error);
+        navigate(`/sessions/${response.sessionId}`, {
+          state: { kind: "created", session: response },
+        });
+        return;
+      }
 
-        if (isAxiosError(error)) {
-          const responseData = error.response?.data as
-            | { message?: string; detail?: string; title?: string }
-            | undefined;
+      if (!state.guestProfile) {
+        setFormError("Не найден профиль гостя. Вернитесь и заполните его.");
+        return;
+      }
 
-          setFormError(
-            responseData?.detail ||
-            responseData?.message ||
-            responseData?.title ||
-            "Не удалось создать сессию."
-          );
-        } else {
-          setFormError("Не удалось создать сессию.");
-        }
+      const response = await createSessionGuest({
+        ...form,
+        ...state.guestProfile,
       });
+      setAccessToken(response.accessToken);
+      sessionStorage.removeItem(PREVIEW_STORAGE_KEY);
+      navigate(`/sessions/${response.sessionId}`, {
+        state: {
+          kind: "created",
+          session: response,
+          participantId: response.participantId,
+        },
+      });
+    } catch (error) {
+      console.error("Ошибка при создании сессии:", error);
+
+      if (isAxiosError(error)) {
+        const responseData = error.response?.data as
+          | { message?: string; detail?: string; title?: string }
+          | undefined;
+
+        setFormError(
+          responseData?.detail ||
+          responseData?.message ||
+          responseData?.title ||
+          "Не удалось создать сессию."
+        );
+      } else {
+        setFormError("Не удалось создать сессию.");
+      }
+    }
   }
 
   return {
@@ -135,6 +197,10 @@ export function useTaskPreview() {
     selectedTask,
     data,
     formError,
+    taskToDelete,
+    requestDelete,
+    cancelDelete,
+    confirmDelete,
     switchViewMode,
     openTask,
     closeTask,

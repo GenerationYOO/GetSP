@@ -1,18 +1,19 @@
 import "./TaskTableRow.css";
-import "../../styles/taskPriority.css";
-import "../../styles/taskPreviewActions.css";
-import type { TaskTableRowData } from "./taskTable.types";
-import { TaskTags } from "../TaskTags/TaskTags"
-import pencil from "../../assets/icons/pencil.svg"
-import urn from "../../assets/icons/urn.svg"
-import { getPriorityClassName } from "../../utils/taskPriority";
+import "../../../../../src/shared/styles/taskPriority.css"
+import "../../../../../src/shared/styles/taskPreviewActions.css"
+import type { TaskTableRowData } from "../../models/taskTable.types";
+import { TaskTags } from "../../../../shared/components/TaskTags/TaskTags"
+import pencil from "../../../../shared/assets/icons/pencil.svg"
+import urn from "../../../../shared/assets/icons/urn.svg"
+import { getPriorityClassName } from "../../../../shared/utils/taskPriority";
 
 type TaskTableRowProps = {
   task: TaskTableRowData;
   onTaskClick?: (task: TaskTableRowData) => void;
+  onTaskDelete?: (task: TaskTableRowData) => void;
 }
 
-export function TaskTableRow({ task, onTaskClick }: TaskTableRowProps) {
+export function TaskTableRow({ task, onTaskClick, onTaskDelete }: TaskTableRowProps) {
   const priorityClassName = getPriorityClassName(task.priority);
   return (
     <tr className="taskTableRow" onClick={() => onTaskClick?.(task)}>
@@ -40,7 +41,14 @@ export function TaskTableRow({ task, onTaskClick }: TaskTableRowProps) {
           <button className="taskPreviewActionButton">
             <img src={pencil} alt="Edit" />
           </button>
-          <button className="taskPreviewActionButton">
+          <button
+            className="taskPreviewActionButton"
+            aria-label="Удалить задачу"
+            onClick={(event) => {
+              event.stopPropagation();
+              onTaskDelete?.(task);
+            }}
+          >
             <img src={urn} alt="Delete" />
           </button>
         </div>

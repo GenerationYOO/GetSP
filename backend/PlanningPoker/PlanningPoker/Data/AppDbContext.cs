@@ -17,6 +17,11 @@ namespace PlanningPoker.Data
         {
             base.OnModelCreating(modelBuilder);
 
+            modelBuilder.Entity<User>()
+                .Property(u => u.AvatarColor)
+                .HasDefaultValue("#1E7656") 
+                .HasMaxLength(7);
+
             modelBuilder.Entity<Session>()
                 .HasIndex(s => s.InviteCode)
                 .IsUnique();

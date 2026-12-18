@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Caching.Memory;
 using PlanningPoker.Services;
+using PlanningPoker.Services.Import;
 
 namespace PlanningPoker.Controllers;
 
@@ -10,17 +11,19 @@ namespace PlanningPoker.Controllers;
 [Authorize]
 public class ImportController : ControllerBase
 {
-    private readonly ImportService importService;
     private readonly IMemoryCache cache;
     private const long MaxFileSizeBytes = 10 * 1024 * 1024;
 
-    public ImportController(ImportService importService, IMemoryCache cache)
+    private readonly IImportService importService; 
+
+    public ImportController(IImportService importService, IMemoryCache cache)
     {
         this.importService = importService;
         this.cache = cache;
     }
 
     [HttpPost("preview")]
+    [AllowAnonymous]
     [RequestSizeLimit(MaxFileSizeBytes)]
     public IActionResult Preview(IFormFile? file)
     {
@@ -40,10 +43,7 @@ public class ImportController : ControllerBase
             ImportResult importResult;
             using (var stream = file.OpenReadStream())
             {
-                if (extension == ".csv")
-                    importResult = importService.ParseCsv(stream);
-                else
-                    importResult = importService.ParseExcel(stream);
+                importResult = importService.ParseFile(stream, file.FileName);
             }
             if (importResult.Tasks.Count == 0)
                 return GenerateProblem("Ошибка валидации файла", "В файле не найдено ни одной корректной задачи.");
