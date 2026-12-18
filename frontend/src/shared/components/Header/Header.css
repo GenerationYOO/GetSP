@@ -1,9 +1,10 @@
 .header{
   display: grid;
   grid-template-columns: 1fr auto 1fr;
+  align-items: center;
   width: 100%;
   height: 85px;
-  align-items: center;
+  padding: 0 48px;
 }
 .header--auth {
   grid-template-columns: 1fr auto;
@@ -42,22 +43,22 @@
   height: 30px;
   border: none;
   color: var(--color-text-primary);
-  text-decoration-line: none;
   font-size: 14px;
+  text-decoration-line: none;
   background-color: transparent;
 }
 .headerRegisterLoginTheme{
   display: flex;
-  align-items: center;
   justify-self: end;
+  align-items: center;
   gap: 20px;
 }
 .headerRegisterLoginTheme__buttonRegister{
   border: none;
   color: var(--color-text-link);
   font-size: 14px;
-  background-color: transparent;
   text-decoration-line: underline;
+  background-color: transparent;
 }
 .headerRegisterLoginTheme__buttonLogin{
   display: flex;
@@ -93,9 +94,9 @@
     grid-template-areas:
       "left controls"
       "nav nav";
+    row-gap: 12px;
     height: auto;
     min-height: 68px;
-    row-gap: 12px;
     padding: 8px 0;
   }
 
@@ -104,10 +105,10 @@
   }
 
   .header__left {
-    grid-area: left;
-    min-width: 0;
     flex-wrap: wrap;
+    grid-area: left;
     gap: 8px;
+    min-width: 0;
   }
 
   .header .logoTitle {
@@ -120,15 +121,15 @@
 
   .header__nav {
     grid-area: nav;
-    width: 100%;
     justify-content: space-between;
     gap: 4px;
+    width: 100%;
   }
 
   .header__nav__button {
     flex: 1;
-    min-width: 0;
     width: auto;
+    min-width: 0;
     height: 36px;
     padding: 0 4px;
     font-size: 13px;
