@@ -1,3 +1,11 @@
+.homePageLayout {
+  position: relative;
+  inset: auto;
+  height: auto;
+  min-height: 100svh;
+  max-height: none;
+  overflow: visible;
+}
 .home-page {
   display: flex;
   flex-direction: column;

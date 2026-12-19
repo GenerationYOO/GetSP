@@ -1,3 +1,11 @@
 .createSessionCard {
   width: min(100% - 32px, 560px);
 }
+.createSessionPageLayout {
+  position: relative;
+  inset: auto;
+  height: auto;
+  min-height: 100svh;
+  max-height: none;
+  overflow: visible;
+}

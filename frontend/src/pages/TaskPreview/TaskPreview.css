@@ -3,3 +3,11 @@
   height: calc(100vh - 40px);
   max-height: 960px;
 }
+.taskPreviewPageLayout{
+  position: relative;
+  inset: auto;
+  height: 100svh;
+  min-height: 0;
+  min-height: 100svh;
+  overflow: visible;
+}

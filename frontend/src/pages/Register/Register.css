@@ -1,0 +1,8 @@
+.registerPageLayout{
+  position: relative;
+  inset: auto;
+  height: auto;
+  min-height: 100svh;
+  max-height: none;
+  overflow: visible;
+}
