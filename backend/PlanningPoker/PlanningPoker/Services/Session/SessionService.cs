@@ -344,7 +344,12 @@ public class SessionService : ISessionService
         using var qrGenerator = new QRCodeGenerator();
         using var qrCodeData = qrGenerator.CreateQrCode(inviteLink, QRCodeGenerator.ECCLevel.Q);
         using var qrCode = new PngByteQRCode(qrCodeData);
-        var qrCodeBytes = qrCode.GetGraphic(20, drawQuietZones: false);
+        var qrCodeBytes = qrCode.GetGraphic(
+            pixelsPerModule: 20,
+            darkColorRgba: new byte[] { 0, 0, 0, 255 },
+            lightColorRgba: new byte[] { 255, 255, 255, 0 },
+            drawQuietZones: false
+        );
         var base64 = Convert.ToBase64String(qrCodeBytes);
 
         return (inviteLink, base64);
