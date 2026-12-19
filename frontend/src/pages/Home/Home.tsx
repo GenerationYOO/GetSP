@@ -10,7 +10,7 @@ export function Home() {
   const navigate = useNavigate();
   return (
     <PageLayout>
-      <Header variant="home" />
+      <Header />
       <div className="home-page">
         <div className="home-page__content">
           <div className="home-page__content__text-container">
