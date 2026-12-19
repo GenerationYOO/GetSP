@@ -2,7 +2,15 @@
   width: min(100% - 20px, 1440px);
   height: calc(100svh - 130px);
 }
-
+.sessionDetailsPageLayout {
+  position: relative;
+  inset: auto;
+  height: 100svh;
+  min-height: 0;
+  max-height: 100svh;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
 @media (max-width: 700px) {
   .surfaceCard.sessionDetailsCard{
     flex: 0 0 auto;
