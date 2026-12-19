@@ -14,15 +14,17 @@ export function SessionDetails() {
 
   return (
     <PageLayout>
-      <Header />
-        {sessionState ? (
-          <SessionLobby
-            navigationState={sessionState}
-            isMockData={isMockData}
-          />
-        ) : (
-          <p role="alert">Не удалось загрузить данные сессии. Откройте её по ссылке-приглашению.</p>
-        )}
+      <Header
+        variant="session"
+      />
+      {sessionState ? (
+        <SessionLobby
+          navigationState={sessionState}
+          isMockData={isMockData}
+        />
+      ) : (
+        <p role="alert">Не удалось загрузить данные сессии. Откройте её по ссылке-приглашению.</p>
+      )}
     </PageLayout>
   );
 }

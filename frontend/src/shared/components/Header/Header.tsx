@@ -7,13 +7,14 @@ import { ProfileEditModal } from "../ProfileEditModal/ProfileEditModal"
 import { useState } from "react"
 
 type HeaderProps = {
-  variant?: "home" | "default" | "auth";
+  variant?: "session" | "default" | "auth";
 };
 
 export function Header({ variant = "default" }: HeaderProps) {
   const navigate = useNavigate()
   const { status, user, saveProfile } = useAuth();
   const isAuthVariant = variant === "auth";
+  const isSessionVariant = variant === "session";
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
 
   return (
@@ -47,7 +48,7 @@ export function Header({ variant = "default" }: HeaderProps) {
             >
               {user?.username.charAt(0).toUpperCase()}
             </button>
-          ) : (
+          ) : ( !isSessionVariant &&
             <>
               <button
                 className="headerRegisterLoginTheme__buttonRegister"
