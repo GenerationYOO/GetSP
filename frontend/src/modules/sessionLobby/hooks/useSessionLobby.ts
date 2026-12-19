@@ -13,6 +13,10 @@ import {
   removeSessionParticipant,
 } from "../api/sessionLobby";
 import { getApiErrorMessage } from "../../../shared/api/apiError";
+import {
+  MOCK_SESSION_PARTICIPANTS,
+  MOCK_SESSION_TASKS,
+} from "../mocks/sessionLobbyMocks";
 
 type LobbyParticipant = Pick<
   SessionParticipantDTO,
@@ -60,7 +64,10 @@ function applyLobbyEvents(
   }, participants);
 }
 
-export function useSessionLobby(navigationState: SessionDetailsState) {
+export function useSessionLobby(
+  navigationState: SessionDetailsState,
+  useMockData = false
+) {
   const navigate = useNavigate();
   const isCreator = navigationState.kind === "created";
   const sessionId = isCreator
@@ -71,7 +78,16 @@ export function useSessionLobby(navigationState: SessionDetailsState) {
     : navigationState.session.participants ?? [];
 
   const [participants, setParticipants] =
-    useState<LobbyParticipant[]>(initialParticipants);
+    useState<LobbyParticipant[]>(() =>
+      useMockData
+        ? MOCK_SESSION_PARTICIPANTS.map((participant) => ({
+            participantId: participant.participantId,
+            name: participant.name,
+            avatarColor: participant.avatarColor,
+            role: participant.role,
+          }))
+        : initialParticipants
+    );
   const [inviteDetails, setInviteDetails] = useState<InviteDetails>(() => {
     if (navigationState.kind === "created") {
       return {
@@ -88,9 +104,11 @@ export function useSessionLobby(navigationState: SessionDetailsState) {
     };
   });
 
-  const [tasks, setTasks] = useState<SessionTaskDto[]>([]);
+  const [tasks, setTasks] = useState<SessionTaskDto[]>(() =>
+    useMockData ? MOCK_SESSION_TASKS : []
+  );
 
-  const [tasksLoading, setTasksLoading] = useState(true);
+  const [tasksLoading, setTasksLoading] = useState(!useMockData);
   const [tasksError, setTasksError] = useState<string>();
   const [sessionError, setSessionError] = useState<string>();
   const [actionError, setActionError] = useState<string>();
@@ -104,6 +122,8 @@ export function useSessionLobby(navigationState: SessionDetailsState) {
   const currentParticipantId = navigationState.participantId;
 
   useEffect(() => {
+    if (useMockData) return;
+
     let isCurrent = true;
     let isSyncingLobby = false;
     let queuedEvents: LobbyEvent[] = [];
@@ -171,6 +191,11 @@ export function useSessionLobby(navigationState: SessionDetailsState) {
     );
 
     const handleParticipantRemoved = (event: ParticipantRemovalEvent) => {
+      if(event.participantId === currentParticipantId) {
+        navigate("/", { replace: true });
+        return;
+      }
+
       handleLobbyEvent({
         type: "removed",
         participantId: event.participantId,
@@ -281,13 +306,18 @@ export function useSessionLobby(navigationState: SessionDetailsState) {
         console.error("Не удалось закрыть соединение SignalR:", error);
       });
     };
-  }, [sessionId]);
+  }, [sessionId, useMockData, navigate, currentParticipantId]);
 
   async function handleStartSession() {
     setIsStarting(true);
     setActionError(undefined);
 
     try {
+      if (useMockData) {
+        setIsStarted(true);
+        return;
+      }
+
       await startSession(sessionId);
       setIsStarted(true);
     }
@@ -304,6 +334,11 @@ export function useSessionLobby(navigationState: SessionDetailsState) {
   async function handleLeaveSession() {
     setIsLeaving(true);
     setActionError(undefined);
+
+    if (useMockData) {
+      navigate("/", { replace: true });
+      return;
+    }
 
     try {
       await leaveSession(sessionId);
@@ -322,6 +357,13 @@ export function useSessionLobby(navigationState: SessionDetailsState) {
     setActionError(undefined);
 
     try {
+      if (useMockData) {
+        setParticipants((current) =>
+          current.filter((participant) => participant.participantId !== participantId)
+        );
+        return;
+      }
+
       await removeSessionParticipant(sessionId, participantId);
       setParticipants((current) =>
         current.filter((p) => p.participantId !== participantId)

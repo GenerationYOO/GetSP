@@ -1,9 +1,16 @@
 .sessionParticipant{
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 12px;
   height: 80px;
   padding-left: 8px;
+}
+.sessionParticipantInfoWrapper{
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 100%;
 }
 .sessionParticipantAvatar{
   position: relative;
