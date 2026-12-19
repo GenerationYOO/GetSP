@@ -18,11 +18,11 @@ export function Header({ variant = "default" }: HeaderProps) {
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
 
   return (
-    <header className={`header ${isAuthVariant ? "header--auth" : ""}`}>
+    <header className={`header ${(isAuthVariant || isSessionVariant) ? "header--auth" : ""}`}>
       <div className="header__left">
         <Logo />
       </div>
-      {!isAuthVariant && (
+      {(!isAuthVariant && !isSessionVariant) && (
         <nav className="header__nav">
           <NavLink to="/" end className={({ isActive }) =>
             `header__nav__button ${isActive ? "header__nav__button--active" : ""}`
