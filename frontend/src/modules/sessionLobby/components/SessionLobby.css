@@ -107,17 +107,21 @@
   width: 100%;
 }
 .surfaceCard.sessionLobbyQrCard {
-  width: min(558px, calc(100vw - 32px));
+  width: 560px;
+  height: 560px;
   padding: 67px;
 }
-.sessionLobbyQrCard img {
-  max-width: 100%;
-  height: auto;
+.sessionLobbyQrCard img,
+.sessionLobbyQrPlaceholder {
+  width: 426px;
+  height: 426px;
 }
-.sessionLobbyInfoItemJoinCode{
-  color: var(--color-text-primary);
-  font-weight: 700;
-  font-size: 44px;
+.sessionLobbyQrPlaceholder {
+  display: grid;
+  place-items: center;
+  border: 1px dashed #999;
+  background: #eee;
+  color: #666;
 }
 .sessionLobbyInfoItemJoinCopyButton{
   flex-shrink: 0;
@@ -208,10 +212,22 @@
   .sessionLobbyInfoItem.join > .sessionLobbyInfoItemJoin{
     grid-area: 2 / 1 / 3 / 2;
   }
-  .sessionLobbyInfoItem.join > img{
+  .surfaceCard.sessionLobbyQrCard{
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    padding: 8px;
+  }
+  .sessionLobbyQrCard img,
+  .sessionLobbyQrPlaceholder{
+    width: 100%;
+    height: auto;
+  }
+  .sessionLobbyQrPlaceholder{
+    aspect-ratio: 1;
+  }
+  .sessionLobbyInfoItem.join > .sessionLobbyQrCard{
     grid-area: 2 / 2 / 4 / 3;
-    width: 100px;
-    height: 100px;
   }
   .sessionLobbyInfoItem.join > .sessionLobbyInfoItemJoinCopyButton{
     grid-area: 3 / 1 / 4 / 2;
@@ -267,9 +283,19 @@
     display: flex;
     gap: 12px;
   }
-  .sessionLobbyInfoItem.join img{
-    width: 120px;
-    height: 120px;
+  .surfaceCard.sessionLobbyQrCard{
+    width: min(560px, 100%);
+    height: auto;
+    aspect-ratio: 1;
+    padding: clamp(16px, 12vw, 67px);
+  }
+  .sessionLobbyQrCard img,
+  .sessionLobbyQrPlaceholder{
+    width: 100%;
+    height: auto;
+  }
+  .sessionLobbyQrPlaceholder{
+    aspect-ratio: 1;
   }
   .sessionLobbyInfoItem.tasks{
     min-height: 240px;

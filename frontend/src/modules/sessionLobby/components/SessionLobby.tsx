@@ -90,12 +90,16 @@ export function SessionLobby({
           </div>
           {inviteDetails.qrCodeBase64 && (
             <SurfaceCard className="sessionLobbyQrCard">
-              <img
-                src={`data:image/png;base64,${inviteDetails.qrCodeBase64}`}
-                alt="QR-код приглашения"
-                width={424}
-                height={424}
-              />
+              {import.meta.env.DEV ? (
+                <div className="sessionLobbyQrPlaceholder">QR-код</div>
+              ) : (
+                <img
+                  src={`data:image/png;base64,${inviteDetails.qrCodeBase64}`}
+                  alt="QR-код приглашения"
+                  width={424}
+                  height={424}
+                />
+              )}
             </SurfaceCard>
 
           )}
