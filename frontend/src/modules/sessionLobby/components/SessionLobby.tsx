@@ -4,12 +4,17 @@ import { SessionParticipant } from "./SessionParticipant/SessionParticipant";
 import { SessionTask } from "./SessionTask/SessionTask";
 import "./SessionLobby.css";
 import { useSessionLobby } from "../hooks/useSessionLobby";
+import { SurfaceCard } from "../../../shared/components/SurfaceCard/SurfaceCard";
 
 type SessionLobbyProps = {
   navigationState: SessionDetailsState;
+  isMockData?: boolean;
 };
 
-export function SessionLobby({ navigationState }: SessionLobbyProps) {
+export function SessionLobby({
+  navigationState,
+  isMockData = false,
+}: SessionLobbyProps) {
   const {
     isCreator,
     participants,
@@ -28,19 +33,18 @@ export function SessionLobby({ navigationState }: SessionLobbyProps) {
     handleStartSession,
     handleLeaveSession,
     handleRemoveParticipant
-  } = useSessionLobby(navigationState);
+  } = useSessionLobby(navigationState, isMockData);
 
   return (
     <div className="sessionLobby">
-      <header className="sessionLobbyHeader">
-        <h1 className="sessionLobbTitle">{navigationState.session.name}</h1>
-        <p className="sessionLobbyDescription">
-          {isStarted ? "Сессия запущена" : "Ожидаем подключения участников…"}
-        </p>
-      </header>
-
       <div className="sessionLobbyInfo">
-        <div className="sessionLobbyInfoItem participants">
+        <SurfaceCard className="sessionLobbyInfoItem participants">
+          <header className="sessionLobbyHeader">
+            <h1 className="sessionLobbTitle">{navigationState.session.name}</h1>
+            <p className="sessionLobbyDescription">
+              {isStarted ? "Сессия запущена" : "Ожидаем подключения участников…"}
+            </p>
+          </header>
           <header className="sessionLobbyInfoItemHeader">
             <h2 className="sessionLobbyInfoItemTitle">Участники</h2>
             <p className="sessionLobbyInfoItemDescription">
@@ -76,7 +80,7 @@ export function SessionLobby({ navigationState }: SessionLobbyProps) {
               );
             })}
           </div>
-        </div>
+        </SurfaceCard>
         <div className="sessionLobbyInfoItem join">
           <h2 className="sessionLobbyInfoItemTitle">Приглашение в сессию</h2>
           <div className="sessionLobbyInfoItemJoin">
@@ -86,12 +90,15 @@ export function SessionLobby({ navigationState }: SessionLobbyProps) {
             </h3>
           </div>
           {inviteDetails.qrCodeBase64 && (
-            <img
-              src={`data:image/png;base64,${inviteDetails.qrCodeBase64}`}
-              alt="QR-код приглашения"
-              width={200}
-              height={200}
-            />
+            <SurfaceCard>
+              <img
+                src={`data:image/png;base64,${inviteDetails.qrCodeBase64}`}
+                alt="QR-код приглашения"
+                width={424}
+                height={424}
+              />
+            </SurfaceCard>
+
           )}
           {inviteDetails.inviteLink && (
             <ActionButton
@@ -109,7 +116,7 @@ export function SessionLobby({ navigationState }: SessionLobbyProps) {
             Поделитесь ссылкой или QR-кодом с участниками команды.
           </p>
         </div>
-        <div className="sessionLobbyInfoItem tasks">
+        <SurfaceCard className="sessionLobbyInfoItem tasks">
           <header className="sessionLobbyInfoItemHeader">
             <h2 className="sessionLobbyInfoItemTitle">Загруженные задачи</h2>
             <p className="sessionLobbyInfoItemDescription">
@@ -127,7 +134,7 @@ export function SessionLobby({ navigationState }: SessionLobbyProps) {
               <p className="sessionLobbyEmpty">В сессии пока нет задач.</p>
             )}
           </div>
-        </div>
+        </SurfaceCard>
       </div>
 
       {actionError && (
@@ -135,11 +142,6 @@ export function SessionLobby({ navigationState }: SessionLobbyProps) {
       )}
       {isCreator ? (
         <footer className="sessionLobbyFooter">
-          <p className="sessionLobbyFooterDescription">
-            {isStarted
-              ? "Сессия планирования запущена."
-              : "Начните оценку, когда команда будет готова."}
-          </p>
           <ActionButton
             text={isStarted ? "Сессия запущена" : "Начать оценку"}
             type="button"
@@ -150,7 +152,6 @@ export function SessionLobby({ navigationState }: SessionLobbyProps) {
         </footer>
       ) : (
         <footer className="sessionLobbyFooter">
-          <p className="sessionLobbyFooterDescription">Ожидаем начала оценки создателем.</p>
           <ActionButton
             text={isLeaving ? "Выходим…" : "Покинуть лобби"}
             type="button"

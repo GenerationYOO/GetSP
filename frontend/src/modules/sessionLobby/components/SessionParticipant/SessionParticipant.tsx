@@ -1,5 +1,6 @@
 import "./SessionParticipant.css";
 import crownIcon from "../../../../shared/assets/icons/Crown.svg";
+import urn from "../../../../shared/assets/icons/Urn.svg";
 
 
 type SessionParticipantProps = {
@@ -21,19 +22,21 @@ export function SessionParticipant({
 }: SessionParticipantProps) {
   return (
     <div className="sessionParticipant">
-      <span className="sessionParticipantAvatar"
-        style={{ backgroundColor: color }}>{name.charAt(0)}
-        {isCreator &&
-          <img className="sessionParticipantCrownIcon" src={crownIcon} alt="Crown icon" />}
-      </span>
-      <div className="sessionParticipantInfo">
-        <div className="sessionParticipantNameWrapper">
-          <p className="sessionParticipantName">{name}</p>
-          {isYou && <p className="sessionParticipantYou">(вы)</p>}
-        </div>
-        <div className="sessionParticipantStatusWrapper">
-          <p className="sessionParticipantStatus">В сети</p>
-          {isCreator && <p className="sessionParticipantCreator">Создатель</p>}
+      <div className="sessionParticipantInfoWrapper">
+        <span className="sessionParticipantAvatar"
+          style={{ backgroundColor: color }}>{name.charAt(0)}
+          {isCreator &&
+            <img className="sessionParticipantCrownIcon" src={crownIcon} alt="Crown icon" />}
+        </span>
+        <div className="sessionParticipantInfo">
+          <div className="sessionParticipantNameWrapper">
+            <p className="sessionParticipantName">{name}</p>
+            {isYou && <p className="sessionParticipantYou">(вы)</p>}
+          </div>
+          <div className="sessionParticipantStatusWrapper">
+            <p className="sessionParticipantStatus">В сети</p>
+            {isCreator && <p className="sessionParticipantCreator">Создатель</p>}
+          </div>
         </div>
       </div>
       {onRemove && (
@@ -44,7 +47,7 @@ export function SessionParticipant({
           onClick={onRemove}
           aria-label={`Удалить участника ${name}`}
         >
-          Удалить
+          {<img src={urn} alt="Remove icon" />}
         </button>
       )}
     </div>
