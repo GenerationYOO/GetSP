@@ -109,6 +109,7 @@
 .surfaceCard.sessionLobbyQrCard {
   width: 560px;
   height: 560px;
+  background-color: color-mix(in srgb, var(--color-surface) 50%, transparent);
 }
 .sessionLobbyInfoItemJoinCode{
   color: var(--color-text-primary);
@@ -174,7 +175,7 @@
 .sessionLobbyFooterButton.leave{
   border: 1px solid var(--color-input-border);
   color: var(--color-text-primary);
-  background-color: transparent;
+  background-color: var(--color-surface);
 }
 .sessionLobbyError{
   margin: 8px 0;

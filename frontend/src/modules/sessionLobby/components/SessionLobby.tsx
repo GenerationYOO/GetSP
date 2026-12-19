@@ -139,7 +139,7 @@ export function SessionLobby({
       {actionError && (
         <p className="sessionLobbyError" role="alert">{actionError}</p>
       )}
-      {isCreator ? (
+      {!isCreator ? (
         <footer className="sessionLobbyFooter">
           <ActionButton
             text={isStarted ? "Сессия запущена" : "Начать оценку"}
