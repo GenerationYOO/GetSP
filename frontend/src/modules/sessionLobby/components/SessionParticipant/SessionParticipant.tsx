@@ -1,6 +1,6 @@
 import "./SessionParticipant.css";
 import crownIcon from "../../../../shared/assets/icons/Crown.svg";
-import urn from "../../../../shared/assets/icons/Urn.svg";
+import urn from "../../../../shared/assets/icons/urn.svg";
 
 
 type SessionParticipantProps = {
