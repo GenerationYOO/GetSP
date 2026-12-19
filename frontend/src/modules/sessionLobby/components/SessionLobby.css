@@ -109,6 +109,7 @@
 .surfaceCard.sessionLobbyQrCard {
   width: 560px;
   height: 560px;
+  padding: 67px;
   background-color: color-mix(in srgb, var(--color-surface) 50%, transparent);
 }
 .sessionLobbyInfoItemJoinCode{
