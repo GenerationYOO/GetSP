@@ -52,3 +52,22 @@
   margin: 0;
   background-color: var(--color-input-border-subtle);
 }
+
+@media (max-width: 900px) {
+  .footer{
+    height: auto;
+    padding: 16px;
+  }
+  .footerInfo{
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto auto;
+    gap: 16px;
+  }
+  .footerLogo {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 900px) {
+  
+}
