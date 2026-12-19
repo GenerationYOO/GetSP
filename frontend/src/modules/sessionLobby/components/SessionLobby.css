@@ -71,7 +71,7 @@
   text-align: center;
 }
 .sessionLobbyInfoItemTitle{
-  color: var(--color-text-primary);
+  color: var(--color-text-muted);
   font-weight: 600;
   font-size: 20px;
 }
@@ -106,21 +106,31 @@
   gap: 8px;
   width: 100%;
 }
+.surfaceCard.sessionLobbyQrCard {
+  width: min(558px, calc(100vw - 32px));
+  padding: 67px;
+}
+.sessionLobbyQrCard img {
+  max-width: 100%;
+  height: auto;
+}
 .sessionLobbyInfoItemJoinCode{
   color: var(--color-text-primary);
   font-weight: 700;
-  font-size: 32px;
+  font-size: 44px;
 }
 .sessionLobbyInfoItemJoinCopyButton{
-  width: 80%;
-  border: 1px solid var(--color-input-border);
+  flex-shrink: 0;
+  width: 60%;
   color: var(--color-text-primary);
   background-color: var(--color-surface);
 }
 .sessionLobbyInfoItemJoinCopyButton:hover{
+  border: 1px solid var(--color-input-border);
   background-color: var(--color-surface);
 }
 .sessionLobbyInfoItemJoinCopyButton:active{
+  border: 1px solid var(--color-input-border);
   background-color: var(--color-surface);
 }
 .sessionLobbyInfoItem.tasks{

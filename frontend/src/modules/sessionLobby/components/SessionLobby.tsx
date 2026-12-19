@@ -82,15 +82,14 @@ export function SessionLobby({
           </div>
         </SurfaceCard>
         <div className="sessionLobbyInfoItem join">
-          <h2 className="sessionLobbyInfoItemTitle">Приглашение в сессию</h2>
+          <h2 className="sessionLobbyInfoItemTitle">Код приглашения</h2>
           <div className="sessionLobbyInfoItemJoin">
-            <p className="sessionLobbyInfoItemDescription">Код приглашения</p>
             <h3 className="sessionLobbyInfoItemJoinCode">
               {inviteDetails.inviteCode}
             </h3>
           </div>
           {inviteDetails.qrCodeBase64 && (
-            <SurfaceCard>
+            <SurfaceCard className="sessionLobbyQrCard">
               <img
                 src={`data:image/png;base64,${inviteDetails.qrCodeBase64}`}
                 alt="QR-код приглашения"
@@ -112,9 +111,6 @@ export function SessionLobby({
               }}
             />
           )}
-          <p className="sessionLobbyInfoItemDescription">
-            Поделитесь ссылкой или QR-кодом с участниками команды.
-          </p>
         </div>
         <SurfaceCard className="sessionLobbyInfoItem tasks">
           <header className="sessionLobbyInfoItemHeader">

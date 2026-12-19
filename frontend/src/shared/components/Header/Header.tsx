@@ -2,7 +2,6 @@ import "./Header.css"
 import { NavLink, useNavigate } from "react-router-dom"
 import { ThemeToggle } from "../ThemeToggle/ThemeToggle"
 import { useAuth } from "../../auth/useAuth"
-import { AuthSwitch } from "../AuthSwitch/AuthSwitch"
 import { Logo } from "../Logo/Logo"
 import { ProfileEditModal } from "../ProfileEditModal/ProfileEditModal"
 import { useState } from "react"
@@ -15,20 +14,12 @@ export function Header({ variant = "default" }: HeaderProps) {
   const navigate = useNavigate()
   const { status, user, saveProfile } = useAuth();
   const isAuthVariant = variant === "auth";
-  const isHomeVariant = variant === "home";
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
 
   return (
     <header className={`header ${isAuthVariant ? "header--auth" : ""}`}>
       <div className="header__left">
         <Logo />
-
-        {!isHomeVariant && (
-          <AuthSwitch
-            text="← Главная"
-            onClick={() => navigate("/")}
-          />
-        )}
       </div>
       {!isAuthVariant && (
         <nav className="header__nav">
