@@ -71,14 +71,6 @@ export function useSessionLobby(
   const navigate = useNavigate();
   const wasCreatedHere = navigationState.kind === "created";
 
-  const isCreator = wasCreatedHere
-    ? true
-    : navigationState.session.participants.some(
-      (participant) =>
-        participant.participantId === navigationState.participantId &&
-        participant.role.toLowerCase() === "creator"
-    );
-
   const sessionId = wasCreatedHere
     ? navigationState.session.sessionId
     : navigationState.session.id;
@@ -97,6 +89,14 @@ export function useSessionLobby(
           role: participant.role,
         }))
         : initialParticipants
+    );
+
+  const isCreator =
+    wasCreatedHere ||
+    participants.some(
+      (participant) =>
+        participant.participantId === currentParticipantId &&
+        participant.role.toLowerCase() === "creator"
     );
   const [inviteDetails, setInviteDetails] = useState<InviteDetails>(() => {
     if (navigationState.kind === "created") {
