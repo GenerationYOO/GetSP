@@ -69,11 +69,21 @@ export function useSessionLobby(
   useMockData = false
 ) {
   const navigate = useNavigate();
-  const isCreator = navigationState.kind === "created";
-  const sessionId = isCreator
+  const wasCreatedHere = navigationState.kind === "created";
+
+  const isCreator = wasCreatedHere
+    ? true
+    : navigationState.session.participants.some(
+      (participant) =>
+        participant.participantId === navigationState.participantId &&
+        participant.role.toLowerCase() === "creator"
+    );
+
+  const sessionId = wasCreatedHere
     ? navigationState.session.sessionId
     : navigationState.session.id;
-  const initialParticipants = isCreator
+
+  const initialParticipants = wasCreatedHere
     ? []
     : navigationState.session.participants ?? [];
 
@@ -81,11 +91,11 @@ export function useSessionLobby(
     useState<LobbyParticipant[]>(() =>
       useMockData
         ? MOCK_SESSION_PARTICIPANTS.map((participant) => ({
-            participantId: participant.participantId,
-            name: participant.name,
-            avatarColor: participant.avatarColor,
-            role: participant.role,
-          }))
+          participantId: participant.participantId,
+          name: participant.name,
+          avatarColor: participant.avatarColor,
+          role: participant.role,
+        }))
         : initialParticipants
     );
   const [inviteDetails, setInviteDetails] = useState<InviteDetails>(() => {
@@ -118,7 +128,9 @@ export function useSessionLobby(
   const [removingParticipantId, setRemovingParticipantId] = useState<string>();
 
   const sessionParticipantCount =
-    !isCreator && navigationState.session.participantCount;
+    navigationState.kind === "joined"
+      ? navigationState.session.participantCount
+      : undefined;
   const currentParticipantId = navigationState.participantId;
 
   useEffect(() => {
@@ -191,7 +203,7 @@ export function useSessionLobby(
     );
 
     const handleParticipantRemoved = (event: ParticipantRemovalEvent) => {
-      if(event.participantId === currentParticipantId) {
+      if (event.participantId === currentParticipantId) {
         navigate("/", { replace: true });
         return;
       }
@@ -228,7 +240,7 @@ export function useSessionLobby(
         if (isCurrent) {
           setSessionError(
             getApiErrorMessage(error) ??
-              "Не удалось восстановить подключение к лобби."
+            "Не удалось восстановить подключение к лобби."
           );
         }
       } finally {
@@ -254,7 +266,7 @@ export function useSessionLobby(
         if (isCurrent) {
           setSessionError(
             getApiErrorMessage(error) ??
-              "Не удалось подключиться к обновлениям лобби."
+            "Не удалось подключиться к обновлениям лобби."
           );
         }
         await connection.stop().catch((stopError: unknown) => {
