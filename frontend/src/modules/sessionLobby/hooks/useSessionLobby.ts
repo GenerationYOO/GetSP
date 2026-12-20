@@ -93,6 +93,8 @@ export function useSessionLobby(
   const currentParticipantId = navigationState.participantId;
   const isCreator =
     wasCreatedHere ||
+    (navigationState.kind === "joined" &&
+      navigationState.role?.toLowerCase() === "creator") ||
     participants.some(
       (participant) =>
         participant.participantId === currentParticipantId &&

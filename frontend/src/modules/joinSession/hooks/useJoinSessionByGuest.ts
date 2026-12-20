@@ -51,6 +51,7 @@ export function useJoinSessionByGuest(initialInviteCode?: string) {
           participantName: user?.username ?? "",
           inviteCode: code,
           participantId: joined.participantId,
+          role: joined.role,
         },
       });
     } catch (error) {

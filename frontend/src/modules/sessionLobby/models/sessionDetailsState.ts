@@ -13,4 +13,5 @@ export type SessionDetailsState =
       participantName: string;
       inviteCode: string;
       participantId: string;
+      role?: string;
     };
