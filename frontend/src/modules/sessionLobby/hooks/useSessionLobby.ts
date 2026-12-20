@@ -90,7 +90,7 @@ export function useSessionLobby(
         }))
         : initialParticipants
     );
-
+  const currentParticipantId = navigationState.participantId;
   const isCreator =
     wasCreatedHere ||
     participants.some(
@@ -131,7 +131,6 @@ export function useSessionLobby(
     navigationState.kind === "joined"
       ? navigationState.session.participantCount
       : undefined;
-  const currentParticipantId = navigationState.participantId;
 
   useEffect(() => {
     if (useMockData) return;
