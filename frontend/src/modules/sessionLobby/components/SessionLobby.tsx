@@ -35,6 +35,11 @@ export function SessionLobby({
     handleRemoveParticipant
   } = useSessionLobby(navigationState, isMockData);
 
+  console.info("[session-role-debug] footer branch", {
+    isCreator,
+    button: isCreator ? "Начать оценку" : "Покинуть лобби",
+  });
+
   return (
     <div className="sessionLobby">
       <div className="sessionLobbyInfo">
