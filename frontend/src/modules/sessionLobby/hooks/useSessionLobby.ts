@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import type { SessionParticipantDTO } from "../../joinSession/models/joinSessionForm";
 import type { SessionTaskDto } from "../models/sessionTask";
-import { getAccessToken } from "../../../shared/api/authToken";
+import { getAccessToken, restoreGuestToken } from "../../../shared/api/authToken";
 import {
   getSessionLobby,
   getSessionTasks,
@@ -129,35 +129,21 @@ export function useSessionLobby(
   const [isStarted, setIsStarted] = useState(false);
   const [isLeaving, setIsLeaving] = useState(false);
   const [removingParticipantId, setRemovingParticipantId] = useState<string>();
+  const inviteCode =
+    navigationState.kind === "created"
+      ? navigationState.session.inviteCode
+      : navigationState.inviteCode;
 
   const sessionParticipantCount =
     navigationState.kind === "joined"
       ? navigationState.session.participantCount
       : undefined;
-  const navigationRole =
-    navigationState.kind === "joined" ? navigationState.role : undefined;
 
   useEffect(() => {
-    const currentParticipant = participants.find(
-      (participant) => participant.participantId === currentParticipantId
-    );
-
-    console.info("[session-role-debug] lobby role state", {
-      sessionId,
-      navigationKind,
-      currentParticipantId,
-      navigationRole,
-      currentParticipantRole: currentParticipant?.role,
-      isCreator,
-    });
-  }, [
-    currentParticipantId,
-    isCreator,
-    navigationKind,
-    navigationRole,
-    participants,
-    sessionId,
-  ]);
+    if (!useMockData) {
+      restoreGuestToken(inviteCode);
+    }
+  }, [inviteCode, useMockData]);
 
   useEffect(() => {
     if (useMockData) return;

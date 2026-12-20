@@ -2,7 +2,7 @@ import { joinGuestSession, getSessionByCode, joinSessionAsUser } from "../api/jo
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getApiErrorMessage } from "../../../shared/api/apiError";
-import { setAccessToken } from "../../../shared/api/authToken";
+import { saveGuestToken, restoreGuestToken } from "../../../shared/api/authToken";
 import type { SessionDTO, JoinSessionFormError } from "../models/joinSessionForm";
 import { useAuth } from "../../../shared/auth/useAuth";
 
@@ -127,13 +127,13 @@ export function useJoinSessionByGuest(initialInviteCode?: string) {
       const validated = await validateForm(profile.guestName);
       if (!validated)
         return;
-
+      restoreGuestToken(validated.inviteCode);
       const joined = await joinGuestSession(
         validated.inviteCode,
         profile.guestName.trim(),
         profile.avatarColor
       );
-      setAccessToken(joined.accessToken);
+      saveGuestToken(validated.inviteCode, joined.accessToken);
       const session = await getSessionByCode(validated.inviteCode);
       const matchedParticipant = session.participants.find(
         (participant) => participant.participantId === joined.participantId
