@@ -4,7 +4,7 @@ import { isAxiosError } from "axios";
 import type { ImportPreviewResponse, ImportedTask } from "../models/createSessionForm";
 import type { TaskPreviewLocationState } from "../models/taskPreview";
 import { createSession, createSessionGuest } from "../api/createSession";
-import { setAccessToken } from "../../../shared/api/authToken";
+import { saveGuestToken } from "../../../shared/api/authToken";
 import { useAuth } from "../../../shared/auth/useAuth";
 
 
@@ -161,7 +161,7 @@ export function useTaskPreview() {
         ...form,
         ...state.guestProfile,
       });
-      setAccessToken(response.accessToken);
+      saveGuestToken(response.inviteCode, response.accessToken);
       sessionStorage.removeItem(PREVIEW_STORAGE_KEY);
       navigate(`/sessions/${response.sessionId}`, {
         state: {
