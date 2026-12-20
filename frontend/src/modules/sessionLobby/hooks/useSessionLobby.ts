@@ -69,7 +69,8 @@ export function useSessionLobby(
   useMockData = false
 ) {
   const navigate = useNavigate();
-  const wasCreatedHere = navigationState.kind === "created";
+  const navigationKind = navigationState.kind;
+  const wasCreatedHere = navigationKind === "created";
 
   const sessionId = wasCreatedHere
     ? navigationState.session.sessionId
@@ -133,6 +134,30 @@ export function useSessionLobby(
     navigationState.kind === "joined"
       ? navigationState.session.participantCount
       : undefined;
+  const navigationRole =
+    navigationState.kind === "joined" ? navigationState.role : undefined;
+
+  useEffect(() => {
+    const currentParticipant = participants.find(
+      (participant) => participant.participantId === currentParticipantId
+    );
+
+    console.info("[session-role-debug] lobby role state", {
+      sessionId,
+      navigationKind,
+      currentParticipantId,
+      navigationRole,
+      currentParticipantRole: currentParticipant?.role,
+      isCreator,
+    });
+  }, [
+    currentParticipantId,
+    isCreator,
+    navigationKind,
+    navigationRole,
+    participants,
+    sessionId,
+  ]);
 
   useEffect(() => {
     if (useMockData) return;
@@ -167,6 +192,19 @@ export function useSessionLobby(
     async function syncLobby() {
       const lobby = await getSessionLobby(sessionId);
       if (!isCurrent) return;
+
+      const currentParticipant = lobby.participants.find(
+        (participant) => participant.id === currentParticipantId
+      );
+      console.info("[session-role-debug] lobby API response", {
+        sessionId,
+        currentParticipantId,
+        currentParticipantRole: currentParticipant?.role,
+        participants: lobby.participants.map((participant) => ({
+          id: participant.id,
+          role: participant.role,
+        })),
+      });
 
       setInviteDetails({
         inviteCode: lobby.joinCode,

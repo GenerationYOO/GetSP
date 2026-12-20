@@ -44,6 +44,17 @@ export function useJoinSessionByGuest(initialInviteCode?: string) {
     try {
       const joined = await joinSessionAsUser(code);
       const session = await getSessionByCode(code);
+      const matchedParticipant = session.participants.find(
+        (participant) => participant.participantId === joined.participantId
+      );
+      console.info("[session-role-debug] joined as user", {
+        sessionId: joined.sessionId,
+        participantId: joined.participantId,
+        responseRole: joined.role,
+        sessionParticipantRole: matchedParticipant?.role,
+        sessionParticipantIsGuest: matchedParticipant?.isGuest,
+      });
+
       navigate(`/sessions/${session.id}`, {
         state: {
           kind: "joined",
@@ -124,6 +135,15 @@ export function useJoinSessionByGuest(initialInviteCode?: string) {
       );
       setAccessToken(joined.accessToken);
       const session = await getSessionByCode(validated.inviteCode);
+      const matchedParticipant = session.participants.find(
+        (participant) => participant.participantId === joined.participantId
+      );
+      console.info("[session-role-debug] joined as guest", {
+        sessionId: joined.sessionId,
+        participantId: joined.participantId,
+        sessionParticipantRole: matchedParticipant?.role,
+        sessionParticipantIsGuest: matchedParticipant?.isGuest,
+      });
 
       navigate(`/sessions/${joined.sessionId}`, {
         state: {
