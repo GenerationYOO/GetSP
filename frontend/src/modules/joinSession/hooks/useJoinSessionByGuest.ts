@@ -152,6 +152,7 @@ export function useJoinSessionByGuest(initialInviteCode?: string) {
           participantName: joined.guestName,
           inviteCode: validated.inviteCode,
           participantId: joined.participantId,
+          role: matchedParticipant?.role,
         },
       });
     } catch (error) {
