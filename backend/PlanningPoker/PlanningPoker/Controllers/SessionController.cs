@@ -42,7 +42,21 @@ public class SessionsController : ControllerBase
     [AllowAnonymous]
     public async Task<IActionResult> JoinAsGuest(string code, [FromBody] JoinSessionRequest request)
     {
-        var result = await sessionService.JoinAsGuestAsync(code, request);
+        Guid? userId = null;
+        Guid? participantId = null;
+
+        var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var role = User.FindFirstValue(ClaimTypes.Role);
+
+        if (!string.IsNullOrEmpty(userIdStr) && Guid.TryParse(userIdStr, out var parsed))
+        {
+            if (role == "Guest")
+                participantId = parsed; 
+            else
+                userId = parsed;        
+        }
+
+        var result = await sessionService.JoinAsGuestAsync(code, request, userId, participantId);
         return Ok(result);
     }
 
