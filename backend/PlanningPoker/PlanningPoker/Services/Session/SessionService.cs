@@ -110,15 +110,54 @@ public class SessionService : ISessionService
         }
     }
 
-    public async Task<JoinSessionResponse> JoinAsGuestAsync(string inviteCode, JoinSessionRequest request)
+    public async Task<JoinSessionResponse> JoinAsGuestAsync(string inviteCode, JoinSessionRequest request, Guid? userId = null, Guid? participantIdFromToken = null)
     {
         if (!AvatarPalette.IsValid(request.AvatarColor))
             throw new ValidationException("Недопустимый цвет аватарки.");
+
         var session = await db.Sessions
+            .Include(s => s.Participants)
+                .ThenInclude(p => p.User)
             .FirstOrDefaultAsync(s => s.InviteCode == inviteCode);
 
         if (session == null)
             throw new NotFoundException("Сессия с таким кодом не найдена");
+
+        SessionParticipant? existingCreator = null;
+
+        if (userId != null)
+            existingCreator = session.Participants
+                .FirstOrDefault(p => p.UserId == userId && p.Role == ParticipantRole.Creator);
+
+        if (existingCreator == null && participantIdFromToken != null)
+            existingCreator = session.Participants
+                .FirstOrDefault(p => p.Id == participantIdFromToken && p.Role == ParticipantRole.Creator);
+
+        if (existingCreator != null)
+        {
+            string creatorToken;
+
+            if (existingCreator.UserId != null)
+            {
+                var user = existingCreator.User ?? await db.Users.FindAsync(existingCreator.UserId);
+                if (user == null)
+                    throw new NotFoundException("Пользователь не найден");
+                creatorToken = jwtGenerator.GenerateToken(user);
+            }
+            else
+            {
+                creatorToken = jwtGenerator.GenerateTokenForGuest(existingCreator);
+            }
+
+            return new JoinSessionResponse
+            {
+                ParticipantId = existingCreator.Id,
+                GuestName = existingCreator.GuestName ?? existingCreator.User?.Username ?? "Создатель",
+                AvatarColor = existingCreator.AvatarColor ?? existingCreator.User?.AvatarColor ?? "#1E7656",
+                SessionId = session.Id,
+                AccessToken = creatorToken
+            };
+        }
 
         if (session.Participants.Count(p => p.ConnectionStatus != ConnectionStatus.Left) >= 50)
             throw new ValidationException("Достигнут лимит участников (50)");
@@ -134,6 +173,7 @@ public class SessionService : ISessionService
 
         db.SessionParticipants.Add(participant);
         await db.SaveChangesAsync();
+
         await hubContext.Clients.Group(session.Id.ToString())
             .SendAsync("ParticipantJoined", new
             {
