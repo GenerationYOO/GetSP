@@ -8,6 +8,7 @@ import { Home } from "./pages/Home/Home";
 import { useAuth } from "./shared/auth/useAuth";
 import { SessionDetails } from "./pages/SessionDetails/SessionDetails";
 import { JoinSession } from "./pages/JoinSession/JoinSession";
+import { SessionVote } from "./pages/SessionVoting/SessionVote";
 import './App.css'
 
 function App() {
@@ -29,6 +30,7 @@ function App() {
         <Route path="/sessions/:sessionId" element={<SessionDetails />} />
         <Route path="/join-session" element={<JoinSession />} />
         <Route path="/join/:code" element={<JoinSession />} />
+        <Route path="/sessions/:sessionId/vote" element={<SessionVote />} />
       </Routes>
     </BrowserRouter>
   )

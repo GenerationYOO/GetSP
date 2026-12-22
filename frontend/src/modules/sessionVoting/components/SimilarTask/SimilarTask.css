@@ -1,0 +1,41 @@
+.similarTask{
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  padding: 16px;
+}
+.similarTaskId{
+  color: var(--color-text-muted);
+  font-weight: 400;
+  font-size: 12px;
+}
+.similarTaskTitle{
+  font-weight: 600;
+  font-size: 16px;
+  color: var(--color-text-primary);
+}
+.similarTaskSpDescription{
+  color: var(--color-text-muted);
+  font-weight: 400;
+  font-size: 14px;
+}
+.similarTaskSpContainer{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.similarTaskSp{
+  font-weight: 600;
+}
+.similarTaskDetailsButton{
+  width: 100%;
+  justify-content: space-between;
+}
+.similarTaskDetailsButton::after{
+  margin-top: 6px;
+}

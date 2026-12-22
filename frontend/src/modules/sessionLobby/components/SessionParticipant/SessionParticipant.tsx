@@ -10,6 +10,10 @@ type SessionParticipantProps = {
   isYou: boolean;
   onRemove?: () => void;
   removeDisabled?: boolean;
+  showVoteStatus?: boolean;
+  isVoted?: boolean;
+  voteValue?: string | number;
+  isVoteRevealed?: boolean;
 }
 
 export function SessionParticipant({
@@ -19,6 +23,10 @@ export function SessionParticipant({
   isYou,
   onRemove,
   removeDisabled = false,
+  showVoteStatus,
+  isVoted,
+  voteValue,
+  isVoteRevealed = false,
 }: SessionParticipantProps) {
   return (
     <div className="sessionParticipant">
@@ -39,7 +47,7 @@ export function SessionParticipant({
           </div>
         </div>
       </div>
-      {onRemove && (
+      {onRemove ? (
         <button
           type="button"
           className="sessionParticipantRemove"
@@ -49,7 +57,46 @@ export function SessionParticipant({
         >
           {<img src={urn} alt="Remove icon" />}
         </button>
-      )}
+      ) : showVoteStatus ? (
+        <div
+          className={`sessionParticipantVoteCard ${isVoted ? "isVoted" : "isWaiting"}`}
+          role="img"
+          aria-label={isVoted ? "Оценка отправлена" : "Оценка не отправлена"}
+        >
+          {!isVoted && (
+            <svg className="sessionParticipantVoteCardOutline" viewBox="0 0 32 40" aria-hidden="true">
+              <rect
+                x="0.5"
+                y="0.5"
+                width="31"
+                height="39"
+                rx="8"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeDasharray="4 3"
+              />
+            </svg>
+          )}
+          {isVoted && isVoteRevealed ? (
+            voteValue === "coffee" ? (
+              <span className="sessionParticipantVoteCardCoffee">
+                <span className="sessionParticipantVoteCardCupSteam sessionParticipantVoteCardCupSteam--1" />
+                <span className="sessionParticipantVoteCardCupSteam sessionParticipantVoteCardCupSteam--2" />
+                <span className="sessionParticipantVoteCardCupSteam sessionParticipantVoteCardCupSteam--3" />
+                <span className="sessionParticipantVoteCardCup" />
+              </span>
+            ) : (
+              <span className="sessionParticipantVoteCardValue">
+                {voteValue}
+              </span>
+            )
+          ) : (
+            <span className="sessionParticipantVoteCardInner" />
+          )}
+        </div>
+      ) : null
+      }
     </div>
   )
 }

@@ -9,6 +9,9 @@
   position: relative;
   display: flex;
 }
+.inputField[type="number"]::-webkit-inner-spin-button {
+  display: none;
+}
 .inputLeftIcon{
   position: absolute;
   top: 50%;

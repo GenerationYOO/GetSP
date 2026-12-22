@@ -1,0 +1,86 @@
+.assessmentCard{
+  display: flex;
+  position: relative;
+  justify-content: center;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 64px;
+  border: 1px solid var(--color-input-border);
+  border-radius: 12px;
+  background-color: var(--color-surface);
+  aspect-ratio: 2 / 3;
+}
+.assessmentCardScore{
+  font-weight: 600;
+  font-size: 24px;
+}
+.assessmentCardCup {
+  position: relative;
+  width: 24px;
+  height: 24px;
+}
+.assessmentCardSteam {
+  position: absolute;
+  top: 0;
+  width: 3px;
+  height: 7px;
+  border-radius: 4px;
+  background: #222;
+}
+.assessmentCardSteam--1 { 
+  left: 3px;
+  filter: var(--color-cup-filter);
+}
+.assessmentCardSteam--2 { 
+  left: 8px;
+  filter: var(--color-cup-filter);
+}
+.assessmentCardSteam--3 { 
+  left: 13px;
+  filter: var(--color-cup-filter);
+}
+:root[data-theme="dark"] .assessmentCard--selected .assessmentCardScore {
+  color: #000;
+}
+:root[data-theme="dark"] .assessmentCard--selected .assessmentCardCupBody,
+:root[data-theme="dark"] .assessmentCard--selected .assessmentCardSteam {
+  filter: invert(0);
+}
+.assessmentCardCupBody {
+  position: absolute;
+  bottom: 0;
+  left: 1px;
+  box-sizing: border-box;
+  width: 18px;
+  height: 15px;
+  border: 3px solid #222;
+  border-radius: 0 0 12px 12px;
+  filter: var(--color-cup-filter);
+}
+
+.assessmentCardCupBody::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  right: -9px;
+  width: 5px;
+  height: 5px;
+  border: 3px solid #222;
+  border-radius: 0 9px 9px 0;
+  border-left: 0;
+}
+.assessmentCard--selected{
+  border: 1px solid var(--color-input-border-selected);
+  background-color: var(--color-surface-selected);
+}
+.assessmentCard--selected::after {
+  content: "";
+  position: absolute;
+  top: 80%;
+  left: 38%;
+  width: 16px;
+  height: 3px;
+  background-color: var(--color-input-border-selected);
+  border-radius: 2px;
+}
