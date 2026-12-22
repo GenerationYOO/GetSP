@@ -46,6 +46,7 @@
   --color-page-background: #EDEDED;
   --color-surface: #FFFFFF;
   --color-background-input: #F3F4F6;
+  --color-surface-selected: #E8F3EF;
 
   /* Текст */
   --color-text-primary: #000000;
@@ -78,6 +79,7 @@
   --color-input-border-subtle: #E5E5E5;
   --color-input-border-hover: #202020;
   --color-input-border-focus: #000000;
+  --color-input-border-selected: #1E7656;
   --color-divider-line: #AFAFAF;
   --color-task-preview-border: #D1D5DB;
 
@@ -111,6 +113,7 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
   --color-icon-filter: invert(0.7);
+  --color-cup-filter: invert(1);
 
   --color-page-background: #14171A;
   --color-surface: #1D2227;
@@ -184,6 +187,7 @@ body {
   min-width: 320px;
   min-height: 100%;
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
 body,

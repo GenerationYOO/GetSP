@@ -1,11 +1,11 @@
 .sessionTask{
   display: flex;
   flex-direction: column;
+  gap: 8px;
   width: 100%;
   border: 1px solid var(--color-input-border-subtle);
   border-radius: 12px;
   padding: 12px;
-  gap: 8px;
   background-color: var(--color-surface);
 }
 .sessionTask:has(.taskTablePriority.Normal){
@@ -39,6 +39,9 @@
   font-weight: 600;
   font-size: 16px;
 }
+.sessionTaskQueuePosition{
+
+}
 .sessionTaskDescription{
   width: fit-content;
   border: none;
@@ -47,6 +50,11 @@
   font-size: 12px;
   background: none;
   cursor: pointer;
+}
+.sessionTaskActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 .sessionTask footer{
   display: flex;
@@ -67,33 +75,52 @@
   height: 8px;
   border-right: 1.5px solid var(--color-text-link);
   border-bottom: 1.5px solid var(--color-text-link);
-  transform: translateY(-2px) rotate(45deg);
   transition: transform 160ms ease;
+  transform: translateY(-2px) rotate(45deg);
 }
 .sessionTaskToggle.isOpen .sessionTaskChevron{
   transform: translateY(2px) rotate(225deg);
 }
-.sessionTaskDetails{
+.sessionTaskDetails {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  margin-top: 4px;
-  padding-top: 12px;
-  border-top: 1px solid var(--color-input-border-subtle);
+  max-height: 0;
+  margin-top: 0;
+  border-top: 0 solid transparent;
+  padding-top: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition: max-height 200ms ease, opacity 200ms ease,
+    margin-top 200ms ease, padding-top 200ms ease;
 }
-.sessionTaskDetails[hidden]{
-  display: none;
+.sessionTaskDescriptionShort{
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  font-weight: 400;
+  transition: max-height 200ms ease, opacity 200ms ease,
+    margin-top 200ms ease, padding-top 200ms ease;
+}
+.sessionTaskDetails--open {
+  max-height: 500px;
+  margin-top: 4px;
+  border-top: 1px solid var(--color-input-border-subtle);
+  padding-top: 12px;
+  opacity: 1;
 }
 .sessionTaskDetailsSection{
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
+.sessionTaskQueuePosition{
+  color: var(--color-text-secondary);
+}
 .sessionTaskDetailsTitle{
   margin: 0;
   color: var(--color-text-primary);
-  font-size: 14px;
   font-weight: 500;
+  font-size: 14px;
 }
 .sessionTaskDescriptionText{
   margin: 0;
@@ -113,19 +140,19 @@
   gap: 6px;
 }
 .sessionTaskTag{
-  padding: 4px 8px;
   border-radius: 6px;
-  background-color: var(--color-control-disabled);
+  padding: 4px 8px;
   color: var(--color-text-secondary);
   font-size: 12px;
+  background-color: var(--color-control-disabled);
 }
 .sessionTaskMetadata{
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
   margin: 0;
-  padding-top: 12px;
   border-top: 1px solid var(--color-input-border-subtle);
+  padding-top: 12px;
 }
 .sessionTaskMetadataItem{
   display: flex;
@@ -142,7 +169,12 @@
 }
 .sessionLobbyInfoItemTasks{
   display: flex;
-  width: 100%;
   flex-direction: column;
   gap: 12px;
+  width: 100%;
+}
+.sessionTaskQueuePosition{
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--color-text-secondary);
 }

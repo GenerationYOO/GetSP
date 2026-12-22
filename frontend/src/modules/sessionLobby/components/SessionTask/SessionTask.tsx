@@ -7,6 +7,8 @@ import type { SessionTaskDto } from "../../models/sessionTask";
 
 type SessionTaskProps = {
   task: SessionTaskDto;
+  size?: "small" | "large";
+  queuePosition?: number;
 };
 
 function formatSourceDate(value?: string | null): string {
@@ -16,7 +18,7 @@ function formatSourceDate(value?: string | null): string {
   return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString("ru-RU");
 }
 
-export function SessionTask({ task }: SessionTaskProps) {
+export function SessionTask({ task, size, queuePosition }: SessionTaskProps) {
   const [isDescriptionOpen, setIsDescriptionOpen] = useState(false);
   const descriptionId = useId();
   const priority = getPriorityLabel(task.priority ?? 0);
@@ -28,6 +30,7 @@ export function SessionTask({ task }: SessionTaskProps) {
   function toggleDescription() {
     setIsDescriptionOpen((isOpen) => !isOpen);
   }
+  const isLarge = size === "large";
 
   return (
     <div className="sessionTask">
@@ -36,26 +39,40 @@ export function SessionTask({ task }: SessionTaskProps) {
         <p className={`taskTablePriority ${priorityClass}`}>{priority}</p>
       </header>
       <h3 className="sessionTaskTitle">{task.title || "Без названия"}</h3>
+      {isLarge && !isDescriptionOpen && (
+        <div className="sessionTaskDescriptionShort">
+          <p>{task.description?.slice(0, 100) + (task.description?.length ?? 0 > 100 ? "..." : "") || "Описание не указано."}</p>
+        </div>
+      )}
       <footer>
-        <button
-          type="button"
-          className="sessionTaskDescription"
-          onClick={toggleDescription}
-        >
-          {isDescriptionOpen ? "Скрыть описание" : "Раскрыть описание"}
-        </button>
-        <button
-          type="button"
-          className={`sessionTaskToggle${isDescriptionOpen ? " isOpen" : ""}`}
-          onClick={toggleDescription}
-        >
-          <span className="sessionTaskChevron" />
-        </button>
+        {queuePosition !== undefined && (
+          <p className="sessionTaskQueuePosition">
+            {queuePosition === 1
+              ? "Следующая задача"
+              : queuePosition === 2
+                ? "Вторая в очереди"
+                : queuePosition === 3
+                  ? "Третья в очереди"
+                  : `Очередь: ${queuePosition}`}
+          </p>
+        )}
+        <div className="sessionTaskActions">
+          <button type="button" className="sessionTaskDescription" onClick={toggleDescription}>
+            {isDescriptionOpen ? "Скрыть описание" : "Раскрыть описание"}
+          </button>
+          <button
+            type="button"
+            className={`sessionTaskToggle${isDescriptionOpen ? " isOpen" : ""}`}
+            onClick={toggleDescription}
+          >
+            <span className="sessionTaskChevron" />
+          </button>
+        </div>
       </footer>
       <section
         id={descriptionId}
-        className="sessionTaskDetails"
-        hidden={!isDescriptionOpen}
+        className={`sessionTaskDetails${isDescriptionOpen ? " sessionTaskDetails--open" : ""}`}
+        aria-hidden={!isDescriptionOpen}
       >
         <div className="sessionTaskDetailsSection">
           <h4 className="sessionTaskDetailsTitle">Описание</h4>

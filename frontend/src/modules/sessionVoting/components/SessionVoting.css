@@ -1,0 +1,391 @@
+.sessionVoting{
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr) minmax(0, 1fr);
+  grid-template-rows: auto;
+  gap: 24px;
+  width: 100%;
+  min-width: 0;
+  padding: 0 24px;
+  flex: 1 0 auto;
+}
+.sessionVotingParticipants{
+  display: flex;
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 24px;
+  overflow-y: auto;
+  background-color: var(--color-input-border-subtle);
+}
+.sessionVoteTitle{
+  width: 100%;
+  color: var(--color-text-primary);
+  font-weight: 600;
+  font-size: 24px;
+}
+.sessionVotingParticipantsHeader{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+.sessionVotingParticipantsTitle,
+.sessionVotingSimilarTaskTitle{
+  color: var(--color-text-primary);
+  font-weight: 600;
+  font-size: 20px;
+}
+.sessionVotingParticipantsCount{
+  color: var(--color-text-muted);
+  font-weight: 400;
+  font-size: 14px;
+}
+.sessionVotingDevider{
+  content: "";
+  display: block;
+  width: 100%;
+  height: 1px;  
+  background-color: var(--color-divider-line);
+}
+.sessionVotingParticipantsList{
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  padding-top: 16px;
+  flex: 1 0 0;
+  height: auto;
+  min-height: 300px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.sessionVotingTaskCardWrapper {
+  display: grid;
+  grid-template-rows: auto auto;
+  align-content: start;
+  gap: 16px;
+  min-width: 0;
+  min-height: 0;
+  height: auto;
+}
+.sessionVotingTaskCardVoteHeader:has(.sessionVotingFinalScoreInput) {
+  margin: -23px 0;
+}
+.sessionVotingTask {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  height: clamp(400px, 61vh, 750px);
+  min-width: 0;
+  min-height: 0;
+  box-sizing: border-box;
+  padding: 32px 40px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.sessionVotingTaskHeader{
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+.sessionVotingTaskHeaderTop{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  gap: 12px;
+}
+.sessionVotingTaskInfo{
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+.sessionVotingTaskId{
+  color: var(--color-text-secondary);
+  font-weight: 600;
+  font-size: 16px;
+}
+.sessionVotingDot{
+  content: "";
+  display: block;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background-color: var(--color-text-muted);
+}
+.sessionVotingTaskRound{
+  color: var(--color-text-muted);
+  font-weight: 400;
+  font-size: 16px;
+}
+.sessionVotingTaskStatisticsTitle{
+  color: var(--color-text-primary);
+  font-weight: 600;
+  font-size: 16px;
+}
+.sessionVotingTaskStatistics{
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sessionVotingStatisticsIcon {
+  position: relative;
+  display: inline-block;
+  width: 12px;
+  height: 14px;
+  color: currentColor;
+  transform: rotate(-90deg);
+  transition: transform 200ms ease;
+}
+.sessionVotingStatisticsIcon::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 5px;
+  width: 2px;
+  height: 13px;
+  background: currentColor;
+}
+.sessionVotingStatisticsIcon::after {
+  content: "";
+  position: absolute;
+  bottom: 2px;
+  left: 2px;
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+.sessionVotingStatisticsIcon--open {
+  transform: rotate(90deg);
+}
+.sessionVotingTaskStatisticsButton {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--color-input-border);
+  border-radius: 8px;
+  padding: 13px;
+  color: var(--color-text-muted);
+  background: transparent;
+  cursor: pointer;
+}
+.sessionVotingTaskTitle{
+  color: var(--color-text-primary);
+  font-weight: 700;
+  font-size: clamp(22px, 2.5vw, 32px);
+  overflow-wrap: anywhere;
+}
+.sessionVotingTaskFinalScoreTitle{
+  font-weight: 500;
+  font-size: 14px;
+}
+.sessionVotingCountdown{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  color: var(--color-text-primary);
+}
+.sessionVotingCountdownNumber{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: clamp(32px, 5vw, 44px);
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  border: 2px solid var(--color-input-border-selected);
+  color: var(--color-input-border-selected);
+  background-color: var(--color-surface-selected);
+}
+.sessionVotingTaskDescription{
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-height: 450px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.sessionVotingTaskCardVote{
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 24px 40px;
+  overflow: auto;
+}
+.sessionVotingTaskCardVoteHeader{
+  display: flex;
+  flex-direction: row;
+  align-items: start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  width: 100%;
+  gap: 12px;
+}
+.sessionVotingTaskCardVoteHeader:has(.sessionVotingFinalScoreInput) {
+  align-items: center;
+}
+.actionButton.sessionVotingTaskCardVoteButton{
+  width: max-content;
+  border-radius: 12px;
+}
+.sessionVotingTaskCardVoteCards{
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+}
+.sessionVotingSimilarTask{
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 24px;
+  overflow-y: auto;
+  background-color: var(--color-input-border-subtle);
+}
+.sessionVotingTaskCardVoteFooter{
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  padding: 18px 0;
+}
+.sessionVotingNextTasks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  grid-column: 1 / -1;
+  gap: 24px;
+  min-width: 0;
+}
+
+@media (max-width: 1500px){
+  .sessionVoting {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 3fr) minmax(0, 1.3fr);
+  }
+}
+
+
+@media (max-width: 1000px) {
+  .sessionVoting {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto;
+    align-content: start;
+    flex: 0 0 auto;
+    min-height: auto;
+  }
+
+  .sessionVotingTaskCardWrapper {
+    display: flex;
+    flex-direction: column;
+    grid-column: 1 / -1;
+    grid-row: 1;
+    gap: 16px;
+  }
+
+  .sessionVotingTask {
+    height: auto;
+    min-height: 360px;
+  }
+
+  .sessionVotingTaskCardVote {
+    flex: 0 0 auto;
+  }
+
+  .sessionVotingParticipants {
+    grid-column: 1;
+    grid-row: 3;
+  }
+
+  .sessionVotingSimilarTask {
+    grid-column: 2;
+    grid-row: 3;
+  }
+  .sessionVotingNextTasks{
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+@media (max-width: 640px) {
+  .sessionVoting {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 0 12px 24px;
+  }
+
+  .sessionVotingTask {
+    min-height: 320px;
+    padding: 20px;
+  }
+
+  .sessionVotingTaskHeaderTop {
+    align-items: flex-start;
+  }
+
+  .sessionVotingTaskInfo {
+    flex-wrap: wrap;
+    min-width: 0;
+    gap: 8px;
+  }
+
+  .sessionVotingTaskStatisticsTitle {
+    display: none;
+  }
+
+  .sessionVotingTaskCardVote {
+    padding: 20px;
+  }
+
+  .sessionVotingTaskCardVoteHeader {
+    align-items: flex-start;
+  }
+
+  .sessionVotingParticipants,
+  .sessionVotingSimilarTask {
+    grid-column: 1;
+  }
+
+  .sessionVotingParticipants {
+    grid-row: 2;
+  }
+
+  .sessionVotingSimilarTask {
+    grid-row: 3;
+  }
+}
+@keyframes taskPanelEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sessionVotingTaskContentWrapper,
+.sessionVotingStatisticContentWrapper {
+  animation: taskPanelEnter 220ms ease 120ms both;
+}

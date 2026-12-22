@@ -51,7 +51,6 @@ export function FAQModal({ onClose }: FAQModalProps) {
         />
       </SurfaceCard>
     </div>
-
   );
 }
 
