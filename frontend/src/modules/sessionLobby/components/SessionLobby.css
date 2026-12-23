@@ -90,7 +90,9 @@
   margin: 0;
   background-color: var(--color-divider-line);
 }
-
+:root[data-theme="dark"] .sessionLobbyQrCard img {
+  filter: invert(1);
+}
 .sessionLobbyInfoItem.join{
   justify-content: center;
   align-items: center;
@@ -126,8 +128,8 @@
   display: grid;
   place-items: center;
   border: 1px dashed #999;
-  background: #eee;
   color: #666;
+  background: #eee;
 }
 .sessionLobbyInfoItemJoinCopyButton{
   flex-shrink: 0;
@@ -221,8 +223,8 @@
   .surfaceCard.sessionLobbyQrCard{
     width: 100%;
     height: auto;
-    aspect-ratio: 1;
     padding: 8px;
+    aspect-ratio: 1;
   }
   .sessionLobbyQrCard img,
   .sessionLobbyQrPlaceholder{
@@ -292,8 +294,8 @@
   .surfaceCard.sessionLobbyQrCard{
     width: min(560px, 100%);
     height: auto;
-    aspect-ratio: 1;
     padding: clamp(16px, 12vw, 67px);
+    aspect-ratio: 1;
   }
   .sessionLobbyQrCard img,
   .sessionLobbyQrPlaceholder{
