@@ -71,6 +71,7 @@ export function useSessionLobby(
   const navigate = useNavigate();
   const navigationKind = navigationState.kind;
   const wasCreatedHere = navigationKind === "created";
+  const [isCopied, setIsCopied] = useState(false);
 
   const sessionId = wasCreatedHere
     ? navigationState.session.sessionId
@@ -427,6 +428,8 @@ export function useSessionLobby(
   return {
     isCreator,
     participants,
+    setIsCopied,
+    isCopied,
     inviteDetails,
     tasks,
     tasksLoading,

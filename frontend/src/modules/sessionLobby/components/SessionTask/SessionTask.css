@@ -124,6 +124,8 @@
   color: var(--color-text-description);
   font-size: 13px;
   line-height: 1.5;
+  max-height: 150px;
+  overflow-y: auto;
 }
 .sessionTaskDetailsLabel,
 .sessionTaskMetadataItem dt{

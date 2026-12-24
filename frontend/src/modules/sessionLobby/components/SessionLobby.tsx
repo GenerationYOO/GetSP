@@ -30,6 +30,8 @@ export function SessionLobby({
     removingParticipantId,
     youParticipantId,
     displayedParticipantCount,
+    isCopied,
+    setIsCopied,
     handleStartSession,
     handleLeaveSession,
     handleRemoveParticipant
@@ -109,13 +111,15 @@ export function SessionLobby({
           )}
           {inviteDetails.inviteLink && (
             <ActionButton
-              text="Копировать ссылку"
+              text={isCopied ? "Ссылка скопирована" : "Копировать ссылку"}
               type="button"
               className="sessionLobbyInfoItemJoinCopyButton"
-              onClick={() => {
-                void navigator.clipboard.writeText(
-                  inviteDetails.inviteLink
-                );
+              onClick={async () => {
+                await navigator.clipboard.writeText(inviteDetails.inviteLink);
+                setIsCopied(true);
+                setTimeout(() => {
+                  setIsCopied(false);
+                }, 1000);
               }}
             />
           )}
