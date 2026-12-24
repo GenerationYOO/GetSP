@@ -5,6 +5,7 @@ import { TaskTags } from "../../../../shared/components/TaskTags/TaskTags"
 import pencil from "../../../../shared/assets/icons/pencil.svg"
 import urn from "../../../../shared/assets/icons/urn.svg"
 import { getPriorityClassName } from "../../../../shared/utils/taskPriority"
+import ReactMarkdown from "react-markdown"
 
 type TaskPreviewBlockProps = {
   id: string
@@ -39,7 +40,9 @@ export function TaskPreviewBlock({
       </header>
       <main className="taskPreviewBlockMain">
         <h3 className="taskPreviewBlockTitle">{title}</h3>
-        <p className="taskPreviewBlockDescription">{description}</p>
+        <div className="taskPreviewBlockDescription">
+          <ReactMarkdown>{description}</ReactMarkdown>
+        </div>
       </main>
       <footer className="taskPreviewBlockFooter">
         <TaskTags

@@ -4,6 +4,7 @@ import "../../../../shared/styles/taskPriority.css";
 import { getPriorityClassName, getPriorityLabel }
   from "../../../../shared/utils/taskPriority";
 import type { SessionTaskDto } from "../../models/sessionTask";
+import ReactMarkdown from "react-markdown";
 
 type SessionTaskProps = {
   task: SessionTaskDto;
@@ -41,7 +42,9 @@ export function SessionTask({ task, size, queuePosition }: SessionTaskProps) {
       <h3 className="sessionTaskTitle">{task.title || "Без названия"}</h3>
       {isLarge && !isDescriptionOpen && (
         <div className="sessionTaskDescriptionShort">
-          <p>{task.description?.slice(0, 100) + (task.description?.length ?? 0 > 100 ? "..." : "") || "Описание не указано."}</p>
+          <ReactMarkdown>
+            {task.description?.slice(0, 100) + (task.description?.length ?? 0 > 100 ? "..." : "") || "Описание не указано."}
+          </ReactMarkdown>
         </div>
       )}
       <footer>
@@ -76,9 +79,11 @@ export function SessionTask({ task, size, queuePosition }: SessionTaskProps) {
       >
         <div className="sessionTaskDetailsSection">
           <h4 className="sessionTaskDetailsTitle">Описание</h4>
-          <p className="sessionTaskDescriptionText">
-            {task.description || "Описание не указано."}
-          </p>
+          <div className="sessionTaskDescriptionText">
+            <ReactMarkdown>
+              {task.description || "Описание не указано."}
+            </ReactMarkdown>
+          </div>
         </div>
         {tags.length > 0 && (
           <div className="sessionTaskDetailsSection">
