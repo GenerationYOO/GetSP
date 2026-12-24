@@ -276,6 +276,7 @@
   grid-column: 1 / -1;
   gap: 24px;
   min-width: 0;
+  align-items: start;
 }
 
 @media (max-width: 1500px){
