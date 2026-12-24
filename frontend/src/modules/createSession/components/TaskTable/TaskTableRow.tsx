@@ -6,6 +6,7 @@ import { TaskTags } from "../../../../shared/components/TaskTags/TaskTags"
 import pencil from "../../../../shared/assets/icons/pencil.svg"
 import urn from "../../../../shared/assets/icons/urn.svg"
 import { getPriorityClassName } from "../../../../shared/utils/taskPriority";
+import ReactMarkdown from "react-markdown";
 
 type TaskTableRowProps = {
   task: TaskTableRowData;
@@ -28,7 +29,7 @@ export function TaskTableRow({ task, onTaskClick, onTaskDelete }: TaskTableRowPr
       </td>
       <td>
         <div className="taskTableDescription">
-          {task.description}
+          <ReactMarkdown>{task.description}</ReactMarkdown>
         </div>
       </td>
       <td className="taskTablePriorityCell">

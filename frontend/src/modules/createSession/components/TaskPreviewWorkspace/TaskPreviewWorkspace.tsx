@@ -27,6 +27,11 @@ export function TaskPreviewWorkspace() {
     handleCreateSession
   } = useTaskPreview();
 
+  if(state === null) {
+    return (
+        <p>Данные предпросмотра задач недоступны</p>
+    )
+  }
 
 
   return (
