@@ -27,11 +27,7 @@ export function TaskPreviewWorkspace() {
     handleCreateSession
   } = useTaskPreview();
 
-  if (!state) {
-    return (
-      <p>Данные предпросмотра задач недоступны</p>
-    )
-  }
+
 
   return (
     <div className="taskPreviewWorkspace">
@@ -44,7 +40,7 @@ export function TaskPreviewWorkspace() {
           </div>
           <div className="taskPreviewHeaderRight">
             <p className="taskPreviewHeaderSubtitle">Источник задач</p>
-            <p className="taskPreviewHeaderSource">Источник</p>
+            <p className="taskPreviewHeaderSource">Файл</p>
           </div>
         </div>
         <div className="taskPreviewHeaderBottom">

@@ -64,7 +64,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  width: 100%;
+  width: fit-content;
   height: 32px;
   border-radius: 8px;
   font-size: 14px;
