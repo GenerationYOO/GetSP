@@ -19,6 +19,7 @@
   align-items: center;
   width: 40px;
   height: 40px;
+  flex-shrink: 0;
   border-radius: 50%;
   overflow: visible;
   color: var(--color-surface);
@@ -72,6 +73,7 @@
 .sessionParticipantRemove{
   border: 0;
   padding: 6px 8px;
+  flex-shrink: 0;
   color: var(--color-text-muted);
   background: transparent;
   cursor: pointer;
