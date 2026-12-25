@@ -43,6 +43,7 @@ export function CreateSessionForm() {
           onFileSelect={handleFileSelect}
           error={errors.file}
           selectedFile={file}
+          helpText={true}
         />
         <div className="divider">
           <span>или</span>
