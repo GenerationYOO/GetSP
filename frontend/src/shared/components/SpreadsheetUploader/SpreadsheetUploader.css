@@ -5,6 +5,47 @@
   padding-bottom: 12px;
   cursor: default;
 }
+.spreadsheetUploaderHelpText::before {
+  content: "?";
+}
+.spreadsheetUploaderHelpText {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+  margin-left: 8px;
+  border: 1px solid var(--color-text-secondary);
+  border-radius: 50%;
+  color: var(--color-text-secondary);
+  font-size: 10px;
+  font-weight: 600;
+  cursor: help;
+  vertical-align: middle;
+}
+.spreadsheetUploaderTooltip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 280px;
+  padding: 10px 12px;
+  font-weight: 400;
+  border-radius: 8px;
+  background-color: var(--color-surface);
+  color: var(--color-text-primary);
+  font-size: 13px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  visibility: hidden;
+  z-index: 1;
+}
+.spreadsheetUploaderHelpText:hover .spreadsheetUploaderTooltip {
+  opacity: 1;
+  visibility: visible;
+}
 .spreadsheetUploaderDropzone{
   display: flex;
   flex-direction: column;

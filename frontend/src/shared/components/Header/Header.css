@@ -57,7 +57,6 @@
   border: none;
   color: var(--color-text-link);
   font-size: 14px;
-  text-decoration-line: underline;
   background-color: transparent;
 }
 .headerRegisterLoginTheme__buttonLogin{

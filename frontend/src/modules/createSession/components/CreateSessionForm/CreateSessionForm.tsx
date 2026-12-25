@@ -43,6 +43,11 @@ export function CreateSessionForm() {
           onFileSelect={handleFileSelect}
           error={errors.file}
           selectedFile={file}
+          helpText={`Выгрузите задачи из таск трекера и загрузите файл с задачами в формате Excel или CSV.
+           Файл обязательно должен содержать столбцы: 'ID задачи', 'Заголовок'.
+           Дополнительно можно добавить столбцы: 'Описание', 'Приоритет', 'Проект', 'Теги', 'Заявитель', 
+           'Тип', 'Состояние', 'Исполнитель', 'Original estimation', 'Story points',
+           'Создана', 'Обновлена', 'Завершенная'.`}
         />
         <div className="divider">
           <span>или</span>

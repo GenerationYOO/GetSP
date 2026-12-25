@@ -10,6 +10,7 @@ type SpreadsheetUploaderProps = {
   onFileSelect: (file: File | null) => void;
   error?: string;
   selectedFile: File | null;
+  helpText?: string;
 }
 const allowedExtensions = [".xlsx", ".xls", ".csv"];
 
@@ -59,6 +60,24 @@ export function SpreadsheetUploader(props: SpreadsheetUploaderProps) {
     <div className="spreadsheetUploader">
       <h3 className="spreadsheetUploaderTitle">
         {props.title}
+
+        {props.helpText && (
+          <span className="spreadsheetUploaderHelpText">
+            <span className="spreadsheetUploaderTooltip">
+              Выгрузите задачи из таск-трекера и загрузите файл с задачами в формате Excel или CSV.
+
+              <br /><br />
+              Файл обязательно должен содержать столбцы:
+              <strong> ID задачи, Заголовок.</strong>
+
+              <br /><br />
+              Дополнительно можно добавить столбцы:
+              Описание, Приоритет, Проект, Теги, Заявитель,
+              Тип, Состояние, Исполнитель, Original estimation,
+              Story points, Создана, Обновлена, Завершенная.
+            </span>
+          </span>
+        )}
       </h3>
       <section
         className={sectionClassName()}
