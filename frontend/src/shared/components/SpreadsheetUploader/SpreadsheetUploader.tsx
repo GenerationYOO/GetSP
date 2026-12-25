@@ -10,7 +10,7 @@ type SpreadsheetUploaderProps = {
   onFileSelect: (file: File | null) => void;
   error?: string;
   selectedFile: File | null;
-  helpText?: string;
+  helpText?: boolean;
 }
 const allowedExtensions = [".xlsx", ".xls", ".csv"];
 
