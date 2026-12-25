@@ -30,6 +30,19 @@ export function SessionVoting() {
   const [isVoteRevealed, setIsVoteRevealed] = useState(false);
   const [countdown, setCountdown] = useState<number | null>(null);
   const [finalScore, setFinalScore] = useState("");
+  const cardScores = [
+    "0.5",
+    "1",
+    "2",
+    "3",
+    "5",
+    "8",
+    "13",
+    "21",
+    "34",
+    "55",
+    "89",
+  ];
 
   useEffect(() => {
     if (countdown === null) return;
@@ -245,61 +258,14 @@ export function SessionVoting() {
             />
           </header>
           <div className="sessionVotingTaskCardVoteCards">
-            <AssessmentCard
-              score={"0.5"}
-              isSelected={selectedVote === "0.5"}
-              onSelect={() => setSelectedVote("0.5")}
-            />
-            <AssessmentCard
-              score={"1"}
-              isSelected={selectedVote === "1"}
-              onSelect={() => setSelectedVote("1")}
-            />
-            <AssessmentCard
-              score={"2"}
-              isSelected={selectedVote === "2"}
-              onSelect={() => setSelectedVote("2")}
-            />
-            <AssessmentCard
-              score={"3"}
-              isSelected={selectedVote === "3"}
-              onSelect={() => setSelectedVote("3")}
-            />
-            <AssessmentCard
-              score={"5"}
-              isSelected={selectedVote === "5"}
-              onSelect={() => setSelectedVote("5")}
-            />
-            <AssessmentCard
-              score={"8"}
-              isSelected={selectedVote === "8"}
-              onSelect={() => setSelectedVote("8")}
-            />
-            <AssessmentCard
-              score={"13"}
-              isSelected={selectedVote === "13"}
-              onSelect={() => setSelectedVote("13")}
-            />
-            <AssessmentCard
-              score={"21"}
-              isSelected={selectedVote === "21"}
-              onSelect={() => setSelectedVote("21")}
-            />
-            <AssessmentCard
-              score={"34"}
-              isSelected={selectedVote === "34"}
-              onSelect={() => setSelectedVote("34")}
-            />
-            <AssessmentCard
-              score={"55"}
-              isSelected={selectedVote === "55"}
-              onSelect={() => setSelectedVote("55")}
-            />
-            <AssessmentCard
-              score={"89"}
-              isSelected={selectedVote === "89"}
-              onSelect={() => setSelectedVote("89")}
-            />
+            {cardScores.map((score) => (
+              <AssessmentCard
+                key={score}
+                score={score}
+                isSelected={selectedVote === score}
+                onSelect={() => setSelectedVote(score)}
+              />
+            ))}
             <AssessmentCard
               score={"?"}
               isSelected={selectedVote === "?"}
