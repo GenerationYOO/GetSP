@@ -14,4 +14,5 @@ public class SessionParticipant
     public DateTime? LeftAt { get; set; }
     public ConnectionStatus ConnectionStatus { get; set; }
     public RemovalReason RemovalReason { get; set; }
+    public ICollection<Vote> Votes { get; set; } = new List<Vote>();
 }

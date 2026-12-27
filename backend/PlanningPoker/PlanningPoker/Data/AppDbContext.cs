@@ -9,6 +9,9 @@ namespace PlanningPoker.Data
         public DbSet<Session> Sessions { get; set; }
         public DbSet<SessionTask> SessionTasks { get; set; }
         public DbSet<SessionParticipant> SessionParticipants { get; set; }
+        public DbSet<Vote> Votes { get; set; }
+        public DbSet<RoundStatistics> RoundStatistics { get; set; }
+        public DbSet<TaskFinalEstimate> TaskFinalEstimates { get; set; }
         public AppDbContext(DbContextOptions<AppDbContext> dbContextOptions) : base(dbContextOptions)
         { }
         public DbSet<RefreshToken> RefreshTokens { get; set; }
@@ -43,6 +46,21 @@ namespace PlanningPoker.Data
                 .WithMany()
                 .HasForeignKey(s => s.OwnerId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Session>()
+                .HasMany(s => s.Tasks)
+                .WithOne(t => t.Session)
+                .HasForeignKey(t => t.SessionId);
+
+            modelBuilder.Entity<Session>()
+                .HasOne(s => s.CurrentTask)
+                .WithMany()
+                .HasForeignKey(s => s.CurrentTaskId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            modelBuilder.Entity<Vote>()
+                .HasIndex(v => new { v.RoundId, v.ParticipantId })
+                .IsUnique();
         }
     }
 }

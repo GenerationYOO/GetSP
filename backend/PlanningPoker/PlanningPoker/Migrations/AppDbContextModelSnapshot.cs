@@ -48,6 +48,55 @@ namespace PlanningPoker.Migrations
                     b.ToTable("RefreshTokens");
                 });
 
+            modelBuilder.Entity("PlanningPoker.Models.RoundStatistics", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal?>("Average")
+                        .HasColumnType("numeric");
+
+                    b.Property<DateTime>("CalculatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("CannotEstimateCount")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal?>("MaxValue")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal?>("Median")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal?>("MinValue")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("Mode")
+                        .HasColumnType("text");
+
+                    b.Property<int>("NeedBreakCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("NoAnswerCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("NumericVotesCount")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal?>("Range")
+                        .HasColumnType("numeric");
+
+                    b.Property<Guid>("RoundId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RoundId");
+
+                    b.ToTable("RoundStatistics");
+                });
+
             modelBuilder.Entity("PlanningPoker.Models.Session", b =>
                 {
                     b.Property<Guid>("Id")
@@ -56,6 +105,9 @@ namespace PlanningPoker.Migrations
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CurrentTaskId")
+                        .HasColumnType("uuid");
 
                     b.Property<string>("InviteCode")
                         .IsRequired()
@@ -74,7 +126,12 @@ namespace PlanningPoker.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("integer");
 
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("CurrentTaskId");
 
                     b.HasIndex("InviteCode")
                         .IsUnique();
@@ -145,8 +202,8 @@ namespace PlanningPoker.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<int?>("FinalStoryPoints")
-                        .HasColumnType("integer");
+                    b.Property<decimal?>("FinalStoryPoints")
+                        .HasColumnType("numeric");
 
                     b.Property<string>("IdealDays")
                         .HasColumnType("text");
@@ -178,8 +235,8 @@ namespace PlanningPoker.Migrations
                     b.Property<string>("State")
                         .HasColumnType("text");
 
-                    b.Property<int?>("StoryPoints")
-                        .HasColumnType("integer");
+                    b.Property<decimal?>("StoryPoints")
+                        .HasColumnType("numeric");
 
                     b.Property<string>("Tags")
                         .HasColumnType("text");
@@ -194,14 +251,41 @@ namespace PlanningPoker.Migrations
                     b.Property<DateTime?>("UpdatedAtSource")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<int?>("Votes")
-                        .HasColumnType("integer");
+                    b.Property<decimal?>("Votes")
+                        .HasColumnType("numeric");
 
                     b.HasKey("Id");
 
                     b.HasIndex("SessionId");
 
                     b.ToTable("SessionTasks");
+                });
+
+            modelBuilder.Entity("PlanningPoker.Models.TaskFinalEstimate", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("FinalStoryPoints")
+                        .HasColumnType("numeric");
+
+                    b.Property<DateTime>("FixedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("RoundId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TaskId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RoundId");
+
+                    b.HasIndex("TaskId");
+
+                    b.ToTable("TaskFinalEstimates");
                 });
 
             modelBuilder.Entity("PlanningPoker.Models.User", b =>
@@ -244,6 +328,79 @@ namespace PlanningPoker.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("PlanningPoker.Models.Vote", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ParticipantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("RoundId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int?>("SpecialValue")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("SubmittedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal?>("Value")
+                        .HasColumnType("numeric");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ParticipantId");
+
+                    b.HasIndex("RoundId", "ParticipantId")
+                        .IsUnique();
+
+                    b.ToTable("Votes");
+                });
+
+            modelBuilder.Entity("PlanningPoker.Models.VotingRound", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("RevealStartedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("RevealedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("RoundNumber")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("SessionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("StartedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("TaskId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SessionId");
+
+                    b.HasIndex("TaskId");
+
+                    b.ToTable("VotingRound");
+                });
+
             modelBuilder.Entity("PlanningPoker.Models.RefreshToken", b =>
                 {
                     b.HasOne("PlanningPoker.Models.User", "User")
@@ -255,12 +412,30 @@ namespace PlanningPoker.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("PlanningPoker.Models.RoundStatistics", b =>
+                {
+                    b.HasOne("PlanningPoker.Models.VotingRound", "Round")
+                        .WithMany("Statistics")
+                        .HasForeignKey("RoundId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Round");
+                });
+
             modelBuilder.Entity("PlanningPoker.Models.Session", b =>
                 {
+                    b.HasOne("PlanningPoker.Models.SessionTask", "CurrentTask")
+                        .WithMany()
+                        .HasForeignKey("CurrentTaskId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("PlanningPoker.Models.User", "Owner")
                         .WithMany()
                         .HasForeignKey("OwnerId")
                         .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("CurrentTask");
 
                     b.Navigation("Owner");
                 });
@@ -293,11 +468,91 @@ namespace PlanningPoker.Migrations
                     b.Navigation("Session");
                 });
 
+            modelBuilder.Entity("PlanningPoker.Models.TaskFinalEstimate", b =>
+                {
+                    b.HasOne("PlanningPoker.Models.VotingRound", "Round")
+                        .WithMany("FinalEstimates")
+                        .HasForeignKey("RoundId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("PlanningPoker.Models.SessionTask", "Task")
+                        .WithMany("FinalEstimates")
+                        .HasForeignKey("TaskId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Round");
+
+                    b.Navigation("Task");
+                });
+
+            modelBuilder.Entity("PlanningPoker.Models.Vote", b =>
+                {
+                    b.HasOne("PlanningPoker.Models.SessionParticipant", "Participant")
+                        .WithMany("Votes")
+                        .HasForeignKey("ParticipantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("PlanningPoker.Models.VotingRound", "Round")
+                        .WithMany("Votes")
+                        .HasForeignKey("RoundId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Participant");
+
+                    b.Navigation("Round");
+                });
+
+            modelBuilder.Entity("PlanningPoker.Models.VotingRound", b =>
+                {
+                    b.HasOne("PlanningPoker.Models.Session", "Session")
+                        .WithMany("Rounds")
+                        .HasForeignKey("SessionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("PlanningPoker.Models.SessionTask", "Task")
+                        .WithMany("Rounds")
+                        .HasForeignKey("TaskId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Session");
+
+                    b.Navigation("Task");
+                });
+
             modelBuilder.Entity("PlanningPoker.Models.Session", b =>
                 {
                     b.Navigation("Participants");
 
+                    b.Navigation("Rounds");
+
                     b.Navigation("Tasks");
+                });
+
+            modelBuilder.Entity("PlanningPoker.Models.SessionParticipant", b =>
+                {
+                    b.Navigation("Votes");
+                });
+
+            modelBuilder.Entity("PlanningPoker.Models.SessionTask", b =>
+                {
+                    b.Navigation("FinalEstimates");
+
+                    b.Navigation("Rounds");
+                });
+
+            modelBuilder.Entity("PlanningPoker.Models.VotingRound", b =>
+                {
+                    b.Navigation("FinalEstimates");
+
+                    b.Navigation("Statistics");
+
+                    b.Navigation("Votes");
                 });
 #pragma warning restore 612, 618
         }
