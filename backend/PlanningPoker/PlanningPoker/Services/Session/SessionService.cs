@@ -460,12 +460,17 @@ public class SessionService : ISessionService
     public async Task StartSessionAsync(Guid sessionId, Guid userId)
     {
         var session = await db.Sessions
+            .Include(s => s.Participants)
             .FirstOrDefaultAsync(s => s.Id == sessionId);
 
         if (session == null)
             throw new NotFoundException("Сессия не найдена");
 
-        if (session.OwnerId != userId)
+        var isOwner = session.OwnerId == userId;
+        var isGuestCreator = session.Participants.Any(p =>
+            p.Id == userId && p.Role == ParticipantRole.Creator);
+
+        if (!isOwner && !isGuestCreator)
             throw new ForbiddenException("Только создатель может начать оценку");
 
         if (session.Status != SessionStatus.Lobby)
@@ -475,6 +480,7 @@ public class SessionService : ISessionService
         session.StartedAt = DateTime.UtcNow;
 
         await db.SaveChangesAsync();
+
         await hubContext.Clients.Group(sessionId.ToString())
             .SendAsync("SessionStarted", new
             {
