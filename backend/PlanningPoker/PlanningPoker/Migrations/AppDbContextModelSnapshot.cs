@@ -398,7 +398,7 @@ namespace PlanningPoker.Migrations
 
                     b.HasIndex("TaskId");
 
-                    b.ToTable("VotingRound");
+                    b.ToTable("VotingRounds");
                 });
 
             modelBuilder.Entity("PlanningPoker.Models.RefreshToken", b =>
@@ -473,7 +473,7 @@ namespace PlanningPoker.Migrations
                     b.HasOne("PlanningPoker.Models.VotingRound", "Round")
                         .WithMany("FinalEstimates")
                         .HasForeignKey("RoundId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("PlanningPoker.Models.SessionTask", "Task")

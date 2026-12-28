@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using PlanningPoker.Contracts.Auth;
 using PlanningPoker.Contracts.Sessions;
+using PlanningPoker.Contracts.Voting;
 using PlanningPoker.Data;
 using PlanningPoker.Exceptions;
 using PlanningPoker.Hubs;
@@ -461,6 +462,8 @@ public class SessionService : ISessionService
     {
         var session = await db.Sessions
             .Include(s => s.Participants)
+            .Include(s => s.Tasks)
+            .Include(s => s.Rounds)
             .FirstOrDefaultAsync(s => s.Id == sessionId);
 
         if (session == null)
@@ -476,8 +479,23 @@ public class SessionService : ISessionService
         if (session.Status != SessionStatus.Lobby)
             throw new ConflictException("Сессия уже начата или завершена");
 
+        var firstTask = session.Tasks.OrderBy(t => t.Order).FirstOrDefault();
+        if (firstTask == null)
+            throw new ValidationException("В сессии нет задач для оценки");
+
         session.Status = SessionStatus.InProgress;
         session.StartedAt = DateTime.UtcNow;
+        session.CurrentTaskId = firstTask.Id;
+
+        var round = new VotingRound
+        {
+            TaskId = firstTask.Id,
+            SessionId = session.Id,
+            RoundNumber = 1,
+            Status = RoundStatus.Voting,
+            StartedAt = DateTime.UtcNow
+        };
+        db.VotingRounds.Add(round);
 
         await db.SaveChangesAsync();
 
@@ -585,6 +603,317 @@ public class SessionService : ISessionService
             {
                 participantId = participant.Id,
                 connectionStatus = participant.ConnectionStatus.ToString()
+            });
+    }
+
+    public async Task<VotingStateDto> GetVotingStateAsync(Guid sessionId, Guid userId)
+    {
+        var session = await db.Sessions
+            .Include(s => s.Participants)
+                .ThenInclude(p => p.User)
+            .Include(s => s.CurrentTask)
+            .Include(s => s.Rounds)
+                .ThenInclude(r => r.Votes)
+            .Include(s => s.Rounds)
+                .ThenInclude(r => r.Statistics)
+            .FirstOrDefaultAsync(s => s.Id == sessionId);
+
+        if (session == null)
+            throw new NotFoundException("Сессия не найдена");
+
+        var isOwner = session.OwnerId == userId;
+        var isParticipant = session.Participants.Any(p => p.Id == userId || p.UserId == userId);
+
+        if (!isOwner && !isParticipant)
+            throw new ForbiddenException("Вы не являетесь участником этой сессии");
+
+        var currentRound = session.CurrentTaskId == null
+            ? null
+            : session.Rounds
+                .Where(r => r.TaskId == session.CurrentTaskId)
+                .OrderByDescending(r => r.RoundNumber)
+                .FirstOrDefault(r => r.Status != RoundStatus.Completed);
+
+        var isRevealed = currentRound != null &&
+                         (currentRound.Status == RoundStatus.Revealed || currentRound.Status == RoundStatus.Completed);
+
+        var votes = currentRound?.Votes.ToList() ?? new List<Vote>();
+
+        var currentParticipant = session.Participants
+            .FirstOrDefault(p => p.Id == userId || p.UserId == userId);
+
+        var participants = session.Participants
+            .Where(p => p.ConnectionStatus != ConnectionStatus.Left)
+            .OrderBy(p => p.Role == ParticipantRole.Creator ? 0 : 1)
+            .ThenBy(p => p.JoinedAt)
+            .Select(p =>
+            {
+                var vote = votes.FirstOrDefault(v => v.ParticipantId == p.Id);
+                var isSelf = p.Id == currentParticipant?.Id;
+
+                VoteValueDto? answer = null;
+                if (isRevealed || isSelf)
+                {
+                    if (vote != null)
+                        answer = new VoteValueDto
+                        {
+                            Value = vote.Value,
+                            SpecialValue = vote.SpecialValue?.ToString()
+                        };
+                }
+
+                return new VotingParticipantDto
+                {
+                    Id = p.Id,
+                    Name = p.User != null ? p.User.Username : (p.GuestName ?? "Гость"),
+                    AvatarColor = p.User != null ? p.User.AvatarColor : (p.AvatarColor ?? "#1E7656"),
+                    Role = p.Role.ToString(),
+                    HasAnswered = vote != null,
+                    Answer = answer
+                };
+            }).ToList();
+
+        var myVoteEntity = currentParticipant != null
+            ? votes.FirstOrDefault(v => v.ParticipantId == currentParticipant.Id)
+            : null;
+
+        var myVote = myVoteEntity != null
+            ? new VoteValueDto
+            {
+                Value = myVoteEntity.Value,
+                SpecialValue = myVoteEntity.SpecialValue?.ToString()
+            }
+            : null;
+
+        RoundStatisticsDto? statistics = null;
+        if (isRevealed && currentRound != null)
+        {
+            var stat = currentRound.Statistics.OrderByDescending(s => s.CalculatedAt).FirstOrDefault();
+            if (stat != null)
+            {
+                statistics = new RoundStatisticsDto
+                {
+                    Mode = string.IsNullOrEmpty(stat.Mode)
+                        ? new List<decimal>()
+                        : System.Text.Json.JsonSerializer.Deserialize<List<decimal>>(stat.Mode) ?? new List<decimal>(),
+                    Median = stat.Median,
+                    Average = stat.Average,
+                    MinValue = stat.MinValue,
+                    MaxValue = stat.MaxValue,
+                    Range = stat.Range,
+                    NumericVotesCount = stat.NumericVotesCount,
+                    CannotEstimateCount = stat.CannotEstimateCount,
+                    NeedBreakCount = stat.NeedBreakCount,
+                    NoAnswerCount = stat.NoAnswerCount
+                };
+            }
+        }
+
+        return new VotingStateDto
+        {
+            SessionId = session.Id,
+            CurrentTask = session.CurrentTask == null ? null : new CurrentTaskDto
+            {
+                Id = session.CurrentTask.Id,
+                ExternalId = session.CurrentTask.ExternalId,
+                Title = session.CurrentTask.Title,
+                Description = session.CurrentTask.Description
+            },
+            Participants = participants,
+            Round = currentRound == null ? null : new RoundDto
+            {
+                Id = currentRound.Id,
+                RoundNumber = currentRound.RoundNumber,
+                Status = currentRound.Status.ToString()
+            },
+            AnsweredCount = votes.Count,
+            ParticipantsCount = participants.Count,
+            MyVote = myVote,
+            Statistics = statistics
+        };
+    }
+
+    public async Task<VoteResponseDto> SubmitVoteAsync(Guid roundId, Guid userId, SubmitVoteRequest request)
+    {
+        var round = await db.VotingRounds
+            .Include(r => r.Session)
+                .ThenInclude(s => s.Participants)
+            .Include(r => r.Votes)
+            .FirstOrDefaultAsync(r => r.Id == roundId);
+
+        if (round == null)
+            throw new NotFoundException("Раунд не найден");
+
+        if (round.Status != RoundStatus.Voting)
+            throw new ConflictException("Голосование уже завершено или карточки раскрыты");
+
+        var participant = round.Session.Participants
+            .FirstOrDefault(p => p.Id == userId || p.UserId == userId);
+
+        if (participant == null)
+            throw new ForbiddenException("Вы не являетесь участником этой сессии");
+
+        decimal? value = null;
+        SpecialValue? special = null;
+
+        if (request.Value.HasValue)
+        {
+            var allowedValues = new[] { 0.5m, 1m, 2m, 3m, 5m, 8m, 13m, 21m, 34m, 55m, 89m };
+            if (!allowedValues.Contains(request.Value.Value))
+                throw new ValidationException("Недопустимое значение карточки");
+            value = request.Value.Value;
+        }
+        else if (!string.IsNullOrEmpty(request.SpecialValue))
+        {
+            if (!Enum.TryParse<SpecialValue>(request.SpecialValue, true, out var parsed))
+                throw new ValidationException("Недопустимое специальное значение");
+            special = parsed;
+        }
+        else
+        {
+            throw new ValidationException("Необходимо указать value или specialValue");
+        }
+
+        var existingVote = round.Votes.FirstOrDefault(v => v.ParticipantId == participant.Id);
+        bool isUpdate = existingVote != null;
+
+        if (existingVote != null)
+        {
+            existingVote.Value = value;
+            existingVote.SpecialValue = special;
+            existingVote.UpdatedAt = DateTime.UtcNow;
+        }
+        else
+        {
+            existingVote = new Vote
+            {
+                RoundId = round.Id,
+                ParticipantId = participant.Id,
+                Value = value,
+                SpecialValue = special,
+                SubmittedAt = DateTime.UtcNow,
+                UpdatedAt = DateTime.UtcNow
+            };
+            db.Votes.Add(existingVote);
+        }
+
+        await db.SaveChangesAsync();
+
+        var answeredCount = await db.Votes.CountAsync(v => v.RoundId == roundId);
+        var participantsCount = round.Session.Participants.Count(p => p.ConnectionStatus != ConnectionStatus.Left);
+
+        var eventName = isUpdate ? "VoteUpdated" : "VoteSubmitted";
+        await hubContext.Clients.Group(round.SessionId.ToString())
+            .SendAsync(eventName, new
+            {
+                roundId = round.Id,
+                participantId = participant.Id,
+                answeredCount = answeredCount,
+                participantsCount = participantsCount,
+                hasAnswered = true
+            });
+
+        return new VoteResponseDto
+        {
+            VoteId = existingVote.Id,
+            RoundId = existingVote.RoundId,
+            ParticipantId = existingVote.ParticipantId,
+            Value = existingVote.Value,
+            SpecialValue = existingVote.SpecialValue?.ToString(),
+            SubmittedAt = existingVote.SubmittedAt,
+            UpdatedAt = existingVote.UpdatedAt
+        };
+    }
+
+    public async Task NextTaskAsync(Guid sessionId, Guid userId, decimal? finalStoryPoints)
+    {
+        var session = await db.Sessions
+            .Include(s => s.Participants)
+            .Include(s => s.Tasks)
+            .Include(s => s.Rounds)
+            .FirstOrDefaultAsync(s => s.Id == sessionId);
+
+        if (session == null)
+            throw new NotFoundException("Сессия не найдена");
+
+        var isOwner = session.OwnerId == userId;
+        var isGuestCreator = session.Participants.Any(p => p.Id == userId && p.Role == ParticipantRole.Creator);
+
+        if (!isOwner && !isGuestCreator)
+            throw new ForbiddenException("Только создатель может перейти к следующей задаче");
+
+        if (session.CurrentTaskId == null)
+            throw new ConflictException("Нет активной задачи");
+
+        var currentRound = session.Rounds
+            .Where(r => r.TaskId == session.CurrentTaskId)
+            .OrderByDescending(r => r.RoundNumber)
+            .FirstOrDefault();
+
+        if (currentRound == null || currentRound.Status != RoundStatus.Revealed)
+            throw new ConflictException("Сначала нужно раскрыть карточки текущего раунда");
+
+        if (finalStoryPoints.HasValue)
+        {
+            var estimate = new TaskFinalEstimate
+            {
+                TaskId = session.CurrentTaskId.Value,
+                FinalStoryPoints = finalStoryPoints.Value,
+                RoundId = currentRound.Id,
+                FixedAt = DateTime.UtcNow
+            };
+            db.TaskFinalEstimates.Add(estimate);
+
+            var currentTask = await db.SessionTasks.FindAsync(session.CurrentTaskId.Value);
+            if (currentTask != null)
+                currentTask.FinalStoryPoints = finalStoryPoints.Value;
+        }
+
+        currentRound.Status = RoundStatus.Completed;
+        currentRound.CompletedAt = DateTime.UtcNow;
+
+        var currentTaskEntity = session.Tasks.FirstOrDefault(t => t.Id == session.CurrentTaskId);
+        var nextTask = session.Tasks
+            .Where(t => t.Order > (currentTaskEntity?.Order ?? 0))
+            .OrderBy(t => t.Order)
+            .FirstOrDefault();
+
+        if (nextTask == null)
+        {
+            session.Status = SessionStatus.Finished;
+            session.CurrentTaskId = null;
+
+            await db.SaveChangesAsync();
+
+            await hubContext.Clients.Group(sessionId.ToString())
+                .SendAsync("SessionFinished", new { sessionId = session.Id });
+
+            return;
+        }
+
+        session.CurrentTaskId = nextTask.Id;
+
+        var newRound = new VotingRound
+        {
+            TaskId = nextTask.Id,
+            SessionId = session.Id,
+            RoundNumber = 1,
+            Status = RoundStatus.Voting,
+            StartedAt = DateTime.UtcNow
+        };
+        db.VotingRounds.Add(newRound);
+
+        await db.SaveChangesAsync();
+
+        await hubContext.Clients.Group(sessionId.ToString())
+            .SendAsync("CurrentTaskChanged", new
+            {
+                taskId = nextTask.Id,
+                externalId = nextTask.ExternalId,
+                title = nextTask.Title,
+                description = nextTask.Description,
+                roundId = newRound.Id,
+                roundNumber = newRound.RoundNumber
             });
     }
 }

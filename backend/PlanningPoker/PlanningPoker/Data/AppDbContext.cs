@@ -9,6 +9,7 @@ namespace PlanningPoker.Data
         public DbSet<Session> Sessions { get; set; }
         public DbSet<SessionTask> SessionTasks { get; set; }
         public DbSet<SessionParticipant> SessionParticipants { get; set; }
+        public DbSet<VotingRound> VotingRounds { get; set; }
         public DbSet<Vote> Votes { get; set; }
         public DbSet<RoundStatistics> RoundStatistics { get; set; }
         public DbSet<TaskFinalEstimate> TaskFinalEstimates { get; set; }
@@ -48,11 +49,6 @@ namespace PlanningPoker.Data
                 .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<Session>()
-                .HasMany(s => s.Tasks)
-                .WithOne(t => t.Session)
-                .HasForeignKey(t => t.SessionId);
-
-            modelBuilder.Entity<Session>()
                 .HasOne(s => s.CurrentTask)
                 .WithMany()
                 .HasForeignKey(s => s.CurrentTaskId)
@@ -61,6 +57,48 @@ namespace PlanningPoker.Data
             modelBuilder.Entity<Vote>()
                 .HasIndex(v => new { v.RoundId, v.ParticipantId })
                 .IsUnique();
+
+            modelBuilder.Entity<VotingRound>()
+                .HasOne(r => r.Session)
+                .WithMany(s => s.Rounds)
+                .HasForeignKey(r => r.SessionId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<VotingRound>()
+                .HasOne(r => r.Task)
+                .WithMany(t => t.Rounds)
+                .HasForeignKey(r => r.TaskId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<Vote>()
+                .HasOne(v => v.Round)
+                .WithMany(r => r.Votes)
+                .HasForeignKey(v => v.RoundId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<Vote>()
+                .HasOne(v => v.Participant)
+                .WithMany(p => p.Votes)
+                .HasForeignKey(v => v.ParticipantId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<RoundStatistics>()
+                .HasOne(s => s.Round)
+                .WithMany(r => r.Statistics)
+                .HasForeignKey(s => s.RoundId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<TaskFinalEstimate>()
+                .HasOne(e => e.Task)
+                .WithMany(t => t.FinalEstimates)
+                .HasForeignKey(e => e.TaskId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<TaskFinalEstimate>()
+                .HasOne(e => e.Round)
+                .WithMany(r => r.FinalEstimates)
+                .HasForeignKey(e => e.RoundId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }
