@@ -144,4 +144,28 @@ public class SessionsController : ControllerBase
         await sessionService.LeaveSessionAsync(sessionId, userId);
         return NoContent();
     }
+
+    [HttpGet("{sessionId}/voting")]
+    [Authorize]
+    public async Task<IActionResult> GetVotingState(Guid sessionId)
+    {
+        var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(userIdStr) || !Guid.TryParse(userIdStr, out var userId))
+            return Unauthorized();
+
+        var result = await sessionService.GetVotingStateAsync(sessionId, userId);
+        return Ok(result);
+    }
+
+    [HttpPost("{sessionId}/next-task")]
+    [Authorize]
+    public async Task<IActionResult> NextTask(Guid sessionId, [FromBody] NextTaskRequest? request)
+    {
+        var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(userIdStr) || !Guid.TryParse(userIdStr, out var userId))
+            return Unauthorized();
+
+        await sessionService.NextTaskAsync(sessionId, userId, request?.FinalStoryPoints);
+        return Ok(new { message = "Переход выполнен" });
+    }
 }

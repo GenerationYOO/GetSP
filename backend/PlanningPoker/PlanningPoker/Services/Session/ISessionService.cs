@@ -1,4 +1,5 @@
 ﻿using PlanningPoker.Contracts.Sessions;
+using PlanningPoker.Contracts.Voting;
 
 namespace PlanningPoker.Services.Session;
 
@@ -14,4 +15,7 @@ public interface ISessionService
     public Task<List<LobbyTaskDto>> GetSessionTasksAsync(Guid sessionId, Guid userId);
     public Task RemoveParticipantAsync(Guid sessionId, Guid participantId, Guid requesterId);
     public Task LeaveSessionAsync(Guid sessionId, Guid participantId);
+    public Task<VotingStateDto> GetVotingStateAsync(Guid sessionId, Guid userId);
+    public Task<VoteResponseDto> SubmitVoteAsync(Guid roundId, Guid userId, SubmitVoteRequest request);
+    public Task NextTaskAsync(Guid sessionId, Guid userId, decimal? finalStoryPoints);
 }
