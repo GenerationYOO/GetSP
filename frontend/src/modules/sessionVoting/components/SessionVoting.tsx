@@ -1,7 +1,7 @@
 import "./SessionVoting.css"
 import { SurfaceCard } from "../../../shared/components/SurfaceCard/SurfaceCard";
 import { SessionParticipant } from "../../sessionLobby";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { ActionButton } from "../../../shared/components/ActionButton/ActionButton";
 import { AssessmentCard } from "./AssessmentCard/AssessmentCard";
 import { SimilarTask } from "./SimilarTask/SimilarTask";
@@ -21,7 +21,7 @@ const mockTask: SessionTaskDto = {
   reporter: "Алексей Смирнов",
   description: "Реализовать вход и регистрацию по электронной почте. Если пользователь открыл ссылку на голосование, после входа он должен попасть в ту же сессию, даже если за это время команда уже начала раунд.",
 }
-
+type VoteMessage = "choose" | "accepted" | "waiting";
 
 export function SessionVoting() {
   const [selectedVote, setSelectedVote] = useState<string | null>(null);
@@ -43,6 +43,10 @@ export function SessionVoting() {
     "55",
     "89",
   ];
+  const isCreator = true; // Replace with actual logic to determine if the user is the creator of the session
+  const isLastRound = true; // Replace with actual logic to determine if this is the last round
+  const [voteMessage, setVoteMessage] = useState<VoteMessage>("choose");
+  const waitTimer = useRef<number | undefined>(undefined);
 
   useEffect(() => {
     if (countdown === null) return;
@@ -59,6 +63,27 @@ export function SessionVoting() {
 
     return () => window.clearTimeout(timer);
   }, [countdown]);
+
+  function selectVote(vote: string) {
+    setSelectedVote(vote);
+    setVoteMessage("accepted");
+
+    if (waitTimer.current !== undefined) {
+      window.clearTimeout(waitTimer.current);
+    }
+
+    waitTimer.current = window.setTimeout(() => {
+      setVoteMessage("waiting");
+    }, 2000);
+  }
+
+  useEffect(() => () => {
+    if (waitTimer.current !== undefined) {
+      window.clearTimeout(waitTimer.current);
+
+    }
+  }, []);
+
 
   return (
     <div className="sessionVoting">
@@ -236,7 +261,15 @@ export function SessionVoting() {
         <div className="sessionVotingTaskCardVote">
           <header className="sessionVotingTaskCardVoteHeader">
             {!isVoteRevealed ? (
-              <h3 className="sessionVotingTaskDescriptionTitle">Выберите оценку</h3>
+              <h3 className="sessionVotingTaskDescriptionTitle"
+                style={{ color: voteMessage == "accepted" ? "var(--color-text-link)" : "#000000" }}
+              >
+                {voteMessage === "choose"
+                  ? "Выберите оценку"
+                  : voteMessage === "accepted"
+                    ? "Ваша оценка принята"
+                    : "Ожидаем оценки остальных участников"}
+              </h3>
             ) : (
               <div>
                 <InputForm
@@ -249,13 +282,31 @@ export function SessionVoting() {
                 />
               </div>
             )}
+            <div>
+              {isCreator && isVoteRevealed && (
+                <ActionButton
+                  className="sessionVotingTaskCardVoteButton"
+                  text={"Переголосовать"}
+                  disabled={countdown !== null || isVoteRevealed && finalScore === ""}
+                />
+              )}
+              {isCreator && (
+                <ActionButton
+                  className="sessionVotingTaskCardVoteButton"
+                  text={
+                    !isVoteRevealed
+                      ? "Показать карточки"
+                      : isLastRound
+                        ? "Завершить сессию"
+                        : "Сохранить и перейти к следующей задаче"
+                  }
+                  onClick={() => setCountdown(3)}
+                  disabled={countdown !== null || isVoteRevealed && finalScore === ""}
+                />
+              )}
+            </div>
 
-            <ActionButton
-              className="sessionVotingTaskCardVoteButton"
-              text={!isVoteRevealed ? "Показать карточки" : "Сохранить и перейти к следующей задаче"}
-              onClick={() => setCountdown(3)}
-              disabled={countdown !== null || isVoteRevealed && finalScore === ""}
-            />
+
           </header>
           <div className="sessionVotingTaskCardVoteCards">
             {cardScores.map((score) => (
@@ -263,7 +314,7 @@ export function SessionVoting() {
                 key={score}
                 score={score}
                 isSelected={selectedVote === score}
-                onSelect={() => setSelectedVote(score)}
+                onSelect={() => selectVote(score)}
               />
             ))}
             <AssessmentCard
