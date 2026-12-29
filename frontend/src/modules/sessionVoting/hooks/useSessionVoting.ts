@@ -9,7 +9,7 @@ import {
   goToNextTask
 } from "../api/Voting";
 import { getApiErrorMessage } from "../../../shared/api/apiError";
-import type { SessionVoting, VoteValue, RoundStatistics } from "../models/VotingModels";
+import type { SessionVoting, VoteValue, RoundStatistics, RoundVotes } from "../models/VotingModels";
 import { HubConnectionBuilder } from "@microsoft/signalr";
 import { getAccessToken } from "../../../shared/api/authToken";
 import type {
@@ -17,6 +17,7 @@ import type {
   RoundUpdatedEvent,
   RevealCountdownStartedEvent,
   StatisticsUpdatedEvent,
+  CardsRevealedEvent,
 } from "../models/VotingEvents";
 
 
@@ -32,12 +33,38 @@ export function useSessionVoting(sessionId: string) {
   const [error, setError] = useState<string | undefined>(undefined);
   const [statisticsOpen, setStatisticsOpen] = useState(false);
   const [statistics, setStatistics] = useState<RoundStatistics | null>(null);
+  const [roundVotes, setRoundVotes] = useState<RoundVotes | null>(null);
 
 
   const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus>("Disconnected");
   const [hubError, setHubError] = useState<string | undefined>(undefined);
   const [revealCountdown, setRevealCountdown] =
     useState<RevealCountdownStartedEvent | null>(null);
+  const [currentTime, setCurrentTime] = useState(() => Date.now());
+
+  const revealSecondsLeft = revealCountdown
+    ? Math.max(
+      0,
+      Math.ceil(
+        (Date.parse(revealCountdown.revealAt) - currentTime) / 1000
+      )
+    )
+    : null;
+
+  useEffect(() => {
+    if (!revealCountdown) return;
+
+    const update = () => {
+      setCurrentTime(Date.now());
+    };
+
+    update();
+
+    const timer = window.setInterval(update, 250);
+
+    return () => window.clearInterval(timer);
+  }, [revealCountdown]);
+
 
   useEffect(() => {
     if (!sessionId) {
@@ -79,9 +106,9 @@ export function useSessionVoting(sessionId: string) {
     }
   }
 
-  const handleVote = async (vote: VoteValue) => {
+  const handleVote = async (vote: VoteValue): Promise<boolean> => {
     if (!sessionVotingInfo) {
-      return;
+      return false;
     }
 
     try {
@@ -97,19 +124,22 @@ export function useSessionVoting(sessionId: string) {
           myVote: vote,
         };
       });
+      return true;
     } catch (error) {
       setError(getApiErrorMessage(error));
-      return null;
+      return false;
     }
   };
 
-  async function handleGetRoundVotes() {
+  async function handleGetRoundVotes(roundId: string) {
     if (!sessionVotingInfo) {
       return null;
     }
     try {
       setError(undefined);
-      return await getRoundVotes(sessionVotingInfo.round.id);
+      const votes = await getRoundVotes(roundId);
+      setRoundVotes(votes);
+      return votes;
     }
     catch (error) {
       setError(getApiErrorMessage(error));
@@ -239,9 +269,10 @@ export function useSessionVoting(sessionId: string) {
       setRevealCountdown(event);
     }
 
-    const handleCardsRevealedEvent = () => {
+    const handleCardsRevealedEvent = (event: CardsRevealedEvent) => {
       if (!isCurrent) return;
       setRevealCountdown(null);
+      void handleGetRoundVotes(event.roundId);
       void syncSession();
     }
 
@@ -368,7 +399,7 @@ export function useSessionVoting(sessionId: string) {
   return {
     sessionVotingInfo,
     error,
-
+    roundVotes,
     statistics,
     statisticsOpen,
     setStatisticsOpen,
@@ -376,6 +407,7 @@ export function useSessionVoting(sessionId: string) {
     connectionStatus,
     hubError,
     revealCountdown,
+    revealSecondsLeft,
 
     handleRevealRound,
     handleGetRoundStatistic,

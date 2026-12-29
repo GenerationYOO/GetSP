@@ -1,7 +1,6 @@
 import "./SessionVoting.css"
 import { SurfaceCard } from "../../../shared/components/SurfaceCard/SurfaceCard";
 import { SessionParticipant } from "../../sessionLobby";
-import { useState, useRef } from "react";
 import { ActionButton } from "../../../shared/components/ActionButton/ActionButton";
 import { AssessmentCard } from "./AssessmentCard/AssessmentCard";
 import { SimilarTask } from "./SimilarTask/SimilarTask";
@@ -9,9 +8,11 @@ import { SessionTask } from "../../sessionLobby";
 import type { SessionTaskDto } from "../../sessionLobby/models/sessionTask";
 import { TaskVoteStatistic } from "./TaskVoteStatistic/TaskVoteStatistic";
 import { TaskVoteInfo } from "./TaskVoteInfo/TaskVoteInfo";
-import { useEffect } from "react";
 import { InputForm } from "../../../shared/components/InputForm/InputForm";
-
+import { useSessionVoting } from "../hooks/useSessionVoting";
+import { useSessionVotingView } from "../hooks/useSessionVotingView";
+import { MOCK_SESSION_VOTING } from "../models/mockData";
+import type { VoteValue } from "../models/VotingModels";
 
 const mockTask: SessionTaskDto = {
   id: "1",
@@ -21,205 +22,115 @@ const mockTask: SessionTaskDto = {
   reporter: "Алексей Смирнов",
   description: "Реализовать вход и регистрацию по электронной почте. Если пользователь открыл ссылку на голосование, после входа он должен попасть в ту же сессию, даже если за это время команда уже начала раунд.",
 }
-type VoteMessage = "choose" | "accepted" | "waiting";
 
-export function SessionVoting() {
-  const [selectedVote, setSelectedVote] = useState<string | null>(null);
-  const [showNextTasks, setShowNextTasks] = useState(false);
-  const [statisticsOpen, setStatisticsOpen] = useState(false);
-  const [isVoteRevealed, setIsVoteRevealed] = useState(false);
-  const [countdown, setCountdown] = useState<number | null>(null);
-  const [finalScore, setFinalScore] = useState("");
-  const cardScores = [
-    "0.5",
-    "1",
-    "2",
-    "3",
-    "5",
-    "8",
-    "13",
-    "21",
-    "34",
-    "55",
-    "89",
-  ];
-  const isCreator = true; // Replace with actual logic to determine if the user is the creator of the session
-  const isLastRound = true; // Replace with actual logic to determine if this is the last round
-  const [voteMessage, setVoteMessage] = useState<VoteMessage>("choose");
-  const waitTimer = useRef<number | undefined>(undefined);
 
-  useEffect(() => {
-    if (countdown === null) return;
+export function SessionVoting({ sessionId }: { sessionId: string }) {
+  const {
+    sessionVotingInfo,
+    error,
+    statistics,
+    hubError,
+    revealSecondsLeft,
 
-    const timer = window.setTimeout(() => {
-      if (countdown === 1) {
-        setCountdown(null);
-        setIsVoteRevealed(true);
-        setStatisticsOpen(true);
-      } else {
-        setCountdown(countdown - 1);
-      }
-    }, 1000);
+    handleRevealRound,
+    handleGetRoundStatistic,
+    handleVote,
+    handleRevoteRound,
+    handleGoToNextTask,
+  } = useSessionVoting(sessionId);
 
-    return () => window.clearTimeout(timer);
-  }, [countdown]);
+  const {
+    selectedVote,
+    statisticsOpen,
+    showNextTasks,
+    finalScore,
+    cardScores,
+    isCreator,
+    isLastRound,
+    voteMessage,
+    isVoteRevealed,
+    selectVote,
+    handleFinalScoreChange,
+    handleSetShowNextTasks,
+    handleToggleStatistics
+  } = useSessionVotingView();
 
-  function selectVote(vote: string) {
-    setSelectedVote(vote);
-    setVoteMessage("accepted");
+  function handleStatisticsClick() {
+    const isOpening = !statisticsOpen;
 
-    if (waitTimer.current !== undefined) {
-      window.clearTimeout(waitTimer.current);
+    handleToggleStatistics();
+
+    if (isOpening && !statistics && !import.meta.env.DEV) {
+      void handleGetRoundStatistic();
     }
-
-    waitTimer.current = window.setTimeout(() => {
-      setVoteMessage("waiting");
-    }, 2000);
   }
 
-  useEffect(() => () => {
-    if (waitTimer.current !== undefined) {
-      window.clearTimeout(waitTimer.current);
-
+  function handlePrimaryAction() {
+    if (!isVoteRevealed) {
+      void handleRevealRound();
+    } else if (!isLastRound) {
+      void handleGoToNextTask();
     }
-  }, []);
+  }
 
+  async function submitVote(value: string) {
+    if (import.meta.env.DEV) {
+      selectVote(value);
+      return;
+    }
+
+    const vote: VoteValue =
+      value === "?"
+        ? { specialValue: "CannotEstimate" }
+        : value === "coffee"
+          ? { specialValue: "NeedBreak" }
+          : { value: Number(value) };
+
+    if (await handleVote(vote)) {
+      selectVote(value);
+    }
+  }
+
+  const displaySessionVoting = import.meta.env.DEV
+    ? MOCK_SESSION_VOTING
+    : sessionVotingInfo;
+
+  const displayedStatistics =
+    statistics ?? displaySessionVoting?.statistics;
+
+  if (!displaySessionVoting) {
+    return <p>Ошибка загрузки данных сессии голосования.</p>;
+  }
 
   return (
     <div className="sessionVoting">
+      {(error || hubError) && (
+        <div className="sessionVotingMessages">
+          {error && <p role="alert">{error}</p>}
+          {hubError && <p role="status">{hubError}</p>}
+        </div>
+      )}
       <SurfaceCard className="sessionVotingParticipants">
         <h1 className="sessionVoteTitle">Planning Poker — Sprint 12</h1>
         <header className="sessionVotingParticipantsHeader">
           <h2 className="sessionVotingParticipantsTitle">Участники</h2>
-          <p className="sessionVotingParticipantsCount">15 / 19 ответили</p>
+          <p className="sessionVotingParticipantsCount">{displaySessionVoting.answeredCount} / 19 ответили</p>
         </header>
         <span className="sessionVotingDevider" />
         <div className="sessionVotingParticipantsList">
-          <SessionParticipant
-            name="Иван Иванов"
-            color="#FF5733"
-            isYou={true}
-            isCreator={true}
-            isVoted={false}
-            showVoteStatus={true}
-            isVoteRevealed={isVoteRevealed}
-            voteValue={5}
-          />
-          <SessionParticipant
-            name="Иван Иванов"
-            color="#FF5733"
-            isYou={false}
-            isCreator={false}
-            isVoted={false}
-            showVoteStatus={true}
-            isVoteRevealed={isVoteRevealed}
-            voteValue={"coffee"}
-          />
-          <SessionParticipant
-            name="Иван Иванов"
-            color="#FF5733"
-            isYou={false}
-            isCreator={false}
-            isVoted={false}
-            showVoteStatus={true}
-          />
-          <SessionParticipant
-            name="Иван Иванов"
-            color="#FF5733"
-            isYou={false}
-            isCreator={false}
-            isVoted={false}
-            showVoteStatus={true}
-          />
-          <SessionParticipant
-            name="Иван Иванов"
-            color="#FF5733"
-            isYou={false}
-            isCreator={false}
-            isVoted={false}
-            showVoteStatus={true}
-          />
-          <SessionParticipant
-            name="Иван Иванов"
-            color="#FF5733"
-            isYou={false}
-            isCreator={false}
-            isVoted={true}
-            showVoteStatus={true}
-            isVoteRevealed={isVoteRevealed}
-            voteValue={"coffee"}
-          />
-          <SessionParticipant
-            name="Иван Иванов"
-            color="#37591a"
-            isYou={false}
-            isCreator={false}
-            isVoted={true}
-            showVoteStatus={true}
-            isVoteRevealed={isVoteRevealed}
-            voteValue={5}
-          />
-          <SessionParticipant
-            name="Иван Иванов"
-            color="#37591a"
-            isYou={false}
-            isCreator={false}
-            isVoted={true}
-            showVoteStatus={true}
-            isVoteRevealed={isVoteRevealed}
-            voteValue={89}
-          />
-          <SessionParticipant
-            name="Иван Иванов"
-            color="#37591a"
-            isYou={false}
-            isCreator={false}
-            isVoted={true}
-            showVoteStatus={true}
-            isVoteRevealed={isVoteRevealed}
-            voteValue={"?"}
-          />
-          <SessionParticipant
-            name="Иван Иванов"
-            color="#37591a"
-            isYou={false}
-            isCreator={false}
-            isVoted={true}
-            showVoteStatus={true}
-          />
-          <SessionParticipant
-            name="Иван Иванов"
-            color="#37591a"
-            isYou={false}
-            isCreator={false}
-            isVoted={true}
-            showVoteStatus={true}
-          />
-          <SessionParticipant
-            name="Иван Иванов"
-            color="#37591a"
-            isYou={false}
-            isCreator={false}
-            isVoted={true}
-            showVoteStatus={true}
-          />
-          <SessionParticipant
-            name="Иван Иванов"
-            color="#37591a"
-            isYou={false}
-            isCreator={false}
-            isVoted={true}
-            showVoteStatus={true}
-          />
-          <SessionParticipant
-            name="Иван Иванов"
-            color="#37591a"
-            isYou={false}
-            isCreator={false}
-            isVoted={true}
-            showVoteStatus={true}
-          />
-
+          {displaySessionVoting.participants.map((participant) => (
+            <SessionParticipant
+              key={participant.id}
+              name={participant.name}
+              color={participant.avatarColor}
+              isYou={false}
+              isCreator={participant.role === "Creator"}
+              isVoted={participant.hasAnswered}
+              showVoteStatus={true}
+              isVoteRevealed={isVoteRevealed}
+              voteValue={participant.answer?.value}
+            />
+          ))}
         </div>
       </SurfaceCard>
       <div className="sessionVotingTaskCardWrapper">
@@ -227,14 +138,14 @@ export function SessionVoting() {
           <header className="sessionVotingTaskHeader">
             <div className="sessionVotingTaskHeaderTop">
               <div className="sessionVotingTaskInfo">
-                <h2 className="sessionVotingTaskId">PP-101</h2>
+                <h2 className="sessionVotingTaskId">{displaySessionVoting.currentTask?.id || "Не указан ID"}</h2>
                 <span className="sessionVotingDot" />
-                <p className="sessionVotingTaskRound">Раунд 1</p>
+                <p className="sessionVotingTaskRound">{displaySessionVoting.round.roundNumber}</p>
               </div>
               <div className="sessionVotingTaskStatistics">
                 <h3 className="sessionVotingTaskStatisticsTitle">{!statisticsOpen ? "Статистика" : "К задаче"}</h3>
                 <button
-                  onClick={() => setStatisticsOpen(!statisticsOpen)}
+                  onClick={handleStatisticsClick}
                   className="sessionVotingTaskStatisticsButton"
                   disabled={!isVoteRevealed}
                 >
@@ -243,18 +154,24 @@ export function SessionVoting() {
                 </button>
               </div>
             </div>
-            <h1 className="sessionVotingTaskTitle">Разработка авторизации</h1>
+            <h1 className="sessionVotingTaskTitle">{displaySessionVoting.currentTask?.title || "Не указана задача"}</h1>
           </header>
-          {countdown !== null ? (
+          {revealSecondsLeft !== null ? (
             <div className="sessionVotingCountdown" aria-live="assertive">
-              <span className="sessionVotingCountdownNumber">{countdown}</span>
+              <span className="sessionVotingCountdownNumber">{revealSecondsLeft}</span>
               <h3>Открываем карточки</h3>
-              <p>19 участников проголосовали</p>
+              <p>{displaySessionVoting.answeredCount} участников проголосовали</p>
             </div>
           ) : statisticsOpen ? (
-            <TaskVoteStatistic />
+            displayedStatistics ? (
+              <TaskVoteStatistic statistics={displayedStatistics} />
+            ) : (
+              <p>Статистика пока недоступна</p>
+            )
           ) : (
-            <TaskVoteInfo />
+            <TaskVoteInfo
+              task={displaySessionVoting.currentTask}
+            />
           )}
         </SurfaceCard>
 
@@ -278,7 +195,7 @@ export function SessionVoting() {
                   type="number"
                   placeholder="Введите оценку"
                   value={finalScore}
-                  onChange={setFinalScore}
+                  onChange={event => handleFinalScoreChange(event)}
                 />
               </div>
             )}
@@ -287,7 +204,8 @@ export function SessionVoting() {
                 <ActionButton
                   className="sessionVotingTaskCardVoteButton"
                   text={"Переголосовать"}
-                  disabled={countdown !== null || isVoteRevealed && finalScore === ""}
+                  onClick={() => void handleRevoteRound()}
+                  disabled={revealSecondsLeft !== null}
                 />
               )}
               {isCreator && (
@@ -300,8 +218,8 @@ export function SessionVoting() {
                         ? "Завершить сессию"
                         : "Сохранить и перейти к следующей задаче"
                   }
-                  onClick={() => setCountdown(3)}
-                  disabled={countdown !== null || isVoteRevealed && finalScore === ""}
+                  onClick={() => handlePrimaryAction()}
+                  disabled={revealSecondsLeft !== null || isVoteRevealed && finalScore === ""}
                 />
               )}
             </div>
@@ -314,23 +232,23 @@ export function SessionVoting() {
                 key={score}
                 score={score}
                 isSelected={selectedVote === score}
-                onSelect={() => selectVote(score)}
+                onSelect={() => void submitVote(score)}
               />
             ))}
             <AssessmentCard
               score={"?"}
               isSelected={selectedVote === "?"}
-              onSelect={() => setSelectedVote("?")}
+              onSelect={() => void submitVote("?")}
             />
             <AssessmentCard
               coffee={true}
               isSelected={selectedVote === "coffee"}
-              onSelect={() => setSelectedVote("coffee")}
+              onSelect={() => void submitVote("coffee")}
             />
           </div>
           <div className="sessionVotingTaskCardVoteFooter">
             <button
-              onClick={() => setShowNextTasks(!showNextTasks)}
+              onClick={() => handleSetShowNextTasks(!showNextTasks)}
               className={`sessionVotingTaskDetailsButton ${showNextTasks ? "sessionVotingTaskDetailsButton--open" : ""}`}>
               {showNextTasks ? "Скрыть предстоящие задачи" : "Показать предстоящие задачи"}
             </button>
@@ -341,6 +259,7 @@ export function SessionVoting() {
         <h3 className="sessionVotingSimilarTaskTitle">Похожие задачи</h3>
         <span className="sessionVotingDevider" />
         <div className="sessionVotingParticipantsList">
+          { }
           <SimilarTask
             id="PP-047"
             title="Авторизация через JWT"

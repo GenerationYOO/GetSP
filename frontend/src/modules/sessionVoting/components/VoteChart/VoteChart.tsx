@@ -1,13 +1,7 @@
 import "./VoteChart.css";
+import type { VoteDistribution } from "../../models/VotingModels";
 
-type VoteChartProps = {
-  votes: {
-    value: string;
-    count: number;
-  }[];
-}
-
-export function VoteChart({ votes }: VoteChartProps) {
+export function VoteChart({ votes }: { votes: VoteDistribution[] }) {
   const maxCount = Math.max(...votes.map(v => v.count), 1);
 
   return (

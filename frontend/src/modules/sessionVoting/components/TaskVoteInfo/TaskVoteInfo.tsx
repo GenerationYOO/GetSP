@@ -2,8 +2,9 @@ import "./TaskVoteInfo.css";
 import { useState } from "react";
 import { getPriorityClassName, getPriorityLabel } from "../../../../shared/utils/taskPriority";
 import ReactMarkdown from "react-markdown";
+import type { Task } from "../../models/VotingModels";
 
-export function TaskVoteInfo() {
+export function TaskVoteInfo({ task }: { task: Task | null }) {
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
 
   return (
@@ -21,22 +22,7 @@ export function TaskVoteInfo() {
         <div className="sessionVotingTaskDescription">
           <div className="sessionVotingTaskDescriptionText">
             <ReactMarkdown>
-              Реализовать вход и регистрацию по электронной почте. Если пользователь открыл
-              ссылку на голосование, после входа он должен попасть в ту же сессию, даже если за
-              это время команда уже начала раунд.
-              Переход по приглашению
-
-              · До начала голосования открыть лобби со списком участников.
-
-              · Если раунд уже идёт, показать текущую задачу и колоду для оценки.
-
-              Ошибки при входе
-              Если почта или пароль неверны, показать сообщение под формой. Оставить адрес в
-              поле, чтобы пользователь мог исправить опечатку.
-              Если во время входа пропала связь, предложить повторить попытку. Сохранить код
-              приглашения, чтобы не пришлось заново открывать ссылку.
-              Регистрация нового участника
-              При переходе с формы входа к регистрации перенести введённый адрес почты.
+              {task?.description || "Описание задачи отсутствует."}
             </ReactMarkdown>
           </div>
         </div>
@@ -47,29 +33,34 @@ export function TaskVoteInfo() {
           <div className="sessionVotingTaskDetailsSection">
             <h3 className="sessionVotingTaskDetailsTitle">Приоритет</h3>
             <p
-              className={`sessionVotingTaskPriority ${getPriorityClassName("Обычная")}`}>
-              {getPriorityLabel(0)}
+              className={`sessionVotingTaskPriority ${getPriorityClassName(getPriorityLabel(task?.priority || 0))}`}>
+              {getPriorityLabel(task?.priority || 0)}
             </p>
           </div>
           <div className="sessionVotingTaskDetailsSection">
             <h3 className="sessionVotingTaskDetailsTitle">Теги</h3>
             <div className="sessionVotingTaskTags">
-              <span className="sessionVotingTaskTag">Backend</span>
-              <span className="sessionVotingTaskTag">Auth</span>
+              {task?.tags && task.tags.length > 0 ? (
+                task.tags.map((tag, index) => (
+                  <span key={index} className="sessionVotingTaskTag">{tag}</span>
+                ))
+              ) : (
+                <span className="sessionVotingTaskTag">Нет тегов</span>
+              )}
             </div>
           </div>
           <div className="sessionVotingTaskDetailsSection">
             <h3 className="sessionVotingTaskDetailsTitle">Заявитель</h3>
             <p
               className="sessionVotingTaskApplicant">
-              Алексей Смирнов
+              {task?.reporter || "Не указан"}
             </p>
           </div>
           <div className="sessionVotingTaskDetailsSection">
             <h3 className="sessionVotingTaskDetailsTitle">Исполнитель</h3>
             <p
               className="sessionVotingTaskApplicant">
-              Мария Волкова
+              {task?.assignee || "Не указан"}
             </p>
           </div>
         </div>

@@ -8,6 +8,10 @@
   padding: 0 24px;
   flex: 1 0 auto;
 }
+.sessionVotingMessages {
+  grid-column: 1 / -1;
+  color: var(--color-error);
+}
 .sessionVotingParticipants{
   display: flex;
   gap: 16px;
