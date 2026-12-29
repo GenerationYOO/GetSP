@@ -358,6 +358,7 @@ export function useSessionLobby(
 
       await startSession(sessionId);
       setIsStarted(true);
+      navigate(`/sessions/${encodeURIComponent(sessionId)}/vote`);
     }
     catch (error) {
       setActionError(
