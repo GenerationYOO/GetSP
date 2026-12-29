@@ -21,8 +21,8 @@ export function useSessionVotingView() {
     "55",
     "89",
   ];
-  const isCreator = true; // Replace with actual logic to determine if the user is the creator of the session
-  const isLastRound = true; // Replace with actual logic to determine if this is the last round
+
+
   const [voteMessage, setVoteMessage] = useState<VoteMessage>("choose");
   const waitTimer = useRef<number | undefined>(undefined);
 
@@ -85,8 +85,6 @@ export function useSessionVotingView() {
     countdown,
     finalScore,
     cardScores,
-    isCreator,
-    isLastRound,
     voteMessage,
     selectVote,
     handleFinalScoreChange,

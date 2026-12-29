@@ -45,8 +45,6 @@ export function SessionVoting({ sessionId }: { sessionId: string }) {
     showNextTasks,
     finalScore,
     cardScores,
-    isCreator,
-    isLastRound,
     voteMessage,
     isVoteRevealed,
     selectVote,
@@ -55,6 +53,8 @@ export function SessionVoting({ sessionId }: { sessionId: string }) {
     handleToggleStatistics
   } = useSessionVotingView();
 
+  const isCreator = true; // Исправить после
+  const isLastRound = false; // Исправить после
   function handleStatisticsClick() {
     const isOpening = !statisticsOpen;
 
