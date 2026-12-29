@@ -131,22 +131,6 @@ export function useSessionVoting(sessionId: string) {
     }
   };
 
-  async function handleGetRoundVotes(roundId: string) {
-    if (!sessionVotingInfo) {
-      return null;
-    }
-    try {
-      setError(undefined);
-      const votes = await getRoundVotes(roundId);
-      setRoundVotes(votes);
-      return votes;
-    }
-    catch (error) {
-      setError(getApiErrorMessage(error));
-      return null;
-    }
-  }
-
   async function handleRevealRound() {
     if (!sessionVotingInfo) {
       return;
@@ -265,14 +249,23 @@ export function useSessionVoting(sessionId: string) {
 
     const handleRevealCountdownStartedEvent = (event: RevealCountdownStartedEvent) => {
       if (!isCurrent) return;
-      if (sessionVotingInfo?.round.id !== event.roundId) return;
+
       setRevealCountdown(event);
     }
 
-    const handleCardsRevealedEvent = (event: CardsRevealedEvent) => {
+    const handleCardsRevealedEvent = async (event: CardsRevealedEvent) => {
       if (!isCurrent) return;
       setRevealCountdown(null);
-      void handleGetRoundVotes(event.roundId);
+      try {
+        setError(undefined);
+        const votes = await getRoundVotes(event.roundId);
+        if (!isCurrent) return;
+        setRoundVotes(votes);
+      }
+      catch (error) {
+        if (!isCurrent) return;
+        setError(getApiErrorMessage(error));
+      }
       void syncSession();
     }
 
@@ -411,7 +404,6 @@ export function useSessionVoting(sessionId: string) {
 
     handleRevealRound,
     handleGetRoundStatistic,
-    handleGetRoundVotes,
     handleVote,
     handleRevoteRound,
     handleGoToNextTask
