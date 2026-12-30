@@ -1,10 +1,19 @@
 import { useEffect, useRef, useState } from "react";
 
 type VoteMessage = "choose" | "accepted" | "waiting";
-export function useSessionVotingView() {
+
+
+
+export function useSessionVotingView(sessionId: string) {
+  const storageKey = (sessionId: string, name: string) =>
+    `getsp:session-voting:${sessionId}:${name}`;
   const [selectedVote, setSelectedVote] = useState<string | null>(null);
-  const [showNextTasks, setShowNextTasks] = useState(false);
-  const [statisticsOpen, setStatisticsOpen] = useState(false);
+  const [showNextTasks, setShowNextTasks] = useState(
+    () => localStorage.getItem(storageKey(sessionId, "showNextTasks")) === "true"
+  );
+  const [statisticsOpen, setStatisticsOpen] = useState(
+    () => localStorage.getItem(storageKey(sessionId, "statisticsOpen")) === "true"
+  );
   const [isVoteRevealed, setIsVoteRevealed] = useState(false);
   const [countdown, setCountdown] = useState<number | null>(null);
   const [finalScore, setFinalScore] = useState("");
@@ -22,9 +31,16 @@ export function useSessionVotingView() {
     "89",
   ];
 
-
   const [voteMessage, setVoteMessage] = useState<VoteMessage>("choose");
   const waitTimer = useRef<number | undefined>(undefined);
+
+  useEffect(() => {
+    localStorage.setItem(storageKey(sessionId, "showNextTasks"), String(showNextTasks));
+  }, [sessionId, showNextTasks]);
+
+  useEffect(() => {
+    localStorage.setItem(storageKey(sessionId, "statisticsOpen"), String(statisticsOpen));
+  }, [sessionId, statisticsOpen]);
 
   useEffect(() => {
     if (countdown === null) return;
