@@ -134,8 +134,8 @@ export function useJoinSessionByGuest(initialInviteCode?: string) {
       );
       const destination =
         session.status.toLowerCase() === "inprogress"
-          ? `/sessions/${session.id}/vote`
-          : `/sessions/${session.id}`;
+          ? `/sessions/${joined.sessionId}/vote`
+          : `/sessions/${joined.sessionId}`;
 
       navigate(destination, {
         state: {
