@@ -51,7 +51,7 @@ export function SessionVoting({ sessionId }: { sessionId: string }) {
     handleFinalScoreChange,
     handleSetShowNextTasks,
     handleToggleStatistics
-  } = useSessionVotingView();
+  } = useSessionVotingView(sessionId);
 
   const isCreator = true; // Исправить после
   const isLastRound = false; // Исправить после
@@ -97,6 +97,8 @@ export function SessionVoting({ sessionId }: { sessionId: string }) {
 
   const displayedStatistics =
     statistics ?? displaySessionVoting?.statistics;
+
+  const displaySelectedVote = displaySessionVoting?.myVote ? displaySessionVoting?.myVote : selectedVote;
 
   if (!displaySessionVoting) {
     return <p>Ошибка загрузки данных сессии голосования.</p>;
@@ -231,18 +233,18 @@ export function SessionVoting({ sessionId }: { sessionId: string }) {
               <AssessmentCard
                 key={score}
                 score={score}
-                isSelected={selectedVote === score}
+                isSelected={displaySelectedVote === score}
                 onSelect={() => void submitVote(score)}
               />
             ))}
             <AssessmentCard
               score={"?"}
-              isSelected={selectedVote === "?"}
+              isSelected={displaySelectedVote === "?"}
               onSelect={() => void submitVote("?")}
             />
             <AssessmentCard
               coffee={true}
-              isSelected={selectedVote === "coffee"}
+              isSelected={displaySelectedVote === "coffee"}
               onSelect={() => void submitVote("coffee")}
             />
           </div>
