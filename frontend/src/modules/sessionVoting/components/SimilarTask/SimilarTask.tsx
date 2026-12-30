@@ -1,14 +1,16 @@
 import "./SimilarTask.css"
 import { useState } from "react";
 import { SurfaceCard } from "../../../../shared/components/SurfaceCard/SurfaceCard";
+import ReactMarkdown from "react-markdown";
 
 type SimilarTaskProps = {
   id: string;
   title: string;
   sp: string;
+  description: string;
 }
 
-export function SimilarTask({ id, title, sp }: SimilarTaskProps) {
+export function SimilarTask({ id, title, sp, description }: SimilarTaskProps) {
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
 
 
@@ -26,6 +28,18 @@ export function SimilarTask({ id, title, sp }: SimilarTaskProps) {
         ${isDetailsOpen ? "sessionVotingTaskDetailsButton--open" : ""} similarTaskDetailsButton`}>
         {isDetailsOpen ? "Скрыть подробности" : "Подробнее"}
       </button>
+      <section
+        className={`similarTaskDetailsSection ${isDetailsOpen ? "similarTaskDetailsSection--open" : ""}`}
+      >
+        <div className="sessionTaskDetailsSection">
+          <h4 className="sessionTaskDetailsTitle">Описание</h4>
+          <div className="sessionTaskDescriptionText">
+            <ReactMarkdown>
+              {description || "Описание не указано."}
+            </ReactMarkdown>
+          </div>
+        </div>
+      </section>
     </SurfaceCard>
   )
 }

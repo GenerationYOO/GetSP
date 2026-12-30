@@ -101,17 +101,17 @@ export function SessionVoting({ sessionId }: { sessionId: string }) {
 
   const myVote = displaySessionVoting?.myVote;
 
-const displaySelectedVote = import.meta.env.DEV
-  ? selectedVote
-  : !myVote
-    ? null
-    : "specialValue" in myVote
-      ? myVote.specialValue === "CannotEstimate"
-        ? "?"
-        : myVote.specialValue === "NeedBreak"
-          ? "coffee"
-          : null
-      : String(myVote.value);
+  const displaySelectedVote = import.meta.env.DEV
+    ? selectedVote
+    : !myVote
+      ? null
+      : "specialValue" in myVote
+        ? myVote.specialValue === "CannotEstimate"
+          ? "?"
+          : myVote.specialValue === "NeedBreak"
+            ? "coffee"
+            : null
+        : String(myVote.value);
 
   if (!displaySessionVoting) {
     return <p>Ошибка загрузки данных сессии голосования.</p>;
@@ -153,7 +153,7 @@ const displaySelectedVote = import.meta.env.DEV
           <header className="sessionVotingTaskHeader">
             <div className="sessionVotingTaskHeaderTop">
               <div className="sessionVotingTaskInfo">
-                <h2 className="sessionVotingTaskId">{displaySessionVoting.currentTask?.id || "Не указан ID"}</h2>
+                <h2 className="sessionVotingTaskId">{displaySessionVoting.currentTask?.externalId || "Не указан ID"}</h2>
                 <span className="sessionVotingDot" />
                 <p className="sessionVotingTaskRound">{displaySessionVoting.round.roundNumber}</p>
               </div>
@@ -274,36 +274,41 @@ const displaySelectedVote = import.meta.env.DEV
         <h3 className="sessionVotingSimilarTaskTitle">Похожие задачи</h3>
         <span className="sessionVotingDevider" />
         <div className="sessionVotingParticipantsList">
-          { }
           <SimilarTask
             id="PP-047"
             title="Авторизация через JWT"
             sp="5"
+            description="Реализовать вход и регистрацию по электронной почте. Если пользователь открыл ссылку на голосование, после входа он должен попасть в ту же сессию, даже если за это время команда уже начала раунд."
           />
           <SimilarTask
             id="PP-047"
             title="Авторизация через JWT"
             sp="5"
+            description="Реализовать вход и регистрацию по электронной почте. Если пользователь открыл ссылку на голосование, после входа он должен попасть в ту же сессию, даже если за это время команда уже начала раунд."
           />
           <SimilarTask
             id="PP-047"
             title="Авторизация через JWT"
             sp="5"
+            description="Реализовать вход и регистрацию по электронной почте. Если пользователь открыл ссылку на голосование, после входа он должен попасть в ту же сессию, даже если за это время команда уже начала раунд."
           />
           <SimilarTask
             id="PP-047"
             title="Авторизация через JWT"
             sp="5"
+            description="Реализовать вход и регистрацию по электронной почте. Если пользователь открыл ссылку на голосование, после входа он должен попасть в ту же сессию, даже если за это время команда уже начала раунд."
           />
           <SimilarTask
             id="PP-047"
             title="Авторизация через JWT"
             sp="5"
+            description="Реализовать вход и регистрацию по электронной почте. Если пользователь открыл ссылку на голосование, после входа он должен попасть в ту же сессию, даже если за это время команда уже начала раунд."
           />
           <SimilarTask
             id="PP-047"
             title="Авторизация через JWT"
             sp="5"
+            description="Реализовать вход и регистрацию по электронной почте. Если пользователь открыл ссылку на голосование, после входа он должен попасть в ту же сессию, даже если за это время команда уже начала раунд."
           />
         </div>
       </SurfaceCard>
