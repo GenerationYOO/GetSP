@@ -98,7 +98,13 @@ export function SessionVoting({ sessionId }: { sessionId: string }) {
   const displayedStatistics =
     statistics ?? displaySessionVoting?.statistics;
 
-  const displaySelectedVote = displaySessionVoting?.myVote ? displaySessionVoting?.myVote : selectedVote;
+
+  const myVote = displaySessionVoting?.myVote;
+  const displaySelectedVote = myVote
+    ? "specialValue" in myVote
+      ? myVote.specialValue === "CannotEstimate" ? "?" : "coffee"
+      : String(myVote.value)
+    : selectedVote;
 
   if (!displaySessionVoting) {
     return <p>Ошибка загрузки данных сессии голосования.</p>;
