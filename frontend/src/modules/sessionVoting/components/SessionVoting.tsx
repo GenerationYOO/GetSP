@@ -100,11 +100,18 @@ export function SessionVoting({ sessionId }: { sessionId: string }) {
 
 
   const myVote = displaySessionVoting?.myVote;
-  const displaySelectedVote = myVote
-    ? "specialValue" in myVote
-      ? myVote.specialValue === "CannotEstimate" ? "?" : "coffee"
-      : String(myVote.value)
-    : selectedVote;
+
+const displaySelectedVote = import.meta.env.DEV
+  ? selectedVote
+  : !myVote
+    ? null
+    : "specialValue" in myVote
+      ? myVote.specialValue === "CannotEstimate"
+        ? "?"
+        : myVote.specialValue === "NeedBreak"
+          ? "coffee"
+          : null
+      : String(myVote.value);
 
   if (!displaySessionVoting) {
     return <p>Ошибка загрузки данных сессии голосования.</p>;
