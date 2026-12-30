@@ -1,9 +1,12 @@
-
 export type Task = {
   id: string;
   externalId: string;
   title: string;
   description: string;
+  priority?: number;
+  tags?: string[];
+  reporter?: string | null;
+  assignee?: string | null;
 };
 
 export type VoteValue =

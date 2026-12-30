@@ -8,6 +8,10 @@
   padding: 0 24px;
   flex: 1 0 auto;
 }
+.sessionVotingMessages {
+  grid-column: 1 / -1;
+  color: var(--color-error);
+}
 .sessionVotingParticipants{
   display: flex;
   gap: 16px;
@@ -232,7 +236,7 @@
 .sessionVotingTaskCardVoteHeader{
   display: flex;
   flex-direction: row;
-  align-items: start;
+  align-items: end;
   justify-content: space-between;
   flex-wrap: wrap;
   width: 100%;

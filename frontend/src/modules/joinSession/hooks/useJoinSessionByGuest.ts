@@ -44,18 +44,12 @@ export function useJoinSessionByGuest(initialInviteCode?: string) {
     try {
       const joined = await joinSessionAsUser(code);
       const session = await getSessionByCode(code);
-      const matchedParticipant = session.participants.find(
-        (participant) => participant.participantId === joined.participantId
-      );
-      console.info("[session-role-debug] joined as user", {
-        sessionId: joined.sessionId,
-        participantId: joined.participantId,
-        responseRole: joined.role,
-        sessionParticipantRole: matchedParticipant?.role,
-        sessionParticipantIsGuest: matchedParticipant?.isGuest,
-      });
+      const destination =
+        session.status.toLowerCase() === "inprogress"
+          ? `/sessions/${session.id}/vote`
+          : `/sessions/${session.id}`;
 
-      navigate(`/sessions/${session.id}`, {
+      navigate(destination, {
         state: {
           kind: "joined",
           session,
@@ -138,14 +132,12 @@ export function useJoinSessionByGuest(initialInviteCode?: string) {
       const matchedParticipant = session.participants.find(
         (participant) => participant.participantId === joined.participantId
       );
-      console.info("[session-role-debug] joined as guest", {
-        sessionId: joined.sessionId,
-        participantId: joined.participantId,
-        sessionParticipantRole: matchedParticipant?.role,
-        sessionParticipantIsGuest: matchedParticipant?.isGuest,
-      });
+      const destination =
+        session.status.toLowerCase() === "inprogress"
+          ? `/sessions/${session.id}/vote`
+          : `/sessions/${session.id}`;
 
-      navigate(`/sessions/${joined.sessionId}`, {
+      navigate(destination, {
         state: {
           kind: "joined",
           session,
