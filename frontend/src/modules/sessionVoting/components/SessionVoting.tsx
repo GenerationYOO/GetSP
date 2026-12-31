@@ -47,9 +47,8 @@ export function SessionVoting({ sessionId }: { sessionId: string }) {
     handleToggleStatistics
   } = useSessionVotingView(sessionId);
 
-  const displaySessionVoting = import.meta.env.DEV
-    ? MOCK_SESSION_VOTING
-    : sessionVotingInfo;
+  const displaySessionVoting =
+    sessionVotingInfo ?? (import.meta.env.DEV ? MOCK_SESSION_VOTING : null);
 
   const isCreator = displaySessionVoting?.myRole === "Creator"; // Исправить после
   const isLastRound = displaySessionVoting?.round.roundNumber === displaySessionVoting?.taskCount;
@@ -104,19 +103,19 @@ export function SessionVoting({ sessionId }: { sessionId: string }) {
     statistics ?? displaySessionVoting?.statistics;
 
 
-  const myVote = displaySessionVoting?.myVote;
+  const myVote = sessionVotingInfo?.myVote;
 
-  const displaySelectedVote = import.meta.env.DEV
-    ? selectedVote
-    : !myVote
-      ? null
-      : "specialValue" in myVote
-        ? myVote.specialValue === "CannotEstimate"
-          ? "?"
-          : myVote.specialValue === "NeedBreak"
-            ? "coffee"
-            : null
-        : String(myVote.value);
+  const serverSelectedVote = !myVote
+    ? null
+    : myVote.specialValue === "CannotEstimate"
+      ? "?"
+      : myVote.specialValue === "NeedBreak"
+        ? "coffee"
+        : myVote.value != null
+          ? String(myVote.value)
+          : null;
+  const displaySelectedVote =
+    serverSelectedVote ?? (import.meta.env.DEV ? selectedVote : null);
 
   if (!displaySessionVoting) {
     return <p>Ошибка загрузки данных сессии голосования.</p>;
@@ -316,12 +315,12 @@ export function SessionVoting({ sessionId }: { sessionId: string }) {
       </SurfaceCard>
       {showNextTasks && (
         <div className="sessionVotingNextTasks">
-          {displaySessionVoting?.UpcomingTasks.map((task) => (
+          {displaySessionVoting?.upcomingTasks?.map((task) => (
             <SessionTask
               key={task.id}
               task={task}
               size="large"
-              queuePosition={displaySessionVoting?.UpcomingTasks.indexOf(task) + 1}
+              queuePosition={displaySessionVoting.upcomingTasks.indexOf(task) + 1}
             />
           ))}
         </div>

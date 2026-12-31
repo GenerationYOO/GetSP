@@ -51,7 +51,7 @@ export type SessionVoting = {
   statistics: RoundStatistics | null;
   taskCount: number;
   currentTaskNumber: number;
-  UpcomingTasks: Task[];
+  upcomingTasks: Task[];
 };
 
 export type VoteDistribution = {
