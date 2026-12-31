@@ -47,13 +47,14 @@ export function SessionVoting({ sessionId }: { sessionId: string }) {
     handleToggleStatistics
   } = useSessionVotingView(sessionId);
 
-  const displaySessionVoting =
-    sessionVotingInfo ?? (import.meta.env.DEV ? MOCK_SESSION_VOTING : null);
+  const displaySessionVoting = import.meta.env.DEV
+    ? MOCK_SESSION_VOTING
+    : sessionVotingInfo;
 
-  const isCreator = displaySessionVoting?.myRole === "Creator"; // Исправить после
+  const isCreator = displaySessionVoting?.myRole === "Creator";
   const isLastRound =
     displaySessionVoting?.currentTaskNumber ===
-    displaySessionVoting?.taskCount;
+    displaySessionVoting?.totalTasksCount;
   function handleStatisticsClick() {
     const isOpening = !statisticsOpen;
 
@@ -164,12 +165,12 @@ export function SessionVoting({ sessionId }: { sessionId: string }) {
                 <h2 className="sessionVotingTaskId">{displaySessionVoting.currentTask?.externalId || "Не указан ID"}</h2>
                 <span className="sessionVotingDot" />
                 <p className="sessionVotingTaskNumber">
-                  Задача {displaySessionVoting.currentTaskNumber} из {displaySessionVoting.taskCount}
+                  Задача {displaySessionVoting.currentTaskNumber} из {displaySessionVoting.totalTasksCount}
                 </p>
               </div>
               <ProgressBar
                 value={displaySessionVoting.currentTaskNumber}
-                max={displaySessionVoting.taskCount}
+                max={displaySessionVoting.totalTasksCount}
                 height={10}
               />
               <div className="sessionVotingTaskStatistics">
