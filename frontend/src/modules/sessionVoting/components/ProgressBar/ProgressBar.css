@@ -1,0 +1,11 @@
+.progressBarContainer{
+  width: 100%;
+  background-color: var(--color-input-border-subtle);
+  border-radius: 4px;
+}
+.progressBarFill{
+  height: 8px;
+  background-color: var(--color-text-link);
+  border-radius: 4px;
+  transition: width 0.3s ease-in-out;
+}
