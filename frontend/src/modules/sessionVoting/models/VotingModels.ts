@@ -7,6 +7,8 @@ export type Task = {
   tags?: string[];
   reporter?: string | null;
   assignee?: string | null;
+  createdAtSource?: string | null;
+  updatedAtSource?: string | null;
 };
 
 export type VoteValue =
@@ -45,7 +47,11 @@ export type SessionVoting = {
   answeredCount: number;
   participantsCount: number;
   myVote: VoteValue | null;
+  myRole: "Creator" | "Guest";
   statistics: RoundStatistics | null;
+  taskCount: number;
+  currentTaskNumber: number;
+  UpcomingTasks: Task[];
 };
 
 export type VoteDistribution = {

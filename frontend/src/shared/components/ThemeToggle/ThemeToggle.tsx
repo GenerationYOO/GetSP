@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react"
 import "./ThemeToggle.css"
+import sun from "../../assets/icons/sun.svg"
+import moon from "../../assets/icons/crescent-moon.svg"
+
 
 export function ThemeToggle() {
   const [isDark, setIsDark] = useState(
@@ -20,7 +23,9 @@ export function ThemeToggle() {
       aria-pressed={isDark}
       onClick={() => setIsDark((value) => !value)}
     >
-      <span className="themeToggle__thumb" />
+      <span className="themeToggle__thumb" aria-pressed={isDark} />
+      <img src={sun} alt="" className="themeToggle__iconSun" />
+      <img src={moon} alt="" className="themeToggle__iconMoon" />
     </button>
   )
 }

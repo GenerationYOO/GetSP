@@ -20,7 +20,7 @@
   min-height: 0;
   padding: 24px;
   overflow-y: auto;
-  background-color: var(--color-input-border-subtle);
+  background-color: var(--color-surface-subtle);
 }
 .sessionVoteTitle{
   width: 100%;
@@ -84,7 +84,7 @@
   min-width: 0;
   min-height: 0;
   box-sizing: border-box;
-  padding: 32px 40px;
+  padding: 28px 32px;
   overflow: hidden;
   flex-shrink: 0;
 }
@@ -95,13 +95,26 @@
   width: 100%;
   min-width: 0;
 }
-.sessionVotingTaskHeaderTop{
-  display: flex;
-  justify-content: space-between;
+.sessionVotingTaskHeaderTop {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr) 140px;
   align-items: center;
+  gap: 12px;
   width: 100%;
   min-width: 0;
-  gap: 12px;
+}
+.sessionVotingTaskHeaderTop > .progressBarContainer {
+  width: 100%;
+  min-width: 0;
+  flex: 1 1 0;
+  min-width: 40px;
+}
+.sessionVotingTaskStatistics {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  white-space: nowrap;
 }
 .sessionVotingTaskInfo{
   display: flex;
@@ -110,9 +123,9 @@
   gap: 12px;
 }
 .sessionVotingTaskId{
-  color: var(--color-text-secondary);
-  font-weight: 600;
-  font-size: 16px;
+  color: var(--color-text-link);
+  font-weight: 500;
+  font-size: 14px;
 }
 .sessionVotingDot{
   content: "";
@@ -122,10 +135,10 @@
   border-radius: 50%;
   background-color: var(--color-text-muted);
 }
-.sessionVotingTaskRound{
-  color: var(--color-text-muted);
+.sessionVotingTaskNumber{
+  color: var(--color-text-secondary);
   font-weight: 400;
-  font-size: 16px;
+  font-size: 14px;
 }
 .sessionVotingTaskStatisticsTitle{
   color: var(--color-text-primary);
@@ -244,6 +257,31 @@
 .sessionVotingTaskCardVoteHeader:has(.sessionVotingFinalScoreInput) {
   align-items: center;
 }
+.sessionVotingTaskCardVoteButtons{
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  max-width: 100%;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+}
+.sessionVotingTaskCardVoteButtons--no-title{
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  width: 100%;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+}
+.actionButton.sessionVotingTaskCardRevoteButton{
+  width: max-content;
+  border-radius: 12px;
+  background-color: var(--color-surface);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-input-border);
+}
 .actionButton.sessionVotingTaskCardVoteButton{
   width: max-content;
   border-radius: 12px;
@@ -265,7 +303,7 @@
   min-height: 0;
   padding: 24px;
   overflow-y: auto;
-  background-color: var(--color-input-border-subtle);
+  background-color: var(--color-surface-subtle);
 }
 .sessionVotingTaskCardVoteFooter{
   display: flex;

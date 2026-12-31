@@ -1,26 +1,57 @@
 .themeToggle {
   position: relative;
-  width: 46px;
-  height: 24px;
-  padding: 3px;
-  border: none;
-  border-radius: 20px;
-  background-color: var(--color-input-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 96px;
+  height: 40px;
+  padding: 4px;
+  border: 1px solid var(--color-input-border);
+  border-radius: 30px;
+  background-color: var(--color-surface);
   cursor: pointer;
-  transition: background-color 0.2s ease;
 }
 .themeToggle__thumb {
   display: block;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background-color: white;
+  width: 45px;
+  height: 33px;
+  border-radius: 21px;
+  border: 2px solid var(--color-input-border-selected);
+  background-color: var(--color-surface-selected);
   transition: transform 0.2s ease;
 }
-/* Перемещение вправо */
 .themeToggle[aria-pressed="true"] .themeToggle__thumb {
-  transform: translateX(21px);
+  transform: translateX(42px);
 }
-.themeToggle[aria-pressed="true"] {
-  background-color: var(--color-text-link);
+.themeToggle__thumb[aria-pressed="true"] {
+  background-color: var(--color-input-border-selected);
+}
+.themeToggle__thumb {
+  position: absolute;
+
+  width: 45px;
+  height: 33px;
+  border: 2px solid var(--color-input-border-selected);
+  background-color: var(--color-surface-selected);
+  border-radius: 26px;
+  transition: transform 0.25s ease;
+}
+
+.themeToggle__iconSun,
+.themeToggle__iconMoon {
+  position: relative;
+  z-index: 1;
+  width: 20px;
+  height: 20px;
+  pointer-events: none;
+}
+
+.themeToggle__iconSun {
+  margin-left: 12px;
+  filter: var(--color-icon-filter);
+}
+
+.themeToggle__iconMoon {
+  margin-right: 10px;
+  
 }

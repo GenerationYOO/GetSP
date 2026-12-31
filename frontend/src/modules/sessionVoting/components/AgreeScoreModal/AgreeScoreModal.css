@@ -1,0 +1,122 @@
+.agreeScoreModalOverlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+}
+.agreeScoreModal {
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: 32px;
+}
+.agreeScoreModalTaskId{
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--color-text-link);
+}
+.agreeScoreModalTaskTitle{
+  font-weight: 600;
+  font-size: 16px;
+  color: var(--color-text-secondary);
+}
+.agreeScoreModalHeader{
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+.agreeScoreModalContent{
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  margin-top: 24px;
+}
+.agreeScoreModalContentTitle{
+  font-weight: 700;
+  font-size: 32px;
+  color: var(--color-text-primary);
+}
+.agreeScoreModalContentDescription{
+  font-weight: 400;
+  font-size: 16px;
+  color: var(--color-text-secondary);
+}
+.agreeScoreModalContentScores{
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+.agreeScoreModalContentScore{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  height: 48px;
+  background-color: transparent;
+  border: 1px solid var(--color-input-border);
+  border-radius: 12px;
+}
+.agreeScoreModalContentData{
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  border-radius: 12px;
+  height: 80px;
+  background-color: var(--color-surface-subtle);
+  gap: 4px;
+  width: 100%;
+  padding: 0 20px;
+}
+.agreeScoreModalContentData.selected{
+  background-color: var(--color-surface-selected);
+}
+.agreeScoreModalContentDataTitle{
+  font-weight: 600;
+  font-size: 16px;
+  color: var(--color-text-primary);
+}
+.agreeScoreModalContentDataValue{
+  font-weight: 400;
+  font-size: 16px;
+  color: var(--color-text-muted);
+}
+.agreeScoreModalContentDataValueContainer{
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.agreeScoreModalContentDataValue.selected{
+  font-weight: 600;
+  font-size: 24px;
+  color: var(--color-text-link);
+}
+.agreeScoreModalContentDataValueSP{
+  font-weight: 600;
+  font-size: 16px;
+  color: var(--color-text-link);
+}
+.agreeScoreModalFooter{
+  display: flex;
+  justify-content: end;
+  width: 100%;
+  gap: 12px;
+  margin-top: 24px;
+}
+.actionButton.agreeScoreModalFooterBackButton{
+  width: max-content;
+  border-radius: 12px;
+  background-color: var(--color-surface);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-input-border);
+}
+.actionButton.agreeScoreModalFooterSaveButton{
+  width: max-content;
+  border-radius: 12px;
+}

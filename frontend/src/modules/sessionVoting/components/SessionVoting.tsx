@@ -5,23 +5,14 @@ import { ActionButton } from "../../../shared/components/ActionButton/ActionButt
 import { AssessmentCard } from "./AssessmentCard/AssessmentCard";
 import { SimilarTask } from "./SimilarTask/SimilarTask";
 import { SessionTask } from "../../sessionLobby";
-import type { SessionTaskDto } from "../../sessionLobby/models/sessionTask";
 import { TaskVoteStatistic } from "./TaskVoteStatistic/TaskVoteStatistic";
 import { TaskVoteInfo } from "./TaskVoteInfo/TaskVoteInfo";
-import { InputForm } from "../../../shared/components/InputForm/InputForm";
 import { useSessionVoting } from "../hooks/useSessionVoting";
 import { useSessionVotingView } from "../hooks/useSessionVotingView";
 import { MOCK_SESSION_VOTING } from "../models/mockData";
 import type { VoteValue } from "../models/VotingModels";
-
-const mockTask: SessionTaskDto = {
-  id: "1",
-  externalId: "PP-101",
-  title: "Разработка авторизации",
-  assignee: "Мария Волкова",
-  reporter: "Алексей Смирнов",
-  description: "Реализовать вход и регистрацию по электронной почте. Если пользователь открыл ссылку на голосование, после входа он должен попасть в ту же сессию, даже если за это время команда уже начала раунд.",
-}
+import { AgreeScoreModal } from "./AgreeScoreModal/AgreeScoreModal";
+import { ProgressBar } from "./ProgressBar/ProgressBar";
 
 
 export function SessionVoting({ sessionId }: { sessionId: string }) {
@@ -43,18 +34,25 @@ export function SessionVoting({ sessionId }: { sessionId: string }) {
     selectedVote,
     statisticsOpen,
     showNextTasks,
-    finalScore,
+    // finalScore,
     cardScores,
     voteMessage,
     isVoteRevealed,
+    agreeScoreModalOpen,
     selectVote,
     handleFinalScoreChange,
     handleSetShowNextTasks,
+    setCountdown,
+    handleToggleAgreeScoreModal,
     handleToggleStatistics
   } = useSessionVotingView(sessionId);
 
-  const isCreator = true; // Исправить после
-  const isLastRound = false; // Исправить после
+  const displaySessionVoting = import.meta.env.DEV
+    ? MOCK_SESSION_VOTING
+    : sessionVotingInfo;
+
+  const isCreator = displaySessionVoting?.myRole === "Creator"; // Исправить после
+  const isLastRound = displaySessionVoting?.round.roundNumber === displaySessionVoting?.taskCount;
   function handleStatisticsClick() {
     const isOpening = !statisticsOpen;
 
@@ -67,8 +65,17 @@ export function SessionVoting({ sessionId }: { sessionId: string }) {
 
   function handlePrimaryAction() {
     if (!isVoteRevealed) {
+      if (import.meta.env.DEV) {
+        setCountdown(3);
+        return;
+      }
       void handleRevealRound();
-    } else if (!isLastRound) {
+    }
+    else if (isVoteRevealed && !isLastRound) {
+      handleToggleAgreeScoreModal();
+      return;
+    }
+    else if (!isLastRound) {
       void handleGoToNextTask();
     }
   }
@@ -91,9 +98,7 @@ export function SessionVoting({ sessionId }: { sessionId: string }) {
     }
   }
 
-  const displaySessionVoting = import.meta.env.DEV
-    ? MOCK_SESSION_VOTING
-    : sessionVotingInfo;
+
 
   const displayedStatistics =
     statistics ?? displaySessionVoting?.statistics;
@@ -129,9 +134,13 @@ export function SessionVoting({ sessionId }: { sessionId: string }) {
         <h1 className="sessionVoteTitle">Planning Poker — Sprint 12</h1>
         <header className="sessionVotingParticipantsHeader">
           <h2 className="sessionVotingParticipantsTitle">Участники</h2>
-          <p className="sessionVotingParticipantsCount">{displaySessionVoting.answeredCount} / 19 ответили</p>
+          <p className="sessionVotingParticipantsCount">{displaySessionVoting.answeredCount} / {displaySessionVoting.participantsCount} ответили</p>
         </header>
-        <span className="sessionVotingDevider" />
+        <ProgressBar
+          value={displaySessionVoting.answeredCount}
+          max={displaySessionVoting.participantsCount}
+          height={4}
+        />
         <div className="sessionVotingParticipantsList">
           {displaySessionVoting.participants.map((participant) => (
             <SessionParticipant
@@ -155,8 +164,15 @@ export function SessionVoting({ sessionId }: { sessionId: string }) {
               <div className="sessionVotingTaskInfo">
                 <h2 className="sessionVotingTaskId">{displaySessionVoting.currentTask?.externalId || "Не указан ID"}</h2>
                 <span className="sessionVotingDot" />
-                <p className="sessionVotingTaskRound">{displaySessionVoting.round.roundNumber}</p>
+                <p className="sessionVotingTaskNumber">
+                  Задача {displaySessionVoting.round.roundNumber} из {displaySessionVoting.taskCount}
+                </p>
               </div>
+              <ProgressBar
+                value={displaySessionVoting.currentTaskNumber}
+                max={displaySessionVoting.taskCount}
+                height={10}
+              />
               <div className="sessionVotingTaskStatistics">
                 <h3 className="sessionVotingTaskStatisticsTitle">{!statisticsOpen ? "Статистика" : "К задаче"}</h3>
                 <button
@@ -192,7 +208,7 @@ export function SessionVoting({ sessionId }: { sessionId: string }) {
 
         <div className="sessionVotingTaskCardVote">
           <header className="sessionVotingTaskCardVoteHeader">
-            {!isVoteRevealed ? (
+            {!isVoteRevealed && (
               <h3 className="sessionVotingTaskDescriptionTitle"
                 style={{ color: voteMessage == "accepted" ? "var(--color-text-link)" : "#000000" }}
               >
@@ -202,22 +218,11 @@ export function SessionVoting({ sessionId }: { sessionId: string }) {
                     ? "Ваша оценка принята"
                     : "Ожидаем оценки остальных участников"}
               </h3>
-            ) : (
-              <div>
-                <InputForm
-                  className="sessionVotingFinalScoreInput"
-                  title="Итоговая оценка, SP"
-                  type="number"
-                  placeholder="Введите оценку"
-                  value={finalScore}
-                  onChange={event => handleFinalScoreChange(event)}
-                />
-              </div>
             )}
-            <div>
+            <div className={`sessionVotingTaskCardVoteButtons ${!isVoteRevealed ? "" : "sessionVotingTaskCardVoteButtons--no-title"}`}>
               {isCreator && isVoteRevealed && (
                 <ActionButton
-                  className="sessionVotingTaskCardVoteButton"
+                  className="sessionVotingTaskCardRevoteButton"
                   text={"Переголосовать"}
                   onClick={() => void handleRevoteRound()}
                   disabled={revealSecondsLeft !== null}
@@ -231,15 +236,12 @@ export function SessionVoting({ sessionId }: { sessionId: string }) {
                       ? "Показать карточки"
                       : isLastRound
                         ? "Завершить сессию"
-                        : "Сохранить и перейти к следующей задаче"
+                        : "Согласовать оценку"
                   }
                   onClick={() => handlePrimaryAction()}
-                  disabled={revealSecondsLeft !== null || isVoteRevealed && finalScore === ""}
                 />
               )}
             </div>
-
-
           </header>
           <div className="sessionVotingTaskCardVoteCards">
             {cardScores.map((score) => (
@@ -314,22 +316,24 @@ export function SessionVoting({ sessionId }: { sessionId: string }) {
       </SurfaceCard>
       {showNextTasks && (
         <div className="sessionVotingNextTasks">
-          <SessionTask
-            task={mockTask}
-            size="large"
-            queuePosition={1}
-          />
-          <SessionTask
-            task={mockTask}
-            size="large"
-            queuePosition={2}
-          />
-          <SessionTask
-            task={mockTask}
-            size="large"
-            queuePosition={3}
-          />
+          {displaySessionVoting?.UpcomingTasks.map((task) => (
+            <SessionTask
+              key={task.id}
+              task={task}
+              size="large"
+              queuePosition={displaySessionVoting?.UpcomingTasks.indexOf(task) + 1}
+            />
+          ))}
         </div>
+      )}
+      {agreeScoreModalOpen && (
+        <AgreeScoreModal
+          cardScores={cardScores}
+          taskId={displaySessionVoting.currentTask?.externalId || "Не указан ID"}
+          taskTitle={displaySessionVoting.currentTask?.title || "Не указана задача"}
+          handleFinalScoreChange={handleFinalScoreChange}
+          onClose={handleToggleAgreeScoreModal}
+        />
       )}
     </div>
   );

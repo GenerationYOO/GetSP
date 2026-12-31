@@ -47,6 +47,7 @@
   --color-surface: #FFFFFF;
   --color-background-input: #F3F4F6;
   --color-surface-selected: #E8F3EF;
+  --color-surface-subtle: #F5F5F5;
 
   /* Текст */
   --color-text-primary: #000000;
@@ -118,6 +119,7 @@
   --color-page-background: #14171A;
   --color-surface: #1D2227;
   --color-background-input: #252B31;
+  --color-surface-subtle: #292F2C;
 
   --color-text-primary: #F1F3F5;
   --color-text-secondary: #CFD4D9;

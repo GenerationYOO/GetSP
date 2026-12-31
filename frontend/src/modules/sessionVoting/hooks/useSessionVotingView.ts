@@ -30,6 +30,7 @@ export function useSessionVotingView(sessionId: string) {
     "55",
     "89",
   ];
+  const [agreeScoreModalOpen, setAgreeScoreModalOpen] = useState(false);
 
   const [voteMessage, setVoteMessage] = useState<VoteMessage>("choose");
   const waitTimer = useRef<number | undefined>(undefined);
@@ -92,6 +93,9 @@ export function useSessionVotingView(sessionId: string) {
   function handleToggleStatistics() {
     setStatisticsOpen((open) => !open);
   }
+  function handleToggleAgreeScoreModal() {
+    setAgreeScoreModalOpen((open) => !open);
+  }
 
   return {
     selectedVote,
@@ -102,10 +106,13 @@ export function useSessionVotingView(sessionId: string) {
     finalScore,
     cardScores,
     voteMessage,
+    agreeScoreModalOpen,
     selectVote,
     handleFinalScoreChange,
     handleSetShowNextTasks,
     handleToggleStatistics,
+    setCountdown,
+    handleToggleAgreeScoreModal,
     handleSetCountdown
   };
 }
