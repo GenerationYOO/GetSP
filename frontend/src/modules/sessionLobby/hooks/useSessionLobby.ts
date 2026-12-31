@@ -354,7 +354,7 @@ export function useSessionLobby(
         console.error("Не удалось закрыть соединение SignalR:", error);
       });
     };
-  }, [sessionId, useMockData, navigate, currentParticipantId]);
+  }, [sessionId, useMockData, navigate, currentParticipantId, isCreator]);
 
   async function handleStartSession() {
     setIsStarting(true);
