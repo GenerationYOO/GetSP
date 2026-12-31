@@ -127,7 +127,7 @@ export function useJoinSessionByGuest(initialInviteCode?: string) {
         profile.guestName.trim(),
         profile.avatarColor
       );
-      saveGuestToken(validated.inviteCode, joined.accessToken);
+      saveGuestToken(validated.inviteCode, joined.accessToken, joined.sessionId);
       const session = await getSessionByCode(validated.inviteCode);
       const matchedParticipant = session.participants.find(
         (participant) => participant.participantId === joined.participantId

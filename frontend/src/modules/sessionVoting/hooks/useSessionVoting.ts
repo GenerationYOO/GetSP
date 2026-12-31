@@ -19,6 +19,7 @@ import type {
   StatisticsUpdatedEvent,
   CardsRevealedEvent,
 } from "../models/VotingEvents";
+import { restoreGuestSessionToken } from "../../../shared/api/authToken";
 
 
 
@@ -50,6 +51,12 @@ export function useSessionVoting(sessionId: string) {
       )
     )
     : null;
+
+  useEffect(() => {
+    if (!getAccessToken()) {
+      restoreGuestSessionToken(sessionId);
+    }
+  }, [sessionId]);
 
   useEffect(() => {
     if (!revealCountdown) return;

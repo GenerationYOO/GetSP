@@ -161,7 +161,7 @@ export function useTaskPreview() {
         ...form,
         ...state.guestProfile,
       });
-      saveGuestToken(response.inviteCode, response.accessToken);
+      saveGuestToken(response.inviteCode, response.accessToken, response.sessionId);
       sessionStorage.removeItem(PREVIEW_STORAGE_KEY);
       navigate(`/sessions/${response.sessionId}`, {
         state: {
