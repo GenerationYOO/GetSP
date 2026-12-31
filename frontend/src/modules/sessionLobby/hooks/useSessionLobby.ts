@@ -240,11 +240,21 @@ export function useSessionLobby(
       });
     };
 
+    const handleSessionStarted = () => {
+      if (!isCurrent) return;
+
+      setIsStarted(true);
+
+      if (!isCreator) {
+        navigate(`/sessions/${encodeURIComponent(sessionId)}/vote`, {
+          replace: true,
+        });
+      }
+    }
+
     connection.on("ParticipantLeft", handleParticipantRemoved);
     connection.on("ParticipantRemoved", handleParticipantRemoved);
-    connection.on("SessionStarted", () => {
-      if (isCurrent) setIsStarted(true);
-    });
+    connection.on("SessionStarted", handleSessionStarted);
 
     connection.onclose((error) => {
       if (isCurrent && error) {
