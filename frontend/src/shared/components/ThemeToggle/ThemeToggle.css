@@ -53,5 +53,5 @@
 
 .themeToggle__iconMoon {
   margin-right: 10px;
-  
+  filter: var(--color-icon-filter);
 }
