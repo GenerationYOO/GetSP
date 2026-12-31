@@ -72,7 +72,7 @@ export const MOCK_SESSION_VOTING: SessionVoting = {
     ],
   },
   currentTaskNumber: 1,
-  taskCount: 5,
+  totalTasksCount: 5,
   myRole: "Creator",
   upcomingTasks: [
     {

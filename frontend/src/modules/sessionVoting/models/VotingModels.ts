@@ -49,7 +49,7 @@ export type SessionVoting = {
   myVote: VoteValue | null;
   myRole: "Creator" | "Guest";
   statistics: RoundStatistics | null;
-  taskCount: number;
+  totalTasksCount: number;
   currentTaskNumber: number;
   upcomingTasks: Task[];
 };
