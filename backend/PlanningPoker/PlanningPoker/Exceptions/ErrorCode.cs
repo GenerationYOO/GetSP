@@ -8,6 +8,9 @@
         UserNotFound = 3,
         TokenExpired = 4,
         TokenInvalid = 5,
-        Forbidden = 6
+        Forbidden = 6,
+        Conflict = 7,             
+        SessionAlreadyStarted = 8,  
+        RoundNotRevealed = 9        
     }
 }

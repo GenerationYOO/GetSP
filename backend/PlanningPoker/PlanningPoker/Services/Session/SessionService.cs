@@ -477,7 +477,7 @@ public class SessionService : ISessionService
             throw new ForbiddenException("Только создатель может начать оценку");
 
         if (session.Status != SessionStatus.Lobby)
-            throw new ConflictException("Сессия уже начата или завершена");
+            throw new ConflictException("Сессия уже начата или завершена", ErrorCode.SessionAlreadyStarted);
 
         var firstTask = session.Tasks.OrderBy(t => t.Order).FirstOrDefault();
         if (firstTask == null)
@@ -612,6 +612,7 @@ public class SessionService : ISessionService
             .Include(s => s.Participants)
                 .ThenInclude(p => p.User)
             .Include(s => s.CurrentTask)
+            .Include(s => s.Tasks)
             .Include(s => s.Rounds)
                 .ThenInclude(r => r.Votes)
             .Include(s => s.Rounds)
@@ -642,6 +643,21 @@ public class SessionService : ISessionService
         var currentParticipant = session.Participants
             .FirstOrDefault(p => p.Id == userId || p.UserId == userId);
 
+        var currentRole = currentParticipant?.Role.ToString() ?? "Creator";
+
+        var upcomingTasks = session.Tasks
+            .Where(t => t.Order > (session.CurrentTask?.Order ?? 0))
+            .OrderBy(t => t.Order)
+            .Take(3)
+            .Select(t => MapToCurrentTaskDto(t))
+            .ToList();
+
+        var currentTaskNumber = session.CurrentTask != null
+            ? session.Tasks.OrderBy(t => t.Order).ToList().IndexOf(session.CurrentTask) + 1
+            : 0;
+
+        var totalTasksCount = session.Tasks.Count;
+
         var participants = session.Participants
             .Where(p => p.ConnectionStatus != ConnectionStatus.Left)
             .OrderBy(p => p.Role == ParticipantRole.Creator ? 0 : 1)
@@ -670,6 +686,7 @@ public class SessionService : ISessionService
                     Role = p.Role.ToString(),
                     HasAnswered = vote != null,
                     Answer = answer
+
                 };
             }).ToList();
 
@@ -712,13 +729,7 @@ public class SessionService : ISessionService
         return new VotingStateDto
         {
             SessionId = session.Id,
-            CurrentTask = session.CurrentTask == null ? null : new CurrentTaskDto
-            {
-                Id = session.CurrentTask.Id,
-                ExternalId = session.CurrentTask.ExternalId,
-                Title = session.CurrentTask.Title,
-                Description = session.CurrentTask.Description
-            },
+            CurrentTask = session.CurrentTask == null ? null : MapToCurrentTaskDto(session.CurrentTask),
             Participants = participants,
             Round = currentRound == null ? null : new RoundDto
             {
@@ -729,7 +740,11 @@ public class SessionService : ISessionService
             AnsweredCount = votes.Count,
             ParticipantsCount = participants.Count,
             MyVote = myVote,
-            Statistics = statistics
+            Statistics = statistics,
+            UpcomingTasks = upcomingTasks,
+            MyRole = currentRole,
+            TotalTasksCount = totalTasksCount,
+            CurrentTaskNumber = currentTaskNumber,
         };
     }
 
@@ -745,7 +760,7 @@ public class SessionService : ISessionService
             throw new NotFoundException("Раунд не найден");
 
         if (round.Status != RoundStatus.Voting)
-            throw new ConflictException("Голосование уже завершено или карточки раскрыты");
+            throw new ConflictException("Голосование уже завершено или карточки раскрыты", ErrorCode.RoundNotRevealed);
 
         var participant = round.Session.Participants
             .FirstOrDefault(p => p.Id == userId || p.UserId == userId);
@@ -851,7 +866,7 @@ public class SessionService : ISessionService
             .FirstOrDefault();
 
         if (currentRound == null || currentRound.Status != RoundStatus.Revealed)
-            throw new ConflictException("Сначала нужно раскрыть карточки текущего раунда");
+            throw new ConflictException("Сначала нужно раскрыть карточки текущего раунда", ErrorCode.RoundNotRevealed);
 
         if (finalStoryPoints.HasValue)
         {
@@ -915,5 +930,25 @@ public class SessionService : ISessionService
                 roundId = newRound.Id,
                 roundNumber = newRound.RoundNumber
             });
+    }
+    private CurrentTaskDto MapToCurrentTaskDto(SessionTask task)
+    {
+        return new CurrentTaskDto
+        {
+            Id = task.Id,
+            ExternalId = task.ExternalId,
+            Title = task.Title,
+            Description = task.Description,
+            Priority = (int)task.Priority,
+            Tags = string.IsNullOrEmpty(task.Tags)
+                ? new List<string>()
+                : task.Tags.Split(',', StringSplitOptions.RemoveEmptyEntries)
+                    .Select(t => t.Trim())
+                    .ToList(),
+            Reporter = task.Reporter,
+            Assignee = task.Assignee,
+            CreatedAtSource = task.CreatedAtSource,
+            UpdatedAtSource = task.UpdatedAtSource
+        };
     }
 }
