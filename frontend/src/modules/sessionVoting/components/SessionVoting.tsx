@@ -51,7 +51,9 @@ export function SessionVoting({ sessionId }: { sessionId: string }) {
     sessionVotingInfo ?? (import.meta.env.DEV ? MOCK_SESSION_VOTING : null);
 
   const isCreator = displaySessionVoting?.myRole === "Creator"; // Исправить после
-  const isLastRound = displaySessionVoting?.round.roundNumber === displaySessionVoting?.taskCount;
+  const isLastRound =
+    displaySessionVoting?.currentTaskNumber ===
+    displaySessionVoting?.taskCount;
   function handleStatisticsClick() {
     const isOpening = !statisticsOpen;
 
@@ -96,8 +98,6 @@ export function SessionVoting({ sessionId }: { sessionId: string }) {
       selectVote(value);
     }
   }
-
-
 
   const displayedStatistics =
     statistics ?? displaySessionVoting?.statistics;
@@ -164,7 +164,7 @@ export function SessionVoting({ sessionId }: { sessionId: string }) {
                 <h2 className="sessionVotingTaskId">{displaySessionVoting.currentTask?.externalId || "Не указан ID"}</h2>
                 <span className="sessionVotingDot" />
                 <p className="sessionVotingTaskNumber">
-                  Задача {displaySessionVoting.round.roundNumber} из {displaySessionVoting.taskCount}
+                  Задача {displaySessionVoting.currentTaskNumber} из {displaySessionVoting.taskCount}
                 </p>
               </div>
               <ProgressBar
