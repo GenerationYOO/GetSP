@@ -1,5 +1,6 @@
 ﻿using PlanningPoker.Contracts.Sessions;
 using PlanningPoker.Contracts.Voting;
+using PlanningPoker.Models;
 
 namespace PlanningPoker.Services.Session;
 
@@ -19,4 +20,7 @@ public interface ISessionService
     public Task<VoteResponseDto> SubmitVoteAsync(Guid roundId, Guid userId, SubmitVoteRequest request);
     public Task NextTaskAsync(Guid sessionId, Guid userId, decimal? finalStoryPoints);
     public Task RevealRoundAsync(Guid roundId, Guid userId);
+    public Task<RoundDto> CreateNewRoundAsync(Guid taskId, Guid userId);
+    public Task<RoundStatisticsDto> GetStatisticsAsync(Guid roundId, Guid userId);
+    public Task<VotesResponseDto> GetVotesAsync(Guid roundId, Guid userId);
 }

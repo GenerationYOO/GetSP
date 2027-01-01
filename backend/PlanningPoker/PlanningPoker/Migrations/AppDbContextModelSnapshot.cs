@@ -63,6 +63,9 @@ namespace PlanningPoker.Migrations
                     b.Property<int>("CannotEstimateCount")
                         .HasColumnType("integer");
 
+                    b.Property<string>("Distribution")
+                        .HasColumnType("text");
+
                     b.Property<decimal?>("MaxValue")
                         .HasColumnType("numeric");
 
@@ -92,7 +95,8 @@ namespace PlanningPoker.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("RoundId");
+                    b.HasIndex("RoundId")
+                        .IsUnique();
 
                     b.ToTable("RoundStatistics");
                 });

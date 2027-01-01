@@ -725,7 +725,12 @@ public class SessionService : ISessionService
                     NumericVotesCount = stat.NumericVotesCount,
                     CannotEstimateCount = stat.CannotEstimateCount,
                     NeedBreakCount = stat.NeedBreakCount,
-                    NoAnswerCount = stat.NoAnswerCount
+                    NoAnswerCount = stat.NoAnswerCount,
+                    Distribution = string.IsNullOrEmpty(stat.Distribution)
+                        ? new List<DistributionItemDto>()
+                        : System.Text.Json.JsonSerializer
+                        .Deserialize<List<DistributionItemDto>>(stat.Distribution) 
+                        ?? new List<DistributionItemDto>()
                 };
             }
         }
@@ -1033,5 +1038,167 @@ public class SessionService : ISessionService
                 countdownSeconds = 3,
                 revealAt = revealAt
             });
+    }
+
+    public async Task<RoundDto> CreateNewRoundAsync(Guid taskId, Guid userId)
+    {
+        var task = await db.SessionTasks
+            .Include(t => t.Session)
+                .ThenInclude(s => s.Participants)
+            .Include(t => t.Rounds)
+            .FirstOrDefaultAsync(t => t.Id == taskId);
+
+        if (task == null)
+            throw new NotFoundException("Задача не найдена");
+
+        var session = task.Session;
+
+        var isOwner = session.OwnerId == userId;
+        var isGuestCreator = session.Participants.Any(p =>
+            p.Id == userId && p.Role == ParticipantRole.Creator);
+
+        if (!isOwner && !isGuestCreator)
+            throw new ForbiddenException("Только создатель может запустить переголосование");
+
+        var lastRound = task.Rounds.OrderByDescending(r => r.RoundNumber).FirstOrDefault();
+        if (lastRound == null ||
+            (lastRound.Status != RoundStatus.Revealed && lastRound.Status != RoundStatus.Completed))
+            throw new ConflictException("Переголосование доступно только после раскрытия карточек", ErrorCode.RoundNotRevealed);
+
+        var activeRound = task.Rounds.Any(r =>
+            r.Status == RoundStatus.Voting || r.Status == RoundStatus.RevealCountdown);
+        if (activeRound)
+            throw new ConflictException("Для задачи уже есть активный раунд", ErrorCode.Conflict);
+
+        var newRoundNumber = lastRound.RoundNumber + 1;
+
+        var newRound = new VotingRound
+        {
+            TaskId = task.Id,
+            SessionId = session.Id,
+            RoundNumber = newRoundNumber,
+            Status = RoundStatus.Voting,
+            StartedAt = DateTime.UtcNow
+        };
+
+        db.VotingRounds.Add(newRound);
+        await db.SaveChangesAsync();
+
+        if (session.CurrentTaskId != task.Id)
+        {
+            session.CurrentTaskId = task.Id;
+            await db.SaveChangesAsync();
+        }
+
+        await hubContext.Clients.Group(session.Id.ToString())
+            .SendAsync("NewRoundStarted", new
+            {
+                roundId = newRound.Id,
+                roundNumber = newRound.RoundNumber,
+                status = newRound.Status.ToString(),
+                answeredCount = 0,
+                participantsCount = session.Participants.Count(p => p.ConnectionStatus != ConnectionStatus.Left)
+            });
+
+        return new RoundDto
+        {
+            Id = newRound.Id,
+            RoundNumber = newRound.RoundNumber,
+            Status = newRound.Status.ToString()
+        };
+    }
+
+    public async Task<RoundStatisticsDto> GetStatisticsAsync(Guid roundId, Guid userId)
+    {
+        var round = await db.VotingRounds
+            .Include(r => r.Session)
+                .ThenInclude(s => s.Participants)
+            .Include(r => r.Statistics)
+            .FirstOrDefaultAsync(r => r.Id == roundId);
+
+        if (round == null)
+            throw new NotFoundException("Раунд не найден");
+
+        var session = round.Session;
+
+        var isOwner = session.OwnerId == userId;
+        var isParticipant = session.Participants.Any(p => p.Id == userId || p.UserId == userId);
+
+        if (!isOwner && !isParticipant)
+            throw new ForbiddenException("Вы не являетесь участником этой сессии");
+
+        var isRevealed = round.Status == RoundStatus.Revealed || round.Status == RoundStatus.Completed;
+        if (!isRevealed)
+            throw new ConflictException("Статистика доступна только после раскрытия карточек", ErrorCode.RoundNotRevealed);
+
+        var stat = round.Statistics.OrderByDescending(s => s.CalculatedAt).FirstOrDefault();
+        if (stat == null)
+            throw new NotFoundException("Статистика для этого раунда не найдена");
+
+        return new RoundStatisticsDto
+        {
+            Mode = string.IsNullOrEmpty(stat.Mode)
+                ? new List<decimal>()
+                : System.Text.Json.JsonSerializer.Deserialize<List<decimal>>(stat.Mode) ?? new List<decimal>(),
+            Median = stat.Median,
+            Average = stat.Average,
+            MinValue = stat.MinValue,
+            MaxValue = stat.MaxValue,
+            Range = stat.Range,
+            NumericVotesCount = stat.NumericVotesCount,
+            CannotEstimateCount = stat.CannotEstimateCount,
+            NeedBreakCount = stat.NeedBreakCount,
+            NoAnswerCount = stat.NoAnswerCount,
+            Distribution = string.IsNullOrEmpty(stat.Distribution)
+                ? new List<DistributionItemDto>()
+                : System.Text.Json.JsonSerializer.Deserialize<List<DistributionItemDto>>(stat.Distribution) ?? new List<DistributionItemDto>()
+        };
+    }
+
+    public async Task<VotesResponseDto> GetVotesAsync(Guid roundId, Guid userId)
+    {
+        var round = await db.VotingRounds
+            .Include(r => r.Session)
+                .ThenInclude(s => s.Participants)
+                    .ThenInclude(p => p.User)
+            .Include(r => r.Votes)
+            .FirstOrDefaultAsync(r => r.Id == roundId);
+
+        if (round == null)
+            throw new NotFoundException("Раунд не найден");
+
+        var session = round.Session;
+
+        var isOwner = session.OwnerId == userId;
+        var isParticipant = session.Participants.Any(p => p.Id == userId || p.UserId == userId);
+
+        if (!isOwner && !isParticipant)
+            throw new ForbiddenException("Вы не являетесь участником этой сессии");
+
+        var isRevealed = round.Status == RoundStatus.Revealed || round.Status == RoundStatus.Completed;
+
+        var votes = session.Participants
+            .Where(p => p.ConnectionStatus != ConnectionStatus.Left)
+            .Select(p =>
+            {
+                var vote = round.Votes.FirstOrDefault(v => v.ParticipantId == p.Id);
+
+                return new VoteItemDto
+                {
+                    ParticipantId = p.Id,
+                    ParticipantName = p.User != null ? p.User.Username : (p.GuestName ?? "Гость"),
+                    HasAnswered = vote != null,
+                    Value = isRevealed ? vote?.Value : null,
+                    SpecialValue = isRevealed ? vote?.SpecialValue?.ToString() : null,
+                    StringValue = isRevealed ? vote?.StringValue : null
+                };
+            }).ToList();
+
+        return new VotesResponseDto
+        {
+            RoundId = round.Id,
+            IsRevealed = isRevealed,
+            Votes = votes
+        };
     }
 }

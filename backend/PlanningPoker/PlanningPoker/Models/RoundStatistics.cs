@@ -16,4 +16,5 @@ public class RoundStatistics
     public int NeedBreakCount { get; set; }
     public int NoAnswerCount { get; set; }
     public DateTime CalculatedAt { get; set; } = DateTime.UtcNow;
+    public string? Distribution { get; set; }
 }

@@ -65,6 +65,10 @@ namespace PlanningPoker.Data
                 .HasForeignKey(h => h.RoundId)
                 .OnDelete(DeleteBehavior.Cascade);
 
+            modelBuilder.Entity<RoundStatistics>()
+                .HasIndex(s => s.RoundId)
+                .IsUnique();
+
             modelBuilder.Entity<VoteHistory>()
                 .HasOne(h => h.Participant)
                 .WithMany()
