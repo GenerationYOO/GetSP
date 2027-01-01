@@ -190,6 +190,23 @@ export function SelectTaskFromYouTrack({
             />
           </div>
         </div>
+        <footer className="selectTaskFromYouTrackFooter">
+          <ActionButton
+            type="button"
+            text="К проектам"
+            className="selectTaskFromYouTrackFooterButton"
+            variant="outline"
+          />
+          <div className="selectTaskFromYouTrackFooterRight">
+            <p className="selectTaskFromYouTrackTaskSelecterCount">
+              Выбрано задач: <span className="selectTaskFromYouTrackTaskSelecterCountValue">{selectedTaskIds.size}</span></p>
+            <ActionButton
+              type="button"
+              className="selectTaskFromYouTrackFooterButton"
+              text="К предпросмотру"
+            />
+          </div>
+        </footer>
       </SurfaceCard>
     </div>
   )
