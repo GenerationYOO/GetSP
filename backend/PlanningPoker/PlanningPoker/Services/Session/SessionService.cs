@@ -685,8 +685,8 @@ public class SessionService : ISessionService
                     AvatarColor = p.User != null ? p.User.AvatarColor : (p.AvatarColor ?? "#1E7656"),
                     Role = p.Role.ToString(),
                     HasAnswered = vote != null,
+                    ConnectionStatus = p.ConnectionStatus.ToString(),
                     Answer = answer
-
                 };
             }).ToList();
 
@@ -794,6 +794,17 @@ public class SessionService : ISessionService
 
         if (existingVote != null)
         {
+            db.VoteHistories.Add(new VoteHistory
+            {
+                RoundId = round.Id,
+                ParticipantId = participant.Id,
+                OldValue = existingVote.Value,
+                OldSpecialValue = existingVote.SpecialValue,
+                NewValue = value,
+                NewSpecialValue = special,
+                ChangedAt = DateTime.UtcNow
+            });
+
             existingVote.Value = value;
             existingVote.SpecialValue = special;
             existingVote.UpdatedAt = DateTime.UtcNow;

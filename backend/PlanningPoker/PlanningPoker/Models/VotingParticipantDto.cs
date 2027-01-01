@@ -8,4 +8,5 @@ public class VotingParticipantDto
     public string Role { get; set; } = string.Empty;
     public bool HasAnswered { get; set; }
     public object? Answer { get; set; }
+    public string ConnectionStatus { get; set; } = string.Empty;
 }
