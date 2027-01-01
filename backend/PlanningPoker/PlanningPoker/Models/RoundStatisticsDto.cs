@@ -3,6 +3,7 @@
 public class RoundStatisticsDto
 {
     public List<decimal> Mode { get; set; } = new();
+    public List<DistributionItemDto> Distribution { get; set; } = new();
     public decimal? Median { get; set; }
     public decimal? Average { get; set; }
     public decimal? MinValue { get; set; }

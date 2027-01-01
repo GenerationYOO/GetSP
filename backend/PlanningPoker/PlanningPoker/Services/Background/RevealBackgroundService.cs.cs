@@ -78,13 +78,16 @@ public class RevealBackgroundService : BackgroundService
     private static RoundStatistics CalculateStatistics(VotingRound round)
     {
         var votes = round.Votes.ToList();
-
         var numeric = votes
             .Where(v => v.Value.HasValue)
             .Select(v => v.Value!.Value)
             .OrderBy(x => x)
             .ToList();
-
+        var distribution = numeric
+            .GroupBy(x => x)
+            .Select(g => new { Value = g.Key, Count = g.Count() })
+            .OrderBy(x => x.Value)
+            .ToList();
         decimal? median = null, average = null, min = null, max = null, range = null;
         var modes = new List<decimal>();
 
@@ -126,7 +129,10 @@ public class RevealBackgroundService : BackgroundService
             CannotEstimateCount = cannotEstimate,
             NeedBreakCount = needBreak,
             NoAnswerCount = noAnswer,
-            CalculatedAt = DateTime.UtcNow
+            CalculatedAt = DateTime.UtcNow,
+            Distribution = distribution.Any()
+                ? System.Text.Json.JsonSerializer.Serialize(distribution)
+                : null,
         };
     }
 }
