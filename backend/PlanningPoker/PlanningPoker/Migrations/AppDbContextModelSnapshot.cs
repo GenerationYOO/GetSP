@@ -109,6 +109,9 @@ namespace PlanningPoker.Migrations
                     b.Property<Guid?>("CurrentTaskId")
                         .HasColumnType("uuid");
 
+                    b.Property<int>("DeckType")
+                        .HasColumnType("integer");
+
                     b.Property<string>("InviteCode")
                         .IsRequired()
                         .HasColumnType("text");
@@ -343,6 +346,9 @@ namespace PlanningPoker.Migrations
                     b.Property<int?>("SpecialValue")
                         .HasColumnType("integer");
 
+                    b.Property<string>("StringValue")
+                        .HasColumnType("text");
+
                     b.Property<DateTime>("SubmittedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -413,11 +419,17 @@ namespace PlanningPoker.Migrations
                     b.Property<int?>("NewSpecialValue")
                         .HasColumnType("integer");
 
+                    b.Property<string>("NewStringValue")
+                        .HasColumnType("text");
+
                     b.Property<decimal?>("NewValue")
                         .HasColumnType("numeric");
 
                     b.Property<int?>("OldSpecialValue")
                         .HasColumnType("integer");
+
+                    b.Property<string>("OldStringValue")
+                        .HasColumnType("text");
 
                     b.Property<decimal?>("OldValue")
                         .HasColumnType("numeric");

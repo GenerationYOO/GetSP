@@ -768,14 +768,23 @@ public class SessionService : ISessionService
         if (participant == null)
             throw new ForbiddenException("Вы не являетесь участником этой сессии");
 
+        var specified = (request.Value.HasValue ? 1 : 0)
+                      + (!string.IsNullOrEmpty(request.SpecialValue) ? 1 : 0)
+                      + (!string.IsNullOrEmpty(request.StringValue) ? 1 : 0);
+
+        if (specified != 1)
+            throw new ValidationException("Нужно указать ровно одно из: value, specialValue или stringValue");
+
         decimal? value = null;
         SpecialValue? special = null;
+        string? stringValue = null;
+
+        var deckType = round.Session.DeckType;
 
         if (request.Value.HasValue)
         {
-            var allowedValues = new[] { 0.5m, 1m, 2m, 3m, 5m, 8m, 13m, 21m, 34m, 55m, 89m };
-            if (!allowedValues.Contains(request.Value.Value))
-                throw new ValidationException("Недопустимое значение карточки");
+            if (!CardDecks.IsValidNumeric(deckType, request.Value))
+                throw new ValidationException("Недопустимое числовое значение карточки для выбранного набора");
             value = request.Value.Value;
         }
         else if (!string.IsNullOrEmpty(request.SpecialValue))
@@ -784,9 +793,11 @@ public class SessionService : ISessionService
                 throw new ValidationException("Недопустимое специальное значение");
             special = parsed;
         }
-        else
+        else if (!string.IsNullOrEmpty(request.StringValue))
         {
-            throw new ValidationException("Необходимо указать value или specialValue");
+            if (!CardDecks.IsValidString(deckType, request.StringValue))
+                throw new ValidationException("Недопустимое строковое значение карточки для выбранного набора");
+            stringValue = request.StringValue;
         }
 
         var existingVote = round.Votes.FirstOrDefault(v => v.ParticipantId == participant.Id);
@@ -800,13 +811,16 @@ public class SessionService : ISessionService
                 ParticipantId = participant.Id,
                 OldValue = existingVote.Value,
                 OldSpecialValue = existingVote.SpecialValue,
+                OldStringValue = existingVote.StringValue,
                 NewValue = value,
                 NewSpecialValue = special,
+                NewStringValue = stringValue,
                 ChangedAt = DateTime.UtcNow
             });
 
             existingVote.Value = value;
             existingVote.SpecialValue = special;
+            existingVote.StringValue = stringValue;
             existingVote.UpdatedAt = DateTime.UtcNow;
         }
         else
@@ -817,6 +831,7 @@ public class SessionService : ISessionService
                 ParticipantId = participant.Id,
                 Value = value,
                 SpecialValue = special,
+                StringValue = stringValue,
                 SubmittedAt = DateTime.UtcNow,
                 UpdatedAt = DateTime.UtcNow
             };
@@ -846,6 +861,7 @@ public class SessionService : ISessionService
             ParticipantId = existingVote.ParticipantId,
             Value = existingVote.Value,
             SpecialValue = existingVote.SpecialValue?.ToString(),
+            StringValue = existingVote.StringValue,
             SubmittedAt = existingVote.SubmittedAt,
             UpdatedAt = existingVote.UpdatedAt
         };

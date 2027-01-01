@@ -11,4 +11,5 @@ public class Vote
     public SpecialValue? SpecialValue { get; set; }
     public DateTime SubmittedAt { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+    public string? StringValue { get; set; }
 }

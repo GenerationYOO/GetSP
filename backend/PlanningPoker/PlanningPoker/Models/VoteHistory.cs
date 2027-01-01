@@ -11,4 +11,6 @@ public class VoteHistory
     public decimal? NewValue { get; set; }
     public SpecialValue? NewSpecialValue { get; set; }
     public DateTime ChangedAt { get; set; } = DateTime.UtcNow;
+    public string? OldStringValue { get; set; }
+    public string? NewStringValue { get; set; }
 }

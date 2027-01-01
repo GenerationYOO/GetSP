@@ -9,4 +9,5 @@ public class VoteResponseDto
     public string? SpecialValue { get; set; }
     public DateTime SubmittedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
+    public string? StringValue { get; set; }
 }
