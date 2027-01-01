@@ -69,3 +69,30 @@
   overflow: auto;
   scrollbar-width: thin;
 }
+.selectTaskFromYouTrackFooterButton{
+  width: fit-content;
+}
+.selectTaskFromYouTrackFooter{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding-top: 20px;
+}
+.selectTaskFromYouTrackFooterRight{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+.selectTaskFromYouTrackTaskSelecterCount{
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+.selectTaskFromYouTrackTaskSelecterCountValue{
+  color: var(--color-text-link);
+  font-weight: 600;
+  font-size: 16px;
+}
