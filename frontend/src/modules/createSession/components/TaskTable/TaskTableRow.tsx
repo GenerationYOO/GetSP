@@ -12,9 +12,19 @@ type TaskTableRowProps = {
   task: TaskTableRowData;
   onTaskClick?: (task: TaskTableRowData) => void;
   onTaskDelete?: (task: TaskTableRowData) => void;
+  selectable?: boolean;
+  selected?: boolean;
+  onTaskSelectionChange?: (taskId: string, selected: boolean) => void;
 }
 
-export function TaskTableRow({ task, onTaskClick, onTaskDelete }: TaskTableRowProps) {
+export function TaskTableRow({
+  task,
+  onTaskClick,
+  onTaskDelete,
+  selectable = false,
+  selected = false,
+  onTaskSelectionChange
+}: TaskTableRowProps) {
   const priorityClassName = getPriorityClassName(task.priority);
   return (
     <tr className="taskTableRow" onClick={() => onTaskClick?.(task)}>
@@ -38,21 +48,38 @@ export function TaskTableRow({ task, onTaskClick, onTaskDelete }: TaskTableRowPr
         </span>
       </td>
       <td>
-        <div className="taskPreviewActions">
-          <button className="taskPreviewActionButton">
-            <img src={pencil} alt="Edit" />
-          </button>
-          <button
-            className="taskPreviewActionButton"
-            aria-label="Удалить задачу"
-            onClick={(event) => {
-              event.stopPropagation();
-              onTaskDelete?.(task);
-            }}
+        {selectable ? (
+          <label
+            className="taskTableSelection"
+            onClick={(event) => event.stopPropagation()}
           >
-            <img src={urn} alt="Delete" />
-          </button>
-        </div>
+            <input
+              type="checkbox"
+              className="taskTableSelectionCheckbox"
+              checked={selected}
+              aria-label={`Выбрать задачу ${task.id}`}
+              onChange={(event) =>
+                onTaskSelectionChange?.(task.id, event.target.checked)
+              }
+            />
+          </label>
+        ) : (
+          <div className="taskPreviewActions">
+            <button className="taskPreviewActionButton">
+              <img src={pencil} alt="Edit" />
+            </button>
+            <button
+              className="taskPreviewActionButton"
+              aria-label="Удалить задачу"
+              onClick={(event) => {
+                event.stopPropagation();
+                onTaskDelete?.(task);
+              }}
+            >
+              <img src={urn} alt="Delete" />
+            </button>
+          </div>
+        )}
       </td>
     </tr>
   );

@@ -1,0 +1,71 @@
+.selectTaskFromYouTrack{
+  gap: 20px;
+  box-sizing: border-box;
+  width: min(100% - 20px, 1500px);
+  min-width: 0;
+  height: calc(100% - 200px);
+  overflow: hidden;
+}
+.selectTaskFromYouTrackHeader{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+.selectTaskFromYouTrackTitle{
+  color: var(--color-text-primary);
+  font-weight: 700;
+  font-size: 32px;
+}
+.selectTaskFromYouTrackDescription{
+  color: var(--color-text-muted);
+  font-size: 14px;
+  text-align: center;
+}
+.selectTaskFromYouTrackSearchTask{
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+}
+.selectTaskFromYouTrackList{
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.selectTaskFromYouTrackListHeader{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+.selectTaskFromYouTrackListProjectInfo{
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+}
+.selectTaskFromYouTrackListProjectKey,
+.selectTaskFromYouTrackListProjectTitle{
+  color: var(--color-text-primary);
+  font-weight: 600;
+  font-size: 16px;
+}
+.selectTaskFromYouTrackListSelectButton{
+  border: none;
+  color: var(--color-text-link);
+  background-color: transparent;
+}
+.selectTaskFromYouTrackListBody {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+}

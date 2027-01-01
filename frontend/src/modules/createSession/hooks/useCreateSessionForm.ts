@@ -25,8 +25,10 @@ export function useCreateSessionForm() {
   const { status } = useAuth();
 
   const [sessionName, setSessionName] = useState("");
+  const [sourceType, setSourceType] = useState<"file" | "youtrack">("file");
   const [file, setFile] = useState<File | null>(null);
   const [youTrackLink, setYouTrackLink] = useState("");
+  const [youTrackToken, setYouTrackToken] = useState("");
   const [errors, setErrors] = useState<ImportFormErrors>({});
   const [formError, setFormError] = useState<string>();
   const [isImporting, setIsImporting] = useState(false);
@@ -35,7 +37,7 @@ export function useCreateSessionForm() {
     useState<ValidatedPreview | null>(null);
 
   const canImport = Boolean(
-    sessionName.trim() && (file || youTrackLink.trim())
+    sessionName.trim() && (file || (youTrackLink.trim() && youTrackToken.trim()))
   );
 
   async function handleImport(event: FormEvent<HTMLFormElement>) {
@@ -49,16 +51,12 @@ export function useCreateSessionForm() {
       sessionName,
       file,
       youTrackLink,
+      youTrackToken
     });
 
     setErrors(result.errors);
 
     if (!result.isValid) {
-      return;
-    }
-
-    if (!file) {
-      setFormError("Импорт по ссылке YouTrack пока не поддерживается");
       return;
     }
 
@@ -75,7 +73,7 @@ export function useCreateSessionForm() {
       return;
     }
 
-    if (!file) {
+    if (!file && !youTrackLink.trim() && !youTrackToken.trim()) {
       setFormError("Выберите файл для импорта");
       return;
     }
@@ -83,36 +81,51 @@ export function useCreateSessionForm() {
     try {
       setIsImporting(true);
       setFormError(undefined);
+      if (file) {
+        const data =
+          validatedPreview?.file === file
+            ? validatedPreview.data
+            : await previewImport(file);
 
-      const data =
-        validatedPreview?.file === file
-          ? validatedPreview.data
-          : await previewImport(file);
+        setValidatedPreview({ file, data });
 
-      setValidatedPreview({ file, data });
+        if (status === "authenticated") {
+          navigate("/create-session/preview", {
+            state: {
+              sessionName,
+              data,
+              importSource: "file",
+            },
+          });
+          return;
+        }
 
-      if (status === "authenticated") {
+        if (!guestProfile) {
+          setIsGuestModalOpen(true);
+          return;
+        }
+
         navigate("/create-session/preview", {
           state: {
             sessionName,
             data,
+            guestProfile,
+            importSource: "file",
           },
         });
-        return;
       }
-
-      if (!guestProfile) {
-        setIsGuestModalOpen(true);
-        return;
+      else if (youTrackLink.trim() && youTrackToken.trim()) {
+        navigate("/create-session/preview", {
+          state: {
+            sessionName,
+            data: {
+              importId: "",
+              tasks: [],
+            },
+            importSource: "youtrack",
+          },
+        });
       }
-
-      navigate("/create-session/preview", {
-        state: {
-          sessionName,
-          data,
-          guestProfile,
-        },
-      });
     } catch (error) {
       handleImportError(error);
     } finally {
@@ -202,6 +215,10 @@ export function useCreateSessionForm() {
     }
   }
 
+  function handleYouTrackTokenChange(value: string) {
+    setYouTrackToken(value);
+  }
+
   async function handlePasteYouTrackLink() {
     if (file) {
       return;
@@ -220,6 +237,16 @@ export function useCreateSessionForm() {
     }
   }
 
+  function handleSourceTypeChange(type: "file" | "youtrack") {
+    setFile(null);
+    setYouTrackLink("");
+    setValidatedPreview(null);
+    setFormError(undefined);
+    setYouTrackToken("");
+    setErrors({});
+    setSourceType(type);
+  }
+
   return {
     sessionName,
     file,
@@ -228,11 +255,15 @@ export function useCreateSessionForm() {
     formError,
     canImport,
     isGuestModalOpen,
+    sourceType,
     isImporting,
+    youTrackToken,
+    handleYouTrackTokenChange,
     setIsGuestModalOpen,
     continueAsGuest,
     importTasks,
     handleImport,
+    handleSourceTypeChange,
     handlePasteYouTrackLink,
     handleSessionNameChange,
     handleFileSelect,

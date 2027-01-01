@@ -1,0 +1,179 @@
+.selectSystemGradingOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: grid;
+  place-items: center;
+  background-color: rgba(0, 0, 0, 0.5);
+}
+.selectSystemGradingContainer {
+  gap: 16px;
+  width: min(100% - 32px, 670px);
+  border-radius: 24px;
+  padding: 40px 48px;
+}
+.selectSystemGradingTitle {
+  font-weight: 700;
+  font-size: 32px;
+}
+.selectSystemGradingDescription {
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+.systemGradingButtons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+.gradingSystemButton {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 88px;
+  border: 1px solid var(--color-input-border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  color: var(--color-text-primary);
+  background-color: var(--color-surface);
+  cursor: pointer;
+}
+.gradingSystemButtonHeader{
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 8px;
+}
+.gradingSystemButtonTitle{
+  font-weight: 600;
+  font-size: 14px;
+}
+.gradingSystemButtonIcon{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--color-input-border);
+  border-radius: 50%;
+  background-color: transparent;
+}
+.gradingSystemButtonIconDot {
+  display: block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: var(--color-text-link);
+}
+
+.gradingSystemPreview{
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.gradingSystemPreviewValue{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 28px;
+  height: 36px;
+  border: 1px solid var(--color-input-border);
+  border-radius: 4px;
+  font-size: 12px;
+}
+.selectSystemGradingInfo{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+}
+.selectSystemGradingInfoText{
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+.selectSystemGradingInfoIcon{
+  color: var(--color-text-primary);
+  font-size: 16px;
+}
+.gradingSystemPreviewValue.coffee {
+  overflow: visible;
+}
+.selectSystemGradingFooter{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+}
+.selectSystemGradingFooter > .actionButton {
+  width: 100%;
+  max-width: 200px;
+}
+.gradingSystemPreviewWrapperCoffee{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+}
+.gradingSystemPreviewWrapperCoffee {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.gradingSystemPreviewValueCup {
+  position: relative;
+  width: 16px;
+  height: 16px;
+}
+.gradingSystemPreviewValueCardSteam {
+  position: absolute;
+  top: 0;
+  width: 2px;
+  height: 5px;
+  border-radius: 4px;
+  background: #222;
+  filter: var(--color-cup-filter);
+}
+.gradingSystemPreviewValueCardSteam--1 {
+  left: 3px;
+}
+.gradingSystemPreviewValueCardSteam--2 {
+  left: 6px;
+}
+.gradingSystemPreviewValueCardSteam--3 {
+  left: 9px;
+}
+.gradingSystemPreviewValueCardCupBody {
+  position: absolute;
+  bottom: 0;
+  left: 1px;
+  box-sizing: border-box;
+  width: 12px;
+  height: 10px;
+  border: 2px solid #222;
+  border-radius: 0 0 12px 12px;
+  filter: var(--color-cup-filter);
+}
+.gradingSystemPreviewValueCardCupBody::after {
+  content: "";
+  position: absolute;
+  top: -1px;
+  right: -6px;
+  width: 4px;
+  height: 4px;
+  border: 2px solid #222;
+  border-radius: 0 9px 9px 0;
+  border-left: 0;
+}
+
+.gradingSystemButton--selected {
+  border-color: var(--color-input-border-selected);
+  background-color: var(--color-surface-selected);
+}
+
+@media (max-width: 480px) {
+  .selectSystemGradingContainer {
+    padding: 24px;
+  }
+}

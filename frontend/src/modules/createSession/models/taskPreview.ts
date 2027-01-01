@@ -15,4 +15,5 @@ export type TaskPreviewLocationState = {
     guestName: string;
     avatarColor: string;
   };
+  importSource: "file" | "youtrack";
 };

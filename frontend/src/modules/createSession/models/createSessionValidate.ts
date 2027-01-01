@@ -4,6 +4,7 @@ type ValidateFormParams = {
   sessionName: string;
   file: File | null;
   youTrackLink: string;
+  youTrackToken: string;
 };
 
 type ValidateFormResult = {
@@ -14,7 +15,9 @@ type ValidateFormResult = {
 export function validateForm({
   sessionName,
   file,
-  youTrackLink }: ValidateFormParams): ValidateFormResult {
+  youTrackLink,
+  youTrackToken
+ }: ValidateFormParams): ValidateFormResult {
   const newErrors: ImportFormErrors = {};
   if (!sessionName.trim()) {
     newErrors.name = "Введите название сессии";
@@ -23,7 +26,10 @@ export function validateForm({
     newErrors.file = "Выберите файл";
     newErrors.youTrackLink = "Добавьте ссылку на YouTrack";
   }
-  
+  if (!youTrackToken.trim()) {
+    newErrors.youTrackToken = "Добавьте токен доступа";
+  }
+
   return {
     isValid: Object.keys(newErrors).length === 0,
     errors: newErrors

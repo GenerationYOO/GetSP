@@ -1,4 +1,5 @@
 import type { ImportPreviewResponse } from "./createSessionForm";
+import type { TaskPreviewLocationState } from "./taskPreview";
 
 export const MOCK_SESSION_NAME = "Демо-предпросмотр";
 
@@ -139,5 +140,55 @@ export const MOCK_TASK_PREVIEW: ImportPreviewResponse = {
       votes: 0,
       order: 6,
     },
+    {
+      externalId: "GETSP-107",
+      title: "Подготовить документацию по импорту задач",
+      project: "GETSP",
+      tags: [],
+      reporter: "Мария Белова",
+      createdAtSource: "2026-11-23T12:00:00Z",
+      updatedAtSource: "2026-11-23T12:00:00Z",
+      isCompleted: false,
+      priority: 0,
+      type: "Task",
+      state: "Open",
+      assignee: "Мария Белова",
+      originalEstimation: 1,
+      storyPoints: 1,
+      sprints: "Sprint 13",
+      idealDays: 0.5,
+      description:
+        "Описать поддерживаемые форматы и типичные причины предупреждений при импорте.",
+      votes: 0,
+      order: 6,
+    },
+    {
+      externalId: "GETSP-108",
+      title: "Подготовить документацию по импорту задач",
+      project: "GETSP",
+      tags: [],
+      reporter: "Мария Белова",
+      createdAtSource: "2026-11-23T12:00:00Z",
+      updatedAtSource: "2026-11-23T12:00:00Z",
+      isCompleted: false,
+      priority: 0,
+      type: "Task",
+      state: "Open",
+      assignee: "Мария Белова",
+      originalEstimation: 1,
+      storyPoints: 1,
+      sprints: "Sprint 13",
+      idealDays: 0.5,
+      description:
+        "Описать поддерживаемые форматы и типичные причины предупреждений при импорте.",
+      votes: 0,
+      order: 6,
+    },
   ],
+};
+
+export const MOCK_TASK_PREVIEW_LOCATION_STATE: TaskPreviewLocationState = {
+  sessionName: MOCK_SESSION_NAME,
+  data: MOCK_TASK_PREVIEW,
+  importSource: "youtrack",
 };

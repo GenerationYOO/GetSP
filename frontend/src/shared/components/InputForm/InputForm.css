@@ -12,6 +12,9 @@
 .inputField[type="number"]::-webkit-inner-spin-button {
   display: none;
 }
+.inputField[type="password"]::-ms-reveal {
+  display: none;
+}
 .inputLeftIcon{
   position: absolute;
   top: 50%;
