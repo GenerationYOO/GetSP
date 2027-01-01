@@ -18,4 +18,5 @@ public interface ISessionService
     public Task<VotingStateDto> GetVotingStateAsync(Guid sessionId, Guid userId);
     public Task<VoteResponseDto> SubmitVoteAsync(Guid roundId, Guid userId, SubmitVoteRequest request);
     public Task NextTaskAsync(Guid sessionId, Guid userId, decimal? finalStoryPoints);
+    public Task RevealRoundAsync(Guid roundId, Guid userId);
 }
