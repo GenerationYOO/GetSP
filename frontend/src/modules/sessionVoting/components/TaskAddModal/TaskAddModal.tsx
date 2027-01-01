@@ -10,10 +10,10 @@ import { ActionButton } from "../../../../shared/components/ActionButton/ActionB
 
 type TaskAddModalProps = {
   onClose: () => void;
-  onSave: (task: Task) => void;
+  onSave?: (task: Task) => void;
 };
 
-export function TaskAddModal({ onClose, onSave }: TaskAddModalProps) {
+export function TaskAddModal({ onClose }: TaskAddModalProps) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [priority, setPriority] = useState("");
@@ -56,6 +56,8 @@ export function TaskAddModal({ onClose, onSave }: TaskAddModalProps) {
             title="Название задачи"
             type="text"
             placeholder="Введите название задачи"
+            value={title}
+            onChange={(value) => setTitle(value)}
           />
           <TaskEditTextArea
             title="Описание задачи"
