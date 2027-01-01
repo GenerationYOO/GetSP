@@ -6,6 +6,7 @@ import type { TaskPreviewLocationState } from "../models/taskPreview";
 import { createSession, createSessionGuest } from "../api/createSession";
 import { saveGuestToken } from "../../../shared/api/authToken";
 import { useAuth } from "../../../shared/auth/useAuth";
+import { MOCK_TASK_PREVIEW_LOCATION_STATE } from "../models/mockTaskPreview";
 
 
 const PREVIEW_STORAGE_KEY = "getsp:task-preview";
@@ -15,6 +16,10 @@ export function useTaskPreview() {
   const location = useLocation();
   const { status } = useAuth();
   const [state] = useState<TaskPreviewLocationState | null>(() => {
+    if (import.meta.env.DEV) {
+      return MOCK_TASK_PREVIEW_LOCATION_STATE;
+    }
+
     const navigationState =
       location.state as TaskPreviewLocationState | null;
 
@@ -44,6 +49,9 @@ export function useTaskPreview() {
   })
   const [selectedTask, setSelectedTask] = useState<ImportedTask | null>(null);
   const [formError, setFormError] = useState<string>();
+  const [isSelectTaskYouTrack, setIsSelectTaskYouTrack] = useState<boolean>(false);
+  const [isSelectSystemGrading, setIsSelectSystemGrading] = useState(true);
+  const [isYouTrackImport, setIsYouTrackImport] = useState<boolean | null>(state?.importSource === "youtrack" ? true : false);
   const [data, setData] = useState<ImportPreviewResponse>(
     state?.data ?? {
       importId: "",
@@ -73,6 +81,10 @@ export function useTaskPreview() {
 
   function switchViewMode(mode: "cards" | "table") {
     setViewMode(mode);
+  }
+
+  function handleSelectSystemGrading() {
+    setIsSelectSystemGrading(false);
   }
 
   function removeTask(externalId: string) {
@@ -190,18 +202,28 @@ export function useTaskPreview() {
     }
   }
 
+  function handleSelectTaskYouTrack() {
+    setIsYouTrackImport(false);
+    setIsSelectTaskYouTrack(true);
+  }
+
   return {
     viewMode,
     state,
     sessionName: state?.sessionName ?? "",
     selectedTask,
+    isSelectSystemGrading,
     data,
     formError,
     taskToDelete,
+    isYouTrackImport,
+    isSelectTaskYouTrack,
     requestDelete,
     cancelDelete,
     confirmDelete,
     switchViewMode,
+    handleSelectSystemGrading,
+    handleSelectTaskYouTrack,
     openTask,
     closeTask,
     saveTask,

@@ -23,7 +23,7 @@ export function TaskEditTag({
 
   return (
     <div className="taskEditTags">
-      <h3 className="taskEditTagsFieldTitle">{title.toUpperCase()}</h3>
+      <h3 className="taskEditTagsFieldTitle">{title}</h3>
       <div className="taskEditTagsField"
         onWheel={handleWheel}>
         {tags.map((tag, index) => (

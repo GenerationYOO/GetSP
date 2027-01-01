@@ -13,6 +13,7 @@ import { MOCK_SESSION_VOTING } from "../models/mockData";
 import type { VoteValue } from "../models/VotingModels";
 import { AgreeScoreModal } from "./AgreeScoreModal/AgreeScoreModal";
 import { ProgressBar } from "./ProgressBar/ProgressBar";
+import { TaskAddModal } from "./TaskAddModal/TaskAddModal";
 
 
 export function SessionVoting({ sessionId }: { sessionId: string }) {
@@ -37,11 +38,13 @@ export function SessionVoting({ sessionId }: { sessionId: string }) {
     // finalScore,
     cardScores,
     voteMessage,
+    taskAddModalOpen,
     isVoteRevealed,
     agreeScoreModalOpen,
     selectVote,
     handleFinalScoreChange,
     handleSetShowNextTasks,
+    handleOpenTaskAddModal,
     setCountdown,
     handleToggleAgreeScoreModal,
     handleToggleStatistics
@@ -220,9 +223,18 @@ export function SessionVoting({ sessionId }: { sessionId: string }) {
               </h3>
             )}
             <div className={`sessionVotingTaskCardVoteButtons ${!isVoteRevealed ? "" : "sessionVotingTaskCardVoteButtons--no-title"}`}>
+              {isCreator && (
+                <button 
+                  className="sessionVotingTaskCardSkipButton"
+                  onClick={() => void handleGoToNextTask()}
+                  >
+                  Пропустить задачу
+                </button>
+              )}
               {isCreator && isVoteRevealed && (
                 <ActionButton
                   className="sessionVotingTaskCardRevoteButton"
+                  variant="outline"
                   text={"Переголосовать"}
                   onClick={() => void handleRevoteRound()}
                   disabled={revealSecondsLeft !== null}
@@ -269,6 +281,14 @@ export function SessionVoting({ sessionId }: { sessionId: string }) {
               className={`sessionVotingTaskDetailsButton ${showNextTasks ? "sessionVotingTaskDetailsButton--open" : ""}`}>
               {showNextTasks ? "Скрыть предстоящие задачи" : "Показать предстоящие задачи"}
             </button>
+            <span className="sessionVotingTaskDetailsSeparator" />
+            {isCreator && (
+              <button
+                onClick={() => handleOpenTaskAddModal()}
+                className={`sessionVotingAddTaskButton`}>
+                Добавить задачу
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -333,6 +353,11 @@ export function SessionVoting({ sessionId }: { sessionId: string }) {
           taskTitle={displaySessionVoting.currentTask?.title || "Не указана задача"}
           handleFinalScoreChange={handleFinalScoreChange}
           onClose={handleToggleAgreeScoreModal}
+        />
+      )}
+      {taskAddModalOpen && (
+        <TaskAddModal 
+          onClose={handleOpenTaskAddModal}
         />
       )}
     </div>

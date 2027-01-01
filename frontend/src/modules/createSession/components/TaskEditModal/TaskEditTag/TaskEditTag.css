@@ -1,8 +1,8 @@
 .taskEditTagsFieldTitle{
   padding-bottom: 6px;
-  color: var(--color-text-secondary);
-  font-weight: 600;
-  font-size: 11px;
+  color: var(--color-text-primary);
+  font-weight: 500;
+  font-size: 14px;
 }
 .taskEditTagsField {
   display: flex;

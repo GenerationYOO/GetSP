@@ -2,6 +2,7 @@ export type ImportFormErrors = {
   name?: string;
   file?: string;
   youTrackLink?: string;
+  youTrackToken?: string;
 };
 export type ImportedTask = {
   externalId: string;

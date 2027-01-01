@@ -6,9 +6,19 @@ type TaskTableProps = {
   tasks: TaskTableRowData[];
   onTaskClick?: (task: TaskTableRowData) => void;
   onTaskDelete?: (task: TaskTableRowData) => void;
+  selectable?: boolean;
+  selectedTaskIds?: Set<string>;
+  onTaskSelectionChange?: (taskId: string, selected: boolean) => void;
 };
 
-export function TaskTable({ tasks, onTaskClick, onTaskDelete }: TaskTableProps) {
+export function TaskTable({
+  tasks,
+  onTaskClick,
+  onTaskDelete,
+  selectable = false,
+  selectedTaskIds,
+  onTaskSelectionChange
+}: TaskTableProps) {
   return (
     <div className="taskTableWrapper">
       <table className="taskTable">
@@ -35,6 +45,9 @@ export function TaskTable({ tasks, onTaskClick, onTaskDelete }: TaskTableProps) 
               task={task}
               onTaskClick={onTaskClick}
               onTaskDelete={onTaskDelete}
+              selectable={selectable}
+              selected={selectedTaskIds?.has(task.id) ?? false}
+              onTaskSelectionChange={onTaskSelectionChange}
             />
           ))}
         </tbody>

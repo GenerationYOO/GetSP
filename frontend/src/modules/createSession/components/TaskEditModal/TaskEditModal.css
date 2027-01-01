@@ -8,8 +8,7 @@
   background: rgb(0 0 0 / 50%);
 }
 .taskEditModalContent {
-  width: 100%;
-  max-width: 560px;
+  width: min(100% - 20px, 700px);
 }
 .taskEditModalHeaderContent{
   display: flex;
@@ -67,17 +66,6 @@
   border-radius: 12px;
   padding: 0;
   font-size: 14px;
-}
-.taskEditModalFooterBackButton{
-  color: var(--color-text-primary);
-  background-color: transparent;
-  border: 1px solid var(--color-input-border);
-}
-.taskEditModalFooterBackButton:hover{
-  background-color: transparent;
-}
-.taskEditModalFooterBackButton:active{
-  background-color: transparent;
 }
 .taskEditModalInfoText{
   color: var(--color-text-muted);

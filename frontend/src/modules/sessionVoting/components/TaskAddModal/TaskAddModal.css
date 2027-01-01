@@ -1,0 +1,62 @@
+.taskAddModalOverlay{
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+}
+.taskAddModalContent{
+  position: fixed;
+  top: 24px;
+  left: 50%;
+  z-index: 1001;
+  gap: 24px;
+  width: min(100% - 20px, 700px);
+  max-height: calc(100dvh - 48px);
+  border-radius: 24px;
+  overflow-y: auto;
+  transform: translateX(-50%);
+  padding: 28px 32x;
+}
+.taskAddModalHeader{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+.taskAddModalTitle{
+  color: var(--color-text-primary);
+  font-weight: 600;
+  font-size: 24px;
+}
+.taskAddModalBody{
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+}
+.taskAddModalTagsAndExecutor{
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  width: 100%;
+}
+.taskAddModalTagsAndExecutor > *{
+  width: 100%;
+  min-width: 0;
+}
+.taskAddModalFooter{
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  width: 100%;
+}
+.taskAddModalFooterButton{
+  width: max-content;
+}
+@media (max-width: 600px) {
+  .taskAddModalTagsAndExecutor {
+    grid-template-columns: 1fr;
+  }
+}

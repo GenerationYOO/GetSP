@@ -6,6 +6,10 @@ import { getPriorityLabel } from "../../../../shared/utils/taskPriority";
 import { TaskEditModal } from "../TaskEditModal/TaskEditModal";
 import { useTaskPreview } from "../../hooks/useTaskPreview";
 import { TaskDeleteModal } from "../TaskDeleteModal/TaskDeleteModal";
+import { SelectSystemGrading } from "../SelectSystemGrading/SelectSystemGrading";
+import { YouTrackProject } from "../YouTrackProject/YouTrackProject";
+import { SelectTaskFromYouTrack } from "../SelectTaskFromYouTrack/SelectTaskFromYouTrack";
+import type { ProjectYouTrack } from "../../models/youTrack";
 
 export function TaskPreviewWorkspace() {
   const {
@@ -15,11 +19,16 @@ export function TaskPreviewWorkspace() {
     formError,
     sessionName,
     selectedTask,
+    isSelectSystemGrading,
     taskToDelete,
+    isYouTrackImport,
+    isSelectTaskYouTrack,
+    handleSelectTaskYouTrack,
     cancelDelete,
     requestDelete,
     confirmDelete,
     switchViewMode,
+    handleSelectSystemGrading,
     openTask,
     closeTask,
     saveTask,
@@ -27,12 +36,38 @@ export function TaskPreviewWorkspace() {
     handleCreateSession
   } = useTaskPreview();
 
-  if(state === null) {
+  if (state === null) {
     return (
-        <p>Данные предпросмотра задач недоступны</p>
+      <p>Данные предпросмотра задач недоступны</p>
     )
   }
 
+  if (isSelectSystemGrading) {
+    return <SelectSystemGrading
+      taskCount={data.tasks.length}
+      onSelect={handleSelectSystemGrading} 
+      />;
+  }
+
+  if(isYouTrackImport) {
+    return (
+      <YouTrackProject onSelect={handleSelectTaskYouTrack} />
+    )
+  }
+
+  const project: ProjectYouTrack = {
+    id: "ZOO",
+    name: "ZooZOO"
+  };
+
+  if(isSelectTaskYouTrack) {
+    return (
+      <SelectTaskFromYouTrack
+        project={project}
+        tasks={data.tasks}
+      />
+    )
+  }
 
   return (
     <div className="taskPreviewWorkspace">
@@ -45,7 +80,7 @@ export function TaskPreviewWorkspace() {
           </div>
           <div className="taskPreviewHeaderRight">
             <p className="taskPreviewHeaderSubtitle">Источник задач</p>
-            <p className="taskPreviewHeaderSource">Файл</p>
+            <p className="taskPreviewHeaderSource">{state?.importSource === "file" ? "Файл" : "YouTrack"}</p>
           </div>
         </div>
         <div className="taskPreviewHeaderBottom">
@@ -120,6 +155,7 @@ export function TaskPreviewWorkspace() {
         <ActionButton
           type="button"
           className="taskPreviewFooterBackButton"
+          variant="outline"
           text="Назад"
           onClick={() => goBack()}
         />

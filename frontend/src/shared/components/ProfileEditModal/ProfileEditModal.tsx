@@ -77,6 +77,7 @@ export function ProfileEditModal({
         <div className="profileEditModalFooter">
           <ActionButton
             className="profileEditModalCancelButton"
+            variant="outline"
             type="button"
             text="Отмена"
             onClick={onClose}
