@@ -15,5 +15,6 @@ public class Session
     public SessionTask? CurrentTask { get; set; }
     public ICollection<VotingRound> Rounds { get; set; } = new List<VotingRound>();
     public ICollection<SessionTask> Tasks { get; set; } = new List<SessionTask>();
+    public DeckType DeckType { get; set; } = DeckType.ModifiedFibonacci;
     public ICollection<SessionParticipant> Participants { get; set; } = new List<SessionParticipant>();
 }

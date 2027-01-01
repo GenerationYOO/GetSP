@@ -13,6 +13,7 @@ namespace PlanningPoker.Data
         public DbSet<Vote> Votes { get; set; }
         public DbSet<RoundStatistics> RoundStatistics { get; set; }
         public DbSet<TaskFinalEstimate> TaskFinalEstimates { get; set; }
+        public DbSet<VoteHistory> VoteHistories { get; set; }
         public AppDbContext(DbContextOptions<AppDbContext> dbContextOptions) : base(dbContextOptions)
         { }
         public DbSet<RefreshToken> RefreshTokens { get; set; }
@@ -57,6 +58,18 @@ namespace PlanningPoker.Data
             modelBuilder.Entity<Vote>()
                 .HasIndex(v => new { v.RoundId, v.ParticipantId })
                 .IsUnique();
+
+            modelBuilder.Entity<VoteHistory>()
+                .HasOne(h => h.Round)
+                .WithMany()
+                .HasForeignKey(h => h.RoundId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<VoteHistory>()
+                .HasOne(h => h.Participant)
+                .WithMany()
+                .HasForeignKey(h => h.ParticipantId)
+                .OnDelete(DeleteBehavior.Cascade);
 
             modelBuilder.Entity<VotingRound>()
                 .HasOne(r => r.Session)

@@ -1,4 +1,5 @@
-﻿using PlanningPoker.Services;
+﻿using PlanningPoker.Models;
+using PlanningPoker.Services;
 using System.ComponentModel.DataAnnotations;
 
 namespace PlanningPoker.Contracts.Sessions;
@@ -10,5 +11,6 @@ public class CreateSessionRequest
     public required string Name { get; set; }
     public string? ImportId { get; set; }
     public List<ImportedTaskDto>? Tasks { get; set; }
+    public DeckType DeckType { get; set; } = DeckType.ModifiedFibonacci;
 }
 

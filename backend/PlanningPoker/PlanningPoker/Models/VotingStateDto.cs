@@ -14,4 +14,5 @@ public class VotingStateDto
     public string MyRole { get; set; } = string.Empty;
     public int TotalTasksCount { get; set; }
     public int CurrentTaskNumber { get; set; }
+    public string DeckType { get; set; } = string.Empty;
 }
