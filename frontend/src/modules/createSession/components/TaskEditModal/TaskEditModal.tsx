@@ -81,6 +81,7 @@ export function TaskEditModal({ task, onClose, onSave }: TaskEditModalProps) {
           <ActionButton
             type="button"
             className="taskEditModalFooterBackButton"
+            variant="outline"
             text="Отмена"
             onClick={() => onClose()}
           />

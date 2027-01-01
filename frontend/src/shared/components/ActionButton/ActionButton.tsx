@@ -3,6 +3,7 @@ import "./ActionButton.css"
 type ActionButtonProps = {
   text: string;
   className?: string;
+  variant?: "primary" | "outline";
   onClick?: () => void;
   disabled?: boolean;
   type?: "button" | "submit" | "reset";
@@ -11,6 +12,7 @@ type ActionButtonProps = {
 export function ActionButton({
   text,
   className = "",
+  variant = "primary",
   onClick,
   disabled,
   type = "submit"
@@ -18,7 +20,7 @@ export function ActionButton({
   return (
     <button
       type={type}
-      className={`actionButton ${className} ${disabled ? 'isDisabled' : ''}`}
+      className={`actionButton ${variant === "outline" ? "actionButton--outline" : ""} ${className} ${disabled ? 'isDisabled' : ''}`}
       onClick={onClick}
       disabled={disabled}>
       {text}

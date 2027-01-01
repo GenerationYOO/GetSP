@@ -127,15 +127,6 @@
 .taskPreviewFooterBackButton {
   width: 100px;
   padding: 12px 24px;
-  color: var(--color-text-primary);
-  background-color: transparent;
-  border: 1px solid var(--color-input-border);
-}
-.taskPreviewFooterBackButton:hover{
-  background-color: transparent;
-}
-.taskPreviewFooterBackButton:active{
-  background-color: transparent;
 }
 .taskPreviewFooterStartButton {
   width: 170px;

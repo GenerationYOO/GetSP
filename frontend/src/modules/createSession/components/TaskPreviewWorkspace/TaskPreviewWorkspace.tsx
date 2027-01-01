@@ -120,6 +120,7 @@ export function TaskPreviewWorkspace() {
         <ActionButton
           type="button"
           className="taskPreviewFooterBackButton"
+          variant="outline"
           text="Назад"
           onClick={() => goBack()}
         />

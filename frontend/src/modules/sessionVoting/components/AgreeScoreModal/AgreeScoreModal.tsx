@@ -53,6 +53,7 @@ export function AgreeScoreModal({ cardScores, taskId, taskTitle, handleFinalScor
         <footer className="agreeScoreModalFooter">
           <ActionButton
             className="agreeScoreModalFooterBackButton"
+            variant="outline"
             text="Вернуться к задаче"
             onClick={onClose}
           />

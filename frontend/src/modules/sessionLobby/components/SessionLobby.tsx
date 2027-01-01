@@ -159,6 +159,7 @@ export function SessionLobby({
             text={isLeaving ? "Выходим…" : "Покинуть лобби"}
             type="button"
             className="sessionLobbyFooterButton leave"
+            variant="outline"
             disabled={isLeaving}
             onClick={() => void handleLeaveSession()}
           />

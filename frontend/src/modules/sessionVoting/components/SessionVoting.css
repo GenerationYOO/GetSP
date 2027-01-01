@@ -278,9 +278,6 @@
 .actionButton.sessionVotingTaskCardRevoteButton{
   width: max-content;
   border-radius: 12px;
-  background-color: var(--color-surface);
-  color: var(--color-text-primary);
-  border: 1px solid var(--color-input-border);
 }
 .actionButton.sessionVotingTaskCardVoteButton{
   width: max-content;
@@ -308,8 +305,31 @@
 .sessionVotingTaskCardVoteFooter{
   display: flex;
   justify-content: center;
+  align-items: center;
   width: 100%;
   padding: 18px 0;
+  gap: 12px;
+}
+.sessionVotingTaskDetailsSeparator{
+  display: block;
+  width: 1px;
+  height: 16px;
+  background-color: var(--color-divider-line);
+}
+.sessionVotingAddTaskButton{
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: max-content;
+  border-radius: 12px;
+  background-color: transparent;
+  color: var(--color-text-secondary);
+  border: none;
+}
+.sessionVotingAddTaskButton::before{
+  content: "+";
+  
+  font-size: 32px;
 }
 .sessionVotingNextTasks {
   display: grid;

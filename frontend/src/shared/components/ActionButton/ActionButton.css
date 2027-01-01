@@ -15,6 +15,15 @@
 .actionButton:active {
   background-color: var(--color-action-active);
 }
+.actionButton.actionButton--outline {
+  border: 1px solid var(--color-input-border);
+  color: var(--color-text-primary);
+  background-color: var(--color-surface);
+}
+.actionButton.actionButton--outline:not(.isDisabled):hover,
+.actionButton.actionButton--outline:not(.isDisabled):active {
+  background-color: var(--color-surface);
+}
 .actionButton.isDisabled {
   width: 100%;
   border: none;
