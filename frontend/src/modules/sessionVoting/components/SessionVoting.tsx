@@ -223,6 +223,14 @@ export function SessionVoting({ sessionId }: { sessionId: string }) {
               </h3>
             )}
             <div className={`sessionVotingTaskCardVoteButtons ${!isVoteRevealed ? "" : "sessionVotingTaskCardVoteButtons--no-title"}`}>
+              {isCreator && (
+                <button 
+                  className="sessionVotingTaskCardSkipButton"
+                  onClick={() => void handleGoToNextTask()}
+                  >
+                  Пропустить задачу
+                </button>
+              )}
               {isCreator && isVoteRevealed && (
                 <ActionButton
                   className="sessionVotingTaskCardRevoteButton"
