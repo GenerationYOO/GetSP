@@ -676,7 +676,8 @@ public class SessionService : ISessionService
                         answer = new VoteValueDto
                         {
                             Value = vote.Value,
-                            SpecialValue = vote.SpecialValue?.ToString()
+                            SpecialValue = vote.SpecialValue?.ToString(),
+                            StringValue = vote.StringValue             
                         };
                 }
 
@@ -700,7 +701,8 @@ public class SessionService : ISessionService
             ? new VoteValueDto
             {
                 Value = myVoteEntity.Value,
-                SpecialValue = myVoteEntity.SpecialValue?.ToString()
+                SpecialValue = myVoteEntity.SpecialValue?.ToString(),
+                StringValue = myVoteEntity.StringValue
             }
             : null;
 
@@ -747,6 +749,7 @@ public class SessionService : ISessionService
             MyRole = currentRole,
             TotalTasksCount = totalTasksCount,
             CurrentTaskNumber = currentTaskNumber,
+            DeckType = session.DeckType.ToString()
         };
     }
 
@@ -986,5 +989,49 @@ public class SessionService : ISessionService
             CreatedAtSource = task.CreatedAtSource,
             UpdatedAtSource = task.UpdatedAtSource
         };
+    }
+
+    public async Task RevealRoundAsync(Guid roundId, Guid userId)
+    {
+        var round = await db.VotingRounds
+            .Include(r => r.Session)
+                .ThenInclude(s => s.Participants)
+            .Include(r => r.Votes)
+            .FirstOrDefaultAsync(r => r.Id == roundId);
+
+        if (round == null)
+            throw new NotFoundException("Раунд не найден");
+
+        var session = round.Session;
+
+        var isOwner = session.OwnerId == userId;
+        var isGuestCreator = session.Participants.Any(p =>
+            p.Id == userId && p.Role == ParticipantRole.Creator);
+
+        if (!isOwner && !isGuestCreator)
+            throw new ForbiddenException("Только создатель может открыть карточки");
+
+        if (round.Status != RoundStatus.Voting)
+            throw new ConflictException("Раунд не в статусе Voting", ErrorCode.RoundNotRevealed);
+
+        if (!round.Votes.Any())
+            throw new ConflictException("Сначала должен поступить хотя бы один ответ", ErrorCode.RoundNotRevealed);
+
+        var now = DateTime.UtcNow;
+        var revealAt = now.AddSeconds(3);
+
+        round.Status = RoundStatus.RevealCountdown;
+        round.RevealStartedAt = now;
+        round.RevealedAt = revealAt;
+
+        await db.SaveChangesAsync();
+
+        await hubContext.Clients.Group(session.Id.ToString())
+            .SendAsync("RevealCountdownStarted", new
+            {
+                roundId = round.Id,
+                countdownSeconds = 3,
+                revealAt = revealAt
+            });
     }
 }

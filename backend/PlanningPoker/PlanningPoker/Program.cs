@@ -6,6 +6,7 @@ using PlanningPoker.Data;
 using PlanningPoker.Hubs;
 using PlanningPoker.Middleware;
 using PlanningPoker.Services.Auth;
+using PlanningPoker.Services.Background;
 using PlanningPoker.Services.Generate;
 using PlanningPoker.Services.Import;
 using PlanningPoker.Services.Session;
@@ -27,6 +28,7 @@ builder.Services.AddScoped<IImportService, ImportService>();
 
 builder.Services.AddScoped<ISessionService, SessionService>();
 builder.Services.AddSingleton<CodeGeneratorService>();
+builder.Services.AddHostedService<RevealBackgroundService>();
 
 var jwtKey = builder.Configuration["Jwt:Key"];
 var keyBytes = Encoding.UTF8.GetBytes(jwtKey!);

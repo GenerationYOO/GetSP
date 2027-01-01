@@ -28,4 +28,15 @@ public class RoundsController : ControllerBase
         var result = await sessionService.SubmitVoteAsync(roundId, userId, request);
         return Ok(result);
     }
+
+    [HttpPost("{roundId}/reveal")]
+    public async Task<IActionResult> Reveal(Guid roundId)
+    {
+        var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(userIdStr) || !Guid.TryParse(userIdStr, out var userId))
+            return Unauthorized();
+
+        await sessionService.RevealRoundAsync(roundId, userId);
+        return Ok(new { message = "Карточки раскрыты" });
+    }
 }
