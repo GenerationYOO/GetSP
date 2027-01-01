@@ -1,4 +1,5 @@
-﻿using PlanningPoker.Services;
+﻿using PlanningPoker.Models;
+using PlanningPoker.Services;
 using System.ComponentModel.DataAnnotations;
 
 namespace PlanningPoker.Contracts.Sessions;
@@ -18,4 +19,5 @@ public class CreateGuestSessionRequest
 
     [Required(ErrorMessage = "Цвет аватарки обязателен")]
     public required string AvatarColor { get; set; }
+    public DeckType DeckType { get; set; } = DeckType.ModifiedFibonacci;
 }

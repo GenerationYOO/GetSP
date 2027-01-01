@@ -76,6 +76,7 @@ public class SessionService : ISessionService
                 OwnerId = userId,
                 Status = Models.SessionStatus.Lobby,
                 CreatedAt = DateTime.UtcNow,
+                DeckType = request.DeckType,
                 Tasks = BuildSessionTasks(tasks),
                 Participants = new List<Models.SessionParticipant>
                 {
@@ -216,6 +217,7 @@ public class SessionService : ISessionService
                 OwnerId = null,
                 Status = Models.SessionStatus.Lobby,
                 CreatedAt = DateTime.UtcNow,
+                DeckType = request.DeckType,
                 Tasks = BuildSessionTasks(tasks),
                 Participants = new List<Models.SessionParticipant>
                 {
@@ -805,18 +807,25 @@ public class SessionService : ISessionService
 
         if (existingVote != null)
         {
-            db.VoteHistories.Add(new VoteHistory
+            bool isChanged = existingVote.Value != value
+                          || existingVote.SpecialValue != special
+                          || existingVote.StringValue != stringValue;
+
+            if (isChanged)
             {
-                RoundId = round.Id,
-                ParticipantId = participant.Id,
-                OldValue = existingVote.Value,
-                OldSpecialValue = existingVote.SpecialValue,
-                OldStringValue = existingVote.StringValue,
-                NewValue = value,
-                NewSpecialValue = special,
-                NewStringValue = stringValue,
-                ChangedAt = DateTime.UtcNow
-            });
+                db.VoteHistories.Add(new VoteHistory
+                {
+                    RoundId = round.Id,
+                    ParticipantId = participant.Id,
+                    OldValue = existingVote.Value,
+                    OldSpecialValue = existingVote.SpecialValue,
+                    OldStringValue = existingVote.StringValue,
+                    NewValue = value,
+                    NewSpecialValue = special,
+                    NewStringValue = stringValue,
+                    ChangedAt = DateTime.UtcNow
+                });
+            }
 
             existingVote.Value = value;
             existingVote.SpecialValue = special;
