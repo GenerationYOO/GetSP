@@ -107,6 +107,11 @@ public class SessionService : ISessionService
         await votingService.RevealRoundAsync(roundId, userId);
     }
 
+    public async Task<List<UpcomingTaskDto>> GetUpcomingTasksAsync(Guid sessionId, Guid userId)
+    {
+        return await queryService.GetUpcomingTasksAsync(sessionId, userId);
+    }
+
     public async Task<RoundDto> CreateNewRoundAsync(Guid taskId, Guid userId)
     {
         return await votingService.CreateNewRoundAsync(taskId, userId);

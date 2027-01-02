@@ -13,6 +13,7 @@ public interface ISessionService
     public Task<JoinSessionUserResponse> JoinAsUserAsync(string inviteCode, Guid userId);
     public Task<LobbyDto> GetLobbyAsync(Guid sessionId, Guid userId);
     public Task StartSessionAsync(Guid sessionId, Guid userId);
+    public Task<List<UpcomingTaskDto>> GetUpcomingTasksAsync(Guid sessionId, Guid userId);
     public Task<List<LobbyTaskDto>> GetSessionTasksAsync(Guid sessionId, Guid userId);
     public Task RemoveParticipantAsync(Guid sessionId, Guid participantId, Guid requesterId);
     public Task LeaveSessionAsync(Guid sessionId, Guid participantId);
