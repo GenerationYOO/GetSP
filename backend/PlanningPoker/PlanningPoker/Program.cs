@@ -10,6 +10,11 @@ using PlanningPoker.Services.Background;
 using PlanningPoker.Services.Generate;
 using PlanningPoker.Services.Import;
 using PlanningPoker.Services.Session;
+using PlanningPoker.Services.Session.InviteLinkService;
+using PlanningPoker.Services.Session.SessionLifecycleService;
+using PlanningPoker.Services.Session.SessionQueryService;
+using PlanningPoker.Services.Session.VotingQueryService;
+using PlanningPoker.Services.Session.VotingService;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -27,8 +32,14 @@ builder.Services.AddScoped<IFileParser, ExcelParser>();
 builder.Services.AddScoped<IImportService, ImportService>();
 
 builder.Services.AddScoped<ISessionService, SessionService>();
+builder.Services.AddScoped<ISessionLifecycleService, SessionLifecycleService>();
+builder.Services.AddScoped<ISessionQueryService, SessionQueryService>();
+builder.Services.AddScoped<IVotingService, VotingService>();
+builder.Services.AddScoped<IVotingQueryService, VotingQueryService>();
+
 builder.Services.AddSingleton<CodeGeneratorService>();
 builder.Services.AddHostedService<RevealBackgroundService>();
+builder.Services.AddSingleton<IInviteLinkService, InviteLinkService>();
 
 var jwtKey = builder.Configuration["Jwt:Key"];
 var keyBytes = Encoding.UTF8.GetBytes(jwtKey!);
