@@ -15,6 +15,12 @@ using PlanningPoker.Services.Session.SessionLifecycleService;
 using PlanningPoker.Services.Session.SessionQueryService;
 using PlanningPoker.Services.Session.VotingQueryService;
 using PlanningPoker.Services.Session.VotingService;
+using PlanningPoker.Services.YouTrack.YouTrackConnectionService;
+using PlanningPoker.Services.YouTrack.YouTrackConnectionStorage;
+using PlanningPoker.Services.YouTrack.YouTrackImportService;
+using PlanningPoker.Services.YouTrack.YouTrackIssueService;
+using PlanningPoker.Services.YouTrack.YouTrackProjectService;
+using System.Net.Http.Headers;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -26,6 +32,11 @@ builder.Services.AddMemoryCache();
 builder.Services.AddSignalR();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddSingleton<IJwtTokenGenerator, JwtTokenGenerator>();
+builder.Services.AddScoped<IYouTrackConnectionService, YouTrackConnectionService>();
+builder.Services.AddSingleton<IYouTrackConnectionStorage, YouTrackConnectionStorage>();
+builder.Services.AddScoped<IYouTrackProjectService, YouTrackProjectService>();
+builder.Services.AddScoped<IYouTrackIssueService, YouTrackIssueService>();
+builder.Services.AddScoped<IYouTrackImportService, YouTrackImportService>();
 
 builder.Services.AddScoped<IFileParser, CsvParser>();
 builder.Services.AddScoped<IFileParser, ExcelParser>();
@@ -40,6 +51,14 @@ builder.Services.AddScoped<IVotingQueryService, VotingQueryService>();
 builder.Services.AddSingleton<CodeGeneratorService>();
 builder.Services.AddHostedService<RevealBackgroundService>();
 builder.Services.AddSingleton<IInviteLinkService, InviteLinkService>();
+
+builder.Services.AddHttpClient("YouTrackClient", client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(15);
+
+    client.DefaultRequestHeaders.Accept.Add(
+        new MediaTypeWithQualityHeaderValue("application/json"));
+});
 
 var jwtKey = builder.Configuration["Jwt:Key"];
 var keyBytes = Encoding.UTF8.GetBytes(jwtKey!);
