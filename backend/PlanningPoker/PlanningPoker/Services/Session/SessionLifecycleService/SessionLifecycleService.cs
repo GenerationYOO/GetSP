@@ -223,39 +223,52 @@ namespace PlanningPoker.Services.Session.SessionLifecycleService
             if (session == null)
                 throw new NotFoundException("Сессия с таким кодом не найдена");
 
-            SessionParticipant? existingCreator = null;
+            SessionParticipant? existing = null;
 
             if (userId != null)
-                existingCreator = session.Participants
-                    .FirstOrDefault(p => p.UserId == userId && p.Role == ParticipantRole.Creator);
+                existing = session.Participants
+                    .FirstOrDefault(p => p.UserId == userId);
 
-            if (existingCreator == null && participantIdFromToken != null)
-                existingCreator = session.Participants
-                    .FirstOrDefault(p => p.Id == participantIdFromToken && p.Role == ParticipantRole.Creator);
+            if (existing == null && participantIdFromToken != null)
+                existing = session.Participants
+                    .FirstOrDefault(p => p.Id == participantIdFromToken);
 
-            if (existingCreator != null)
+            if (existing != null)
             {
-                string creatorToken;
-
-                if (existingCreator.UserId != null)
+                if (existing.ConnectionStatus == ConnectionStatus.Left || existing.ConnectionStatus == ConnectionStatus.Disconnected)
                 {
-                    var user = existingCreator.User ?? await db.Users.FindAsync(existingCreator.UserId);
+                    existing.ConnectionStatus = ConnectionStatus.Connected;
+                    existing.LeftAt = null;
+                    await db.SaveChangesAsync();
+
+                    await hubContext.Clients.Group(session.Id.ToString())
+                        .SendAsync("ParticipantReconnected", new
+                        {
+                            participantId = existing.Id,
+                            connectionStatus = existing.ConnectionStatus.ToString()
+                        });
+                }
+
+                string token;
+                if (existing.UserId != null)
+                {
+                    var user = existing.User ?? await db.Users.FindAsync(existing.UserId);
                     if (user == null)
                         throw new NotFoundException("Пользователь не найден");
-                    creatorToken = jwtGenerator.GenerateToken(user);
+                    token = jwtGenerator.GenerateToken(user);
                 }
                 else
                 {
-                    creatorToken = jwtGenerator.GenerateTokenForGuest(existingCreator);
+                    token = jwtGenerator.GenerateTokenForGuest(existing);
                 }
 
                 return new JoinSessionResponse
                 {
-                    ParticipantId = existingCreator.Id,
-                    GuestName = existingCreator.GuestName ?? existingCreator.User?.Username ?? "Создатель",
-                    AvatarColor = existingCreator.AvatarColor ?? existingCreator.User?.AvatarColor ?? "#1E7656",
+                    ParticipantId = existing.Id,
+                    GuestName = existing.GuestName ?? existing.User?.Username ?? "Создатель",
+                    AvatarColor = existing.AvatarColor ?? existing.User?.AvatarColor ?? "#1E7656",
                     SessionId = session.Id,
-                    AccessToken = creatorToken
+                    AccessToken = token
                 };
             }
 
@@ -268,6 +281,7 @@ namespace PlanningPoker.Services.Session.SessionLifecycleService
                 GuestName = request.GuestName,
                 AvatarColor = request.AvatarColor.ToUpperInvariant(),
                 Role = ParticipantRole.Participant,
+                ConnectionStatus = ConnectionStatus.Connected,
                 JoinedAt = DateTime.UtcNow
             };
 
@@ -285,7 +299,7 @@ namespace PlanningPoker.Services.Session.SessionLifecycleService
                     joinedAt = participant.JoinedAt
                 });
 
-            var token = jwtGenerator.GenerateTokenForGuest(participant);
+            var guestToken = jwtGenerator.GenerateTokenForGuest(participant);
 
             return new JoinSessionResponse
             {
@@ -293,7 +307,7 @@ namespace PlanningPoker.Services.Session.SessionLifecycleService
                 GuestName = participant.GuestName,
                 AvatarColor = participant.AvatarColor,
                 SessionId = session.Id,
-                AccessToken = token
+                AccessToken = guestToken
             };
         }
 
