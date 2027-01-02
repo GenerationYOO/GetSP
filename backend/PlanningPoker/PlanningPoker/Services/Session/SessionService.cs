@@ -912,6 +912,14 @@ public class SessionService : ISessionService
         if (currentRound == null || currentRound.Status != RoundStatus.Revealed)
             throw new ConflictException("Сначала нужно раскрыть карточки текущего раунда", ErrorCode.RoundNotRevealed);
 
+        var participantsCount = session.Participants.Count(p => p.ConnectionStatus != ConnectionStatus.Left);
+        var answeredCount = await db.Votes.CountAsync(v => v.RoundId == currentRound.Id);
+        if (answeredCount < participantsCount)
+            throw new ConflictException("Не все участники отправили ответы", ErrorCode.Conflict);
+
+        if (finalStoryPoints.HasValue && !CardDecks.IsValidNumeric(session.DeckType, finalStoryPoints))
+            throw new ValidationException("Итоговая оценка не соответствует выбранной колоде");
+
         if (finalStoryPoints.HasValue)
         {
             var estimate = new TaskFinalEstimate
@@ -975,6 +983,7 @@ public class SessionService : ISessionService
                 roundNumber = newRound.RoundNumber
             });
     }
+
     private CurrentTaskDto MapToCurrentTaskDto(SessionTask task)
     {
         return new CurrentTaskDto
