@@ -127,6 +127,13 @@ namespace PlanningPoker.Services.Session.VotingService
             await db.SaveChangesAsync();
 
             await hubContext.Clients.Group(session.Id.ToString())
+                .SendAsync("RoundUpdated", new
+                {
+                    roundId = round.Id,
+                    status = round.Status.ToString()
+                });
+
+            await hubContext.Clients.Group(session.Id.ToString())
                 .SendAsync("RevealCountdownStarted", new
                 {
                     roundId = round.Id,
