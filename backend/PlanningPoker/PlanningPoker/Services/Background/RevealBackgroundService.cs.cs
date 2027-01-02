@@ -52,6 +52,13 @@ public class RevealBackgroundService : BackgroundService
                         var group = round.SessionId.ToString();
 
                         await hubContext.Clients.Group(group)
+                            .SendAsync("RoundUpdated", new
+                            {
+                                roundId = round.Id,
+                                status = round.Status.ToString()
+                            }, stoppingToken);
+
+                        await hubContext.Clients.Group(group)
                             .SendAsync("CardsRevealed", new
                             {
                                 roundId = round.Id,
@@ -83,11 +90,13 @@ public class RevealBackgroundService : BackgroundService
             .Select(v => v.Value!.Value)
             .OrderBy(x => x)
             .ToList();
+
         var distribution = numeric
             .GroupBy(x => x)
             .Select(g => new { Value = g.Key, Count = g.Count() })
             .OrderBy(x => x.Value)
             .ToList();
+
         decimal? median = null, average = null, min = null, max = null, range = null;
         var modes = new List<decimal>();
 
