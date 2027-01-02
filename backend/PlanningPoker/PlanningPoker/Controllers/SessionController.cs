@@ -168,4 +168,16 @@ public class SessionsController : ControllerBase
         await sessionService.NextTaskAsync(sessionId, userId, request?.FinalStoryPoints);
         return Ok(new { message = "Переход выполнен" });
     }
+
+    [HttpGet("{sessionId}/upcoming-tasks")]
+    [Authorize]
+    public async Task<IActionResult> GetUpcomingTasks(Guid sessionId)
+    {
+        var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(userIdStr) || !Guid.TryParse(userIdStr, out var userId))
+            return Unauthorized();
+
+        var result = await sessionService.GetUpcomingTasksAsync(sessionId, userId);
+        return Ok(result);
+    }
 }

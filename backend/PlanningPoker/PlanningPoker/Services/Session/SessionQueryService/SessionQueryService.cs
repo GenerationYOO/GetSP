@@ -145,5 +145,49 @@ namespace PlanningPoker.Services.Session.SessionQueryService
 
             return tasks;
         }
+
+        public async Task<List<UpcomingTaskDto>> GetUpcomingTasksAsync(Guid sessionId, Guid userId)
+        {
+            var session = await db.Sessions
+                .Include(s => s.Participants)
+                .Include(s => s.Tasks)
+                .FirstOrDefaultAsync(s => s.Id == sessionId);
+
+            if (session == null)
+                throw new NotFoundException("Сессия не найдена");
+
+            var isOwner = session.OwnerId == userId;
+            var isParticipant = session.Participants.Any(p => p.Id == userId || p.UserId == userId);
+
+            if (!isOwner && !isParticipant)
+                throw new ForbiddenException("Вы не являетесь участником этой сессии");
+
+            var currentOrder = session.CurrentTaskId.HasValue
+                ? session.Tasks.FirstOrDefault(t => t.Id == session.CurrentTaskId.Value)?.Order ?? 0
+                : 0;
+
+            var upcomingTasks = session.Tasks
+                .Where(t => t.Order > currentOrder)
+                .OrderBy(t => t.Order)
+                .Select(t => new UpcomingTaskDto
+                {
+                    Id = t.Id,
+                    ExternalId = t.ExternalId,
+                    Title = t.Title,
+                    Description = t.Description,
+                    Project = t.Project,
+                    Tags = string.IsNullOrEmpty(t.Tags)
+                        ? new List<string>()
+                        : t.Tags.Split(',', StringSplitOptions.RemoveEmptyEntries)
+                            .Select(x => x.Trim())
+                            .ToList(),
+                    Reporter = t.Reporter,
+                    Assignee = t.Assignee,
+                    Priority = (int)t.Priority
+                })
+                .ToList();
+
+            return upcomingTasks;
+        }
     }
 }
