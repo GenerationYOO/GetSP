@@ -65,7 +65,15 @@ namespace PlanningPoker.Services.Session.VotingService
             };
 
             db.VotingRounds.Add(newRound);
-            await db.SaveChangesAsync();
+
+            try
+            {
+                await db.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                throw new ConflictException("Раунд изменён другим запросом, повторите попытку", ErrorCode.Conflict);
+            }
 
             if (session.CurrentTaskId != task.Id)
             {
@@ -124,7 +132,14 @@ namespace PlanningPoker.Services.Session.VotingService
             round.RevealStartedAt = now;
             round.RevealedAt = revealAt;
 
-            await db.SaveChangesAsync();
+            try
+            {
+                await db.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                throw new ConflictException("Раунд изменён другим запросом, повторите попытку", ErrorCode.Conflict);
+            }
 
             await hubContext.Clients.Group(session.Id.ToString())
                 .SendAsync("RoundUpdated", new
@@ -239,7 +254,14 @@ namespace PlanningPoker.Services.Session.VotingService
                 db.Votes.Add(existingVote);
             }
 
-            await db.SaveChangesAsync();
+            try
+            {
+                await db.SaveChangesAsync();
+            }
+            catch (DbUpdateException ex) when (ex.InnerException is Npgsql.PostgresException pg && pg.SqlState == "23505")
+            {
+                throw new ConflictException("Голос уже отправлен, попробуйте изменить его", ErrorCode.Conflict);
+            }
 
             var answeredCount = await db.Votes.CountAsync(v => v.RoundId == roundId);
             var participantsCount = round.Session.Participants.Count(p => p.ConnectionStatus != ConnectionStatus.Left);

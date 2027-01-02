@@ -116,6 +116,10 @@ namespace PlanningPoker.Data
                 .WithMany(r => r.FinalEstimates)
                 .HasForeignKey(e => e.RoundId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<VotingRound>()
+                .Property(r => r.Status)
+                .IsConcurrencyToken();
         }
     }
 }
