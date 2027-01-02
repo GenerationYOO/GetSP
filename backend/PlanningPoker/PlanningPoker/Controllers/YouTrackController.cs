@@ -13,7 +13,7 @@ namespace PlanningPoker.Controllers
 {
     [ApiController]
     [AllowAnonymous]
-    [Route("api/integrations/youtrack")]
+    [Route("api/v1/integrations/youtrack")]
     public class YouTrackController : ControllerBase
     {
         private const string AnonymousOwnerCookieName = "youtrack-connection-owner";
