@@ -455,7 +455,14 @@ namespace PlanningPoker.Services.Session.SessionLifecycleService
                 session.Status = SessionStatus.Finished;
                 session.CurrentTaskId = null;
 
-                await db.SaveChangesAsync();
+                try
+                {
+                    await db.SaveChangesAsync();
+                }
+                catch (DbUpdateConcurrencyException)
+                {
+                    throw new ConflictException("Задача или раунд изменены другим запросом, повторите попытку", ErrorCode.Conflict);
+                }
 
                 await hubContext.Clients.Group(sessionId.ToString())
                     .SendAsync("SessionFinished", new { sessionId = session.Id });
@@ -475,7 +482,14 @@ namespace PlanningPoker.Services.Session.SessionLifecycleService
             };
             db.VotingRounds.Add(newRound);
 
-            await db.SaveChangesAsync();
+            try
+            {
+                await db.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                throw new ConflictException("Задача или раунд изменены другим запросом, повторите попытку", ErrorCode.Conflict);
+            }
 
             await hubContext.Clients.Group(sessionId.ToString())
                 .SendAsync("CurrentTaskChanged", new
